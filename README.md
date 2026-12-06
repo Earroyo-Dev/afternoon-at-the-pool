@@ -1,5 +1,7 @@
 # Afternoon at the Pool
 
+<img src="assets/branding/afternoon-at-the-pool.png" alt="An orange cord bracelet with a blue fish charm against turquoise pool water" width="128" height="128">
+
 Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something glints on the pool floor. Dive down, pick it up, and talk to the other swimmers to find out who lost it.
 
 ## Development status
