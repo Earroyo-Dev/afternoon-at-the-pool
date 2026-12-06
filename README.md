@@ -1,14 +1,18 @@
-# Tarde de piscina
+# Afternoon at the Pool
 
-Videojuego de exploración para Ubuntu. Mientras te bañas, ves algo brillar en el fondo de la piscina. Nadas hasta allí, te sumerges para recogerlo y vuelves a la superficie para averiguar quién lo perdió.
+Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something glints on the pool floor. Dive down, pick it up, and talk to the other swimmers to find out who lost it.
 
-## Una primera partida posible
+## A possible first swim
 
-En el borde de la piscina, una niña cuenta que ha perdido algo que llevaba en la muñeca. Bajo el trampolín se ve un destello. Al bucear descubres una pulsera con una cuenta en forma de pez. Puedes enseñársela a los bañistas hasta dar con su dueña.
+At the edge of the pool, a girl rubs her wrist. “It slipped off when I jumped in.” Beneath the diving board, you spot a bracelet with a tiny blue fish bead. When you come up for air, she calls out, “Did you find my fish?”
 
-Esta escena es una propuesta para probar el recorrido completo con un solo objeto. El nombre del juego y la idea de encontrar y devolver objetos ya están elegidos.
+This scene is a first prototype idea. One lost item is enough to try the whole loop, from spotting the glint to returning the bracelet.
 
-## Decisiones pendientes
+## Project language
 
-- Elegir la cámara, con vista desde arriba o en primera persona.
-- Confirmar el motor y el lenguaje. La propuesta inicial es Godot 4 con GDScript.
+Use English for dialogue, menus, controls, code identifiers, comments, documentation, and new commit messages.
+
+## Open decisions
+
+- Choose between a top-down view and a first-person view.
+- Confirm the engine and scripting language. The current proposal is Godot 4 with GDScript.
