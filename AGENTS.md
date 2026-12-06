@@ -2,6 +2,10 @@
 
 Start with the [README](README.md) for the game concept, camera, target platform, and open design decisions. The third-person camera is settled. Before adding engine-specific files or build commands, check whether the engine choice has been recorded in the README.
 
+## Spec-driven development
+
+Larger features follow the method in [sdd/WORKFLOW.md](sdd/WORKFLOW.md): a spec in `sdd/specs/`, broken into tasks in `sdd/tasks/` that are linked to GitHub issues. When a task comes from a spec, read the whole spec and check its Codebase Contract against the code before writing any. The `/sdd-*` commands live in `.claude/commands/` and, for Codex, in `.agents/skills/`.
+
 ## Making changes
 
 - Write player-facing text, code identifiers, comments, documentation, and commit messages in English.

@@ -1,0 +1,161 @@
+# Afternoon at the Pool: Spec-Driven Development (SDD)
+
+Specs are the source of truth for how a feature is built. Before starting a new system or a large change, write a spec, then break it into small tasks that a person, Claude Code, or Codex can pick up on its own.
+
+## When to use SDD
+
+Use it for:
+
+- New game systems, such as menus, saving, dialogue, or audio.
+- Changes that touch more than three files or several scenes.
+- Work that will be split across sessions or agents.
+
+Go straight to code for:
+
+- Isolated bugs.
+- Tuning numbers, such as speeds, colors, or camera distance.
+- Text and documentation fixes.
+
+## How SDD fits with GitHub
+
+GitHub issues describe **what the player can do** and how to playtest it. SDD files describe **how it is built**.
+
+| Level | GitHub | SDD |
+| --- | --- | --- |
+| Feature | Milestone or parent issue | `sdd/specs/<slug>.spec.md` (`FEAT-NNN`) |
+| Unit of work | Issue with player goal and acceptance criteria | `sdd/tasks/active/TASK-NNN-<slug>.md` |
+
+- A task names its issue in its header (`Issue: #N`). If no issue exists yet, create one when the task is created, so the two lists never disagree.
+- Player-facing acceptance criteria live in the issue. The task repeats them and adds technical checks.
+- A pull request links both the task file and the issue (`Closes #N`).
+
+## Cycle
+
+```
+[Idea]
+   │
+   ├─ /sdd-proposal <slug>   → sdd/proposals/<slug>.brainstorm.md   (optional: explore options, no code)
+   │
+   ├─ /sdd-spec <slug>       → sdd/specs/<slug>.spec.md             (design and Codebase Contract)
+   │
+   ├─ /sdd-task <spec>       → sdd/tasks/active/TASK-NNN-<slug>.md  (small tasks linked to issues)
+   │
+   └─ Implement a task       → move it to sdd/tasks/completed/ and open a pull request to main
+```
+
+The `/sdd-*` commands are defined for Claude Code in `.claude/commands/` and for Codex in `.agents/skills/`. The Codex skills point to the Claude Code files, so edit only `.claude/commands/`.
+
+| Command | Purpose |
+| --- | --- |
+| `/sdd-proposal <slug>` | Compare options for an unclear idea (Phase 0). |
+| `/sdd-spec <slug>` | Write a spec (Phase 1). |
+| `/sdd-task <spec>` | Break an approved spec into tasks (Phase 2). |
+| `/sdd-status` | Summarize specs and tasks. |
+| `/sdd-next` | Suggest unblocked tasks to pick up. |
+
+## Branches
+
+| Branch | Role |
+| --- | --- |
+| `main` | Always launches and plays. |
+| `feat/TASK-NNN-<slug>` | One branch per task, from `main`, merged back by pull request. |
+
+Documentation-only changes, such as a new spec, may be committed straight to `main`.
+
+## Phase 0: Proposal (optional)
+
+Useful when the idea is still vague. Explore options A, B, and C, recommend one, and feed it into the spec. Template: `sdd/templates/brainstorm.md`.
+
+## Phase 1: Spec
+
+Template: `sdd/templates/spec.md`. A spec covers:
+
+1. Player experience and goals
+2. Design: scenes, nodes, scripts, signals, and data
+3. Modules (each becomes at least one task)
+4. Playtest and automated checks
+5. Acceptance criteria
+6. **Codebase Contract**
+7. Implementation notes
+8. Open questions
+
+A spec starts as `draft`. When the owner approves it, its status becomes `approved` and it can be broken into tasks. When every task is done, it becomes `shipped`.
+
+### Codebase Contract: the most important section
+
+The contract lists the scenes, node paths, scripts, functions, signals, input actions, and autoloads the feature will use, each checked against the code with `grep` or by reading the file. It also lists what **does not exist**, so nobody invents it.
+
+```
+### Exists (verified at commit abc1234)
+- scripts/camera_rig.gd:19 → @export var mouse_sensitivity := 0.003
+- scenes/main.tscn → node HUD (CanvasLayer) with DiscoveryLabel
+
+### Does not exist (do not reference)
+- ~~GameSettings autoload~~ (created by this feature)
+- ~~res://scenes/title_screen.tscn~~
+```
+
+## Phase 2: Tasks
+
+Template: `sdd/templates/task.md`. Each task:
+
+- Can be built and checked on its own.
+- Takes one to four hours.
+- Has acceptance criteria and a playtest section.
+- Declares `Depends-on` when it needs another task first.
+- Names its GitHub issue.
+
+Task IDs are global and incremental: `TASK-001`, `TASK-002`, and so on.
+
+## Phase 3: Implementation
+
+1. Check that every task in `Depends-on` is in `sdd/tasks/completed/`.
+2. Set the header to `Status: in-progress` and fill in `Assigned-to`.
+3. Create the branch `feat/TASK-NNN-<slug>` from `main`.
+4. Implement only the task's scope. Record extra work you discover as a new task.
+5. Check the acceptance criteria and run the playtest.
+6. Move the file to `sdd/tasks/completed/` and fill in the completion note.
+7. Open a pull request to `main` that links the task and closes the issue.
+
+## Phase 4: Validation
+
+When every task of a spec is complete:
+
+- Change the spec to `Status: shipped` with the date.
+- Update the README if launch steps, controls, or decisions changed.
+
+## Quality rules
+
+1. **Respect the scope.** Extra work becomes a new task, not part of this change.
+2. **Follow existing patterns.** Read the code before adding new abstractions.
+3. **The Codebase Contract is binding.** Do not use a node path, function, signal, or action that is not listed without checking it first, and update the contract when you do.
+4. **Keep it playable.** `main` must launch with `godot --path .` and import without errors after every merge.
+5. **Write in English.** Specs, tasks, code, and commit messages follow the language rule in `AGENTS.md`.
+
+## Standard checks for any Godot change
+
+- `godot --headless --path . --import` finishes with no script or scene errors.
+- The game launches with `godot --path .` and the changed feature can be tried from the player's perspective.
+- For visual changes, `godot --path . --always-on-top -- --autotest --shots=<folder>` produces screenshots without errors. Extend `tools/autotest.gd` when a task adds a step to the encounter.
+
+## Folders
+
+```
+sdd/
+├── WORKFLOW.md          ← this file
+├── templates/
+│   ├── brainstorm.md    ← Phase 0
+│   ├── spec.md          ← Phase 1
+│   └── task.md          ← Phase 2
+├── proposals/           ← brainstorms in progress
+├── specs/               ← specs (draft, approved, shipped)
+└── tasks/
+    ├── active/          ← pending or in progress
+    └── completed/       ← finished, kept as history
+```
+
+## IDs
+
+- **FEAT-NNN**: one per spec, global and incremental.
+- **TASK-NNN**: one per task, global and incremental.
+- Before assigning a new ID, find the highest one in `sdd/specs/` or `sdd/tasks/`.
