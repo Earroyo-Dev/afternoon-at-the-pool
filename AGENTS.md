@@ -1,0 +1,15 @@
+# Working on Afternoon at the Pool
+
+Start with the [README](README.md) for the game concept, camera, target platform, and open design decisions. The third-person camera is settled. Before adding engine-specific files or build commands, check whether the engine choice has been recorded in the README.
+
+## Making changes
+
+- Write player-facing text, code identifiers, comments, documentation, and commit messages in English.
+- Use the current issue's acceptance criteria to decide what belongs in a change. The [First Playable milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) describes the full encounter across issues.
+- Follow the README's [rights and credits guidance](README.md#rights-and-credits) when introducing third-party assets.
+
+## Checking gameplay
+
+For a playable change, launch the game on Ubuntu and try the actions in the issue from the player's perspective. For swimming or camera changes, watch the swimmer at the surface, through the waterline, and underwater.
+
+Report the actions you tried, what you observed, and anything that still needs a playtest. Add launch instructions to the README when the first runnable prototype is available.
