@@ -3,11 +3,11 @@
 **Feature**: FEAT-001 — Game shell
 **Spec**: `sdd/specs/game-shell.spec.md`
 **Issue**: #3
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: none
-**Assigned-to**: unassigned
+**Assigned-to**: codex
 
 ---
 
@@ -87,10 +87,10 @@ Register in the input autoload’s `_enter_tree()`. Bind Esc and gamepad Start t
 
 ## Completion note
 
-*(Fill in when finished.)*
+**Completed by**: codex
 
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Date**: 2026-12-06
+
+**Commits**: See this task branch and its pull request, based on `d79c63d`.
+
+**Playtest results**: Headless import, windowed pool launch, and seven inspected discovery frames passed. Isolated settings tests verified defaults, persistence across launches, invalid values, shadow updates on scene re-entry, and single Esc/Start bindings. Two earlier graphical runs stalled while occluded; a visible fixed-step replay completed. Physical controller input was unavailable.
