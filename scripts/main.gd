@@ -32,7 +32,7 @@ const JOY_BUTTON_BINDINGS := {
 
 @onready var _swimmer: CharacterBody3D = $Swimmer
 @onready var _camera_rig: Node3D = $CameraRig
-@onready var _environment: Environment = $WorldEnvironment.environment
+@onready var _environment: Environment = $PoolEnvironment/WorldEnvironment.environment
 @onready var _underwater_tint: ColorRect = $HUD/UnderwaterTint
 @onready var _discovery_label: Label = $HUD/DiscoveryLabel
 
