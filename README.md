@@ -12,13 +12,16 @@ At the edge of the pool, a girl rubs her wrist. “It slipped off when I jumped 
 
 This scene is a first prototype idea. One lost item is enough to try the whole loop, from spotting the glint to returning the bracelet.
 
+## Camera
+
+The game uses a third-person camera. The swimmer stays in view both at the surface and underwater while the player searches for lost items.
+
 ## Project language
 
 Use English for dialogue, menus, controls, code identifiers, comments, documentation, and new commit messages.
 
 ## Open decisions
 
-- Choose between a top-down view and a first-person view.
 - Confirm the engine and scripting language. The current proposal is Godot 4 with GDScript.
 
 ## Rights and credits
