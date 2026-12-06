@@ -22,9 +22,9 @@ The game uses a third-person camera. The swimmer stays in view both at the surfa
 
 Use English for dialogue, menus, controls, code identifiers, comments, documentation, and new commit messages.
 
-## Open decisions
+## Engine
 
-- Confirm the engine and scripting language. The current proposal is Godot 4 with GDScript.
+The game is built with Godot 4, with gameplay code written in GDScript.
 
 ## Rights and credits
 
