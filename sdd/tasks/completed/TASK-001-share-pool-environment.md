@@ -3,11 +3,11 @@
 **Feature**: FEAT-001 — Game shell
 **Spec**: `sdd/specs/game-shell.spec.md`
 **Issue**: #2
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: none
-**Assigned-to**: unassigned
+**Assigned-to**: codex
 
 ---
 
@@ -86,10 +86,10 @@ The working copy of `scenes/main.tscn` includes pre-existing scene edits. Preser
 
 ## Completion note
 
-*(Fill in when finished.)*
+**Completed by**: codex
 
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Date**: 2026-12-06
+
+**Commits**: See this task branch and its pull request, based on `0d2529b`.
+
+**Playtest results**: Godot 4.7.2 imported and launched on Ubuntu. Compared seven before/after frames: waterline, tiles, board, swimmer, glint and discovery HUD match. The encounter reported recognition at 49 FPS; a second windowed input test swam, dived and resurfaced. One earlier replay deviated from its route; repeating it reproduced the baseline.

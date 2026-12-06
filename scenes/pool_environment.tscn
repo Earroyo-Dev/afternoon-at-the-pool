@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" uid="uid://dqg10c1jvfa22" path="res://shaders/tiles.gdshader" id="5_tiles"]
+[ext_resource type="Shader" uid="uid://s01jnemvubxw" path="res://shaders/water.gdshader" id="6_water"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.32, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.88, 0.84, 0.76, 1)
+ground_bottom_color = Color(0.3, 0.36, 0.3, 1)
+ground_horizon_color = Color(0.88, 0.84, 0.76, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 3
+glow_enabled = true
+fog_light_color = Color(0.08, 0.42, 0.48, 1)
+fog_density = 0.08
+
+[sub_resource type="ShaderMaterial" id="tiles"]
+render_priority = 0
+shader = ExtResource("5_tiles")
+shader_parameter/tile_color = Color(0.86, 0.94, 0.96, 1)
+shader_parameter/grout_color = Color(0.62, 0.74, 0.8, 1)
+shader_parameter/deck_color = Color(0.9, 0.84, 0.72, 1)
+shader_parameter/deck_grout_color = Color(0.74, 0.68, 0.58, 1)
+shader_parameter/lane_color = Color(0.08, 0.16, 0.45, 1)
+shader_parameter/tile_size = 0.25
+shader_parameter/grout_width = 0.06
+shader_parameter/lane_spacing = 4.0
+shader_parameter/lane_width = 0.25
+shader_parameter/lane_half_length = 10.5
+shader_parameter/deck_height = 0.25
+
+[sub_resource type="StandardMaterial3D" id="board"]
+albedo_color = Color(0.2, 0.45, 0.75, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.36, 0.56, 0.28, 1)
+
+[sub_resource type="ShaderMaterial" id="water"]
+render_priority = 0
+shader = ExtResource("6_water")
+shader_parameter/shallow_color = Color(0.3, 0.82, 0.82, 1)
+shader_parameter/grazing_color = Color(0.1, 0.5, 0.6, 1)
+shader_parameter/clarity = 0.6
+shader_parameter/wave_height = 0.03
+shader_parameter/wave_scale = 0.7
+shader_parameter/wave_speed = 0.8
+shader_parameter/normal_strength = 6.0
+
+[sub_resource type="PlaneMesh" id="water_plane"]
+material = SubResource("water")
+size = Vector2(12, 25)
+subdivide_width = 48
+subdivide_depth = 100
+
+[node name="PoolEnvironment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1059276912]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1226763464 groups=["shadow_casters"]]
+transform = Transform3D(0.57357645, 0.5043204, -0.64550066, 0, 0.7880108, 0.6156615, 0.81915206, -0.35312894, 0.45198444, 0, 0, 0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Pool" type="CSGCombiner3D" parent="." unique_id=850711870]
+use_collision = true
+
+[node name="Deck" type="CSGBox3D" parent="Pool" unique_id=727266586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.2, 0)
+size = Vector3(20, 5, 33)
+material = SubResource("tiles")
+
+[node name="Basin" type="CSGBox3D" parent="Pool" unique_id=721005235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 0)
+operation = 2
+size = Vector3(12, 4, 25)
+material = SubResource("tiles")
+
+[node name="BoardStand" type="CSGBox3D" parent="Pool" unique_id=911824856]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, -13)
+size = Vector3(0.7, 0.7, 0.5)
+material = SubResource("board")
+
+[node name="DivingBoard" type="CSGBox3D" parent="Pool" unique_id=384318787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, -11.6)
+size = Vector3(0.6, 0.08, 3.2)
+material = SubResource("board")
+
+[node name="Lawn" type="CSGCombiner3D" parent="." unique_id=246609527]
+
+[node name="Ground" type="CSGBox3D" parent="Lawn" unique_id=1268941390]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+size = Vector3(200, 0.2, 200)
+material = SubResource("grass")
+
+[node name="DeckOpening" type="CSGBox3D" parent="Lawn" unique_id=12708881]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+operation = 2
+size = Vector3(20, 1, 33)
+
+[node name="Water" type="MeshInstance3D" parent="." unique_id=545607684]
+cast_shadow = 0
+mesh = SubResource("water_plane")
