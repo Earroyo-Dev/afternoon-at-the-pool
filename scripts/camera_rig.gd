@@ -1,0 +1,75 @@
+extends Node3D
+## Third-person camera that orbits the swimmer.
+##
+## The camera never rests inside the water surface. Near the waterline it stays
+## on the same side as the swimmer, so the swimmer remains visible while
+## diving and resurfacing.
+
+const PIVOT_HEIGHT := 0.5
+const MIN_PITCH := -1.2
+const MAX_PITCH := 0.9
+## Half-height of the band around the waterline the camera is kept out of.
+const WATERLINE_BAND := 0.15
+## Space kept between the camera and walls it would otherwise pass through.
+const WALL_MARGIN := 0.3
+const FOLLOW_SPEED := 10.0
+
+@export var target: Node3D
+@export var distance := 4.5
+@export var mouse_sensitivity := 0.003
+@export var stick_speed := 2.5
+
+var yaw := 0.0
+var pitch := -0.3
+
+var _pivot := Vector3.ZERO
+
+@onready var camera: Camera3D = $Camera3D
+
+
+func _ready() -> void:
+	top_level = true
+	snap_to_target()
+
+
+## Moves the camera to its resting place behind the target without easing.
+func snap_to_target() -> void:
+	if target:
+		_pivot = target.global_position + Vector3.UP * PIVOT_HEIGHT
+		_place_camera()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		yaw -= event.relative.x * mouse_sensitivity
+		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, MIN_PITCH, MAX_PITCH)
+
+
+func _physics_process(delta: float) -> void:
+	if not target:
+		return
+	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+	yaw -= look.x * stick_speed * delta
+	pitch = clampf(pitch - look.y * stick_speed * delta, MIN_PITCH, MAX_PITCH)
+
+	var desired_pivot := target.global_position + Vector3.UP * PIVOT_HEIGHT
+	_pivot = _pivot.lerp(desired_pivot, 1.0 - exp(-FOLLOW_SPEED * delta))
+	_place_camera()
+
+
+func _place_camera() -> void:
+	var offset := Basis.from_euler(Vector3(pitch, yaw, 0.0)) * Vector3(0.0, 0.0, distance)
+	var position_wanted := _pivot + offset
+
+	var query := PhysicsRayQueryParameters3D.create(_pivot, position_wanted, 1)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit:
+		var reach := maxf(_pivot.distance_to(hit.position) - WALL_MARGIN, 0.5)
+		position_wanted = _pivot + offset.normalized() * reach
+
+	if absf(position_wanted.y - Water.LEVEL) < WATERLINE_BAND:
+		var side := 1.0 if _pivot.y >= Water.LEVEL else -1.0
+		position_wanted.y = Water.LEVEL + side * WATERLINE_BAND
+
+	camera.global_position = position_wanted
+	camera.look_at(_pivot)

@@ -26,6 +26,24 @@ Use English for dialogue, menus, controls, code identifiers, comments, documenta
 
 The game is built with Godot 4, with gameplay code written in GDScript.
 
+## Running the prototype
+
+Install [Godot 4.7](https://godotengine.org/download/linux/) (the standard edition, not .NET). From the repository folder, run:
+
+```bash
+godot --path .
+```
+
+You can also open `project.godot` in the Godot editor and press F5.
+
+| Action | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Swim | W A S D or arrow keys | Left stick |
+| Look around | Mouse | Right stick |
+| Dive | Ctrl or C | B or right trigger |
+| Rise | Space | A |
+| Free or capture the mouse | Esc / click | |
+
 ## Rights and credits
 
 All rights reserved in the project’s original code, artwork, music, sound effects, dialogue, and documentation. Contact the project owner for permission to reuse or distribute this material.

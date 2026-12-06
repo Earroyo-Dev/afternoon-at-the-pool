@@ -1,0 +1,73 @@
+extends Node
+## Plays through the discovery encounter with simulated input and saves a
+## screenshot at each step. Run with:
+##   godot --path . --always-on-top -- --autotest --shots=/some/folder
+## Keep the window visible: a hidden window may stop drawing and stall the run.
+## This replaces neither a human playtest nor the issue's acceptance checks.
+
+var _shots_dir := "user://autotest"
+var _approached := false
+
+@onready var _main: Node3D = get_parent()
+@onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
+@onready var _rig: Node3D = _main.get_node("CameraRig")
+
+
+func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			_shots_dir = arg.trim_prefix("--shots=")
+	DirAccess.make_dir_recursive_absolute(_shots_dir)
+	_main.get_node("Bracelet").swimmer_approached.connect(func() -> void: _approached = true)
+	_run.call_deferred()
+
+
+func _run() -> void:
+	await _wait(1.0)
+	await _shot("01_start_surface")
+
+	await _hold(["move_forward"], 5.5)
+	await _shot("02_surface_near_board")
+
+	await _hold(["dive"], 0.35)
+	await _shot("03_going_under")
+
+	await _hold(["dive", "move_forward"], 0.8)
+	await _hold(["dive"], 1.0)
+	await _wait(0.6)
+	await _shot("04_at_bracelet")
+
+	_rig.pitch = 0.5
+	await _wait(0.5)
+	await _shot("05_looking_up")
+
+	_rig.pitch = -0.3
+	await _hold(["rise"], 1.3)
+	await _shot("06_coming_up")
+
+	await _hold(["rise"], 1.5)
+	await _wait(0.5)
+	await _shot("07_resurfaced")
+
+	print("AUTOTEST bracelet_recognized=%s fps=%d" % [_approached, Engine.get_frames_per_second()])
+	get_tree().quit()
+
+
+func _hold(actions: Array, seconds: float) -> void:
+	for action in actions:
+		Input.action_press(action)
+	await _wait(seconds)
+	for action in actions:
+		Input.action_release(action)
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func _shot(name: String) -> void:
+	await RenderingServer.frame_post_draw
+	var path := _shots_dir.path_join(name + ".png")
+	get_viewport().get_texture().get_image().save_png(path)
+	var camera_y: float = _rig.camera.global_position.y
+	print("AUTOTEST %s swimmer=%s camera_y=%.2f" % [name, _swimmer.global_position, camera_y])

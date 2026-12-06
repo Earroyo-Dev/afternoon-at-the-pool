@@ -1,0 +1,158 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/camera_rig.gd" id="2_camera"]
+[ext_resource type="PackedScene" path="res://scenes/swimmer.tscn" id="3_swimmer"]
+[ext_resource type="PackedScene" path="res://scenes/bracelet.tscn" id="4_bracelet"]
+[ext_resource type="Shader" path="res://shaders/tiles.gdshader" id="5_tiles"]
+[ext_resource type="Shader" path="res://shaders/water.gdshader" id="6_water"]
+
+[sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+sky_top_color = Color(0.32, 0.55, 0.85, 1)
+sky_horizon_color = Color(0.88, 0.84, 0.76, 1)
+ground_bottom_color = Color(0.3, 0.36, 0.3, 1)
+ground_horizon_color = Color(0.88, 0.84, 0.76, 1)
+
+[sub_resource type="Sky" id="sky"]
+sky_material = SubResource("sky_material")
+
+[sub_resource type="Environment" id="environment"]
+background_mode = 2
+sky = SubResource("sky")
+ambient_light_source = 3
+tonemap_mode = 3
+glow_enabled = true
+fog_light_color = Color(0.08, 0.42, 0.48, 1)
+fog_density = 0.08
+
+[sub_resource type="ShaderMaterial" id="tiles"]
+shader = ExtResource("5_tiles")
+
+[sub_resource type="StandardMaterial3D" id="board"]
+albedo_color = Color(0.2, 0.45, 0.75, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="grass"]
+albedo_color = Color(0.36, 0.56, 0.28, 1)
+roughness = 1.0
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("6_water")
+
+[sub_resource type="PlaneMesh" id="water_plane"]
+material = SubResource("water")
+size = Vector2(12, 25)
+subdivide_width = 48
+subdivide_depth = 100
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("environment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-38, -55, 0)
+light_color = Color(1, 0.93, 0.8, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Pool" type="CSGCombiner3D" parent="."]
+use_collision = true
+
+[node name="Deck" type="CSGBox3D" parent="Pool"]
+position = Vector3(0, -2.2, 0)
+size = Vector3(20, 5, 33)
+material = SubResource("tiles")
+
+[node name="Basin" type="CSGBox3D" parent="Pool"]
+position = Vector3(0, -1.5, 0)
+operation = 2
+size = Vector3(12, 4, 25)
+material = SubResource("tiles")
+
+[node name="BoardStand" type="CSGBox3D" parent="Pool"]
+position = Vector3(0, 0.65, -13)
+size = Vector3(0.7, 0.7, 0.5)
+material = SubResource("board")
+
+[node name="DivingBoard" type="CSGBox3D" parent="Pool"]
+position = Vector3(0, 1.04, -11.6)
+size = Vector3(0.6, 0.08, 3.2)
+material = SubResource("board")
+
+[node name="Lawn" type="CSGCombiner3D" parent="."]
+
+[node name="Ground" type="CSGBox3D" parent="Lawn"]
+position = Vector3(0, 0.18, 0)
+size = Vector3(200, 0.2, 200)
+material = SubResource("grass")
+
+[node name="DeckOpening" type="CSGBox3D" parent="Lawn"]
+position = Vector3(0, 0.18, 0)
+operation = 2
+size = Vector3(20, 1, 33)
+
+[node name="Water" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("water_plane")
+
+[node name="Bracelet" parent="." instance=ExtResource("4_bracelet")]
+position = Vector3(0.3, -3.5, -10.4)
+rotation_degrees = Vector3(0, 25, 0)
+
+[node name="Swimmer" parent="." node_paths=PackedStringArray("camera_rig") instance=ExtResource("3_swimmer")]
+position = Vector3(0, -0.1, 9)
+camera_rig = NodePath("../CameraRig")
+
+[node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
+script = ExtResource("2_camera")
+target = NodePath("../Swimmer")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
+fov = 70.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="UnderwaterTint" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.35, 0.4, 0.2)
+
+[node name="ControlsLabel" type="Label" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -116.0
+offset_right = 616.0
+offset_bottom = -16.0
+grow_vertical = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.7)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 16
+text = "WASD / arrows: swim    Mouse: look around
+Ctrl or C: dive    Space: rise
+Esc: free the mouse    Click: capture it again"
+vertical_alignment = 2
+
+[node name="DiscoveryLabel" type="Label" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 40.0
+offset_right = 320.0
+offset_bottom = 90.0
+grow_horizontal = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1

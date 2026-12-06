@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bracelet.gd" id="1_script"]
+[ext_resource type="Shader" path="res://shaders/glint.gdshader" id="2_glint"]
+
+[sub_resource type="StandardMaterial3D" id="cord"]
+albedo_color = Color(0.95, 0.6, 0.15, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="fish"]
+albedo_color = Color(0.05, 0.15, 0.75, 1)
+roughness = 0.15
+clearcoat_enabled = true
+emission_enabled = true
+emission = Color(0.1, 0.25, 0.9, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="StandardMaterial3D" id="eye"]
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("cord")
+inner_radius = 0.15
+outer_radius = 0.185
+
+[sub_resource type="SphereMesh" id="knot"]
+material = SubResource("cord")
+radius = 0.03
+height = 0.06
+
+[sub_resource type="SphereMesh" id="fish_body"]
+material = SubResource("fish")
+radius = 0.07
+height = 0.14
+
+[sub_resource type="PrismMesh" id="fish_tail"]
+material = SubResource("fish")
+size = Vector3(0.12, 0.1, 0.025)
+
+[sub_resource type="SphereMesh" id="fish_eye"]
+material = SubResource("eye")
+radius = 0.015
+height = 0.03
+
+[sub_resource type="ShaderMaterial" id="glint_material"]
+render_priority = 1
+shader = ExtResource("2_glint")
+
+[sub_resource type="QuadMesh" id="glint_quad"]
+material = SubResource("glint_material")
+size = Vector2(1.2, 1.2)
+
+[sub_resource type="SphereShape3D" id="inspect_shape"]
+radius = 2.0
+
+[node name="Bracelet" type="Node3D"]
+script = ExtResource("1_script")
+
+[node name="Model" type="Node3D" parent="."]
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="Ring" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.0175, 0)
+mesh = SubResource("ring")
+
+[node name="FishKnot" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.18, 0.02, 0)
+mesh = SubResource("knot")
+
+[node name="Knot" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.12, 0.02, -0.12)
+mesh = SubResource("knot")
+
+[node name="FishBody" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.3, 0.035, 0)
+scale = Vector3(1.5, 0.7, 1)
+mesh = SubResource("fish_body")
+
+[node name="FishTail" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.43, 0.035, 0)
+rotation_degrees = Vector3(-90, 90, 0)
+mesh = SubResource("fish_tail")
+
+[node name="FishEye" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.24, 0.06, 0.03)
+mesh = SubResource("fish_eye")
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("glint_quad")
+
+[node name="GlintLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.4, 0)
+light_color = Color(1, 0.9, 0.6, 1)
+omni_range = 2.0
+
+[node name="InspectArea" type="Area3D" parent="."]
+position = Vector3(0, 0.5, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InspectArea"]
+shape = SubResource("inspect_shape")
