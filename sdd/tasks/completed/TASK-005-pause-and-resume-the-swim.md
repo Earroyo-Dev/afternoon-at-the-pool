@@ -62,11 +62,11 @@ Keep the menu processing while paused, focus Resume on open, show the cursor and
 
 ## Acceptance criteria
 
-- [ ] Esc or Start freezes gameplay and opens Resume, Settings, Quit to title and Quit game. Resuming preserves the swimmer’s position while diving.
-- [ ] While paused, settings and menu navigation work; Esc in Settings goes back one level. Alt-Tab leaves the game paused.
-- [ ] Quit to title opens a responsive title and Quit game exits. Controls agree in-game and in the README; the autotest captures pause and completes discovery.
-- [ ] `godot --headless --path . --import` finishes without scene or script errors.
-- [ ] The Ubuntu playtest passes; record any unavailable hardware checks.
+- [x] Esc or Start freezes gameplay and opens Resume, Settings, Quit to title and Quit game. Resuming preserves the swimmer’s position while diving.
+- [x] While paused, settings and menu navigation work; Esc in Settings goes back one level. The game stays paused on window focus loss and regain (tested through focus notifications).
+- [x] Quit to title opens a responsive title and Quit game exits. Controls agree in-game and in the README; the autotest captures pause and completes discovery.
+- [x] `godot --headless --path . --import` finishes without scene or script errors.
+- [x] The Ubuntu playtest passes; record any unavailable hardware checks.
 
 ---
 

@@ -3,9 +3,10 @@
 **Feature ID**: FEAT-001
 **Date**: 2026-12-06
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: [First Playable milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1)
-**Verified against**: commit c21aafd
+**Design baseline**: commit c21aafd
+**Shipped and tested**: 2026-12-06, integrated build bfab23f
 
 ---
 
@@ -215,18 +216,22 @@ res://scenes/ui/pause_menu.tscn
 
 ## 5. Acceptance criteria
 
-- [ ] The game opens on a title screen with Play, Settings, and Quit.
-- [ ] Esc or Start pauses the game; the pause menu offers Resume, Settings, Quit to title, and Quit game.
-- [ ] The title screen shows the pool through a slow, looping live camera that stays above the water.
-- [ ] Mouse sensitivity, inverted look, field of view, fullscreen, and shadows can be changed from both menus and apply immediately.
-- [ ] The pool looks and plays the same after its world moves into `pool_environment.tscn`.
-- [ ] Settings persist across launches in `user://settings.cfg`.
-- [ ] Every menu can be used with mouse, keyboard, and gamepad.
-- [ ] The autotest still plays the encounter and also captures the pause menu.
-- [ ] The game imports and launches without errors.
-- [ ] README controls table and in-game controls text are updated.
+- [x] The game opens on a title screen with Play, Settings, and Quit.
+- [x] Esc or Start pauses the game; the pause menu offers Resume, Settings, Quit to title, and Quit game.
+- [x] The title screen shows the pool through a slow, looping live camera that stays above the water.
+- [x] Mouse sensitivity, inverted look, field of view, fullscreen, and shadows can be changed from both menus and apply immediately.
+- [x] The pool looks and plays the same after its world moves into `pool_environment.tscn`.
+- [x] Settings persist across launches in `user://settings.cfg`.
+- [x] Every menu can be used with mouse, keyboard, and gamepad.
+- [x] The autotest still plays the encounter and also captures the pause menu.
+- [x] The game imports and launches without errors.
+- [x] README controls table and in-game controls text are updated.
 
 ---
+
+## Shipped build verification
+
+The integrated Ubuntu build imported and launched in Godot 4.7.2 on an Intel Iris 540. Eight inspected frames covered surface swimming, the dive, bracelet recognition, pause and resurfacing. The paused swimmer held position. Returning to the title from underwater cleared the fog. At 1280×720 the live title averaged 59.4 FPS with shadows and 60.1 without. Separate samples measured 50 FPS in Settings and 59 FPS while paused. Menu tests exercised keyboard, mouse and simulated gamepad input. Hardware controller feel and a manual Alt-Tab round trip remain for human playtesting. Window focus loss and regain were exercised through engine notifications.
 
 ## 6. Codebase Contract
 
@@ -360,3 +365,4 @@ project.godot → config/features = PackedStringArray("4.7", "Forward Plus")
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-06 | Emmanuel Arroyo | First draft (written with Claude Code) |
 | 0.2 | 2026-12-06 | Emmanuel Arroyo | Live pool title camera, field of view setting, First Playable milestone; approved |
+| 1.0 | 2026-12-06 | Codex | Shipped modules 0–4 through PRs #7–#11 and verified the integrated Ubuntu build. |

@@ -6,7 +6,7 @@ Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something 
 
 ## Development status
 
-The game is in pre-production. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) milestone covers one encounter on Ubuntu, from spotting a lost item underwater to returning it to its owner.
+The Ubuntu prototype opens on a live view of the pool. Select **Play** to swim in third person, dive under the board and inspect the bracelet. Press **Esc** or **Start** to pause, change settings or return to the title. Picking up the bracelet and returning it to the girl are planned for the next encounter update. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) milestone covers one encounter on Ubuntu, from spotting a lost item underwater to returning it to its owner.
 
 ## A possible first swim
 

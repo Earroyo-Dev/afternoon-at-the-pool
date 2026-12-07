@@ -57,11 +57,11 @@ Use two sliders (sensitivity and FOV), three toggles (invert look, fullscreen an
 
 ## Acceptance criteria
 
-- [ ] Players can reach and change all five settings and leave using mouse, keyboard or gamepad; Back and `ui_cancel` emit one close request.
-- [ ] The gameplay camera responds to sensitivity, vertical inversion and FOV; FOV stays within 55–100°.
-- [ ] Reopening the screen and restarting the game show the saved values.
-- [ ] `godot --headless --path . --import` finishes without scene or script errors.
-- [ ] The Ubuntu playtest passes; record any unavailable hardware checks.
+- [x] Players can reach and change all five settings and leave using mouse, keyboard or gamepad; Back and `ui_cancel` emit one close request.
+- [x] The gameplay camera responds to sensitivity, vertical inversion and FOV; FOV stays within 55–100°.
+- [x] Reopening the screen and restarting the game show the saved values.
+- [x] `godot --headless --path . --import` finishes without scene or script errors.
+- [x] The Ubuntu playtest passes; record any unavailable hardware checks.
 
 ---
 

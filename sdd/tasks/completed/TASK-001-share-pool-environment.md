@@ -55,11 +55,11 @@ The working copy of `scenes/main.tscn` includes pre-existing scene edits. Preser
 
 ## Acceptance criteria
 
-- [ ] The surface, underwater view, diving board and bracelet look the same at the corresponding encounter steps.
-- [ ] The player can swim, collide with the pool, dive, recognize the bracelet and resurface as before.
-- [ ] Gameplay fog follows the camera using `$PoolEnvironment/WorldEnvironment`; the shared sun belongs to `shadow_casters`.
-- [ ] `godot --headless --path . --import` finishes without scene or script errors.
-- [ ] The Ubuntu playtest passes; record any unavailable hardware checks.
+- [x] The surface, underwater view, diving board and bracelet look the same at the corresponding encounter steps.
+- [x] The player can swim, collide with the pool, dive, recognize the bracelet and resurface as before.
+- [x] Gameplay fog follows the camera using `$PoolEnvironment/WorldEnvironment`; the shared sun belongs to `shadow_casters`.
+- [x] `godot --headless --path . --import` finishes without scene or script errors.
+- [x] The Ubuntu playtest passes; record any unavailable hardware checks.
 
 ---
 

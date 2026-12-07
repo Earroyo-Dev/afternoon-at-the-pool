@@ -55,11 +55,11 @@ Keep gameplay-only nodes, including the bracelet glint, out of the title scene. 
 
 ## Acceptance criteria
 
-- [ ] Launching shows the bracelet splash, then the game title and Play, Settings and Quit over the live pool.
-- [ ] The camera stays above water and loops smoothly in about a minute. Record title FPS on the Iris 540 with shadows on and off.
-- [ ] All three buttons work with keyboard, mouse and available gamepad. Play starts the pool; `--autotest` reaches discovery without menu input.
-- [ ] `godot --headless --path . --import` finishes without scene or script errors.
-- [ ] The Ubuntu playtest passes; record any unavailable hardware checks.
+- [x] Launching shows the bracelet splash, then the game title and Play, Settings and Quit over the live pool.
+- [x] The camera stays above water and loops smoothly in about a minute. Record title FPS on the Iris 540 with shadows on and off.
+- [x] All three buttons work with keyboard, mouse and available gamepad. Play starts the pool; `--autotest` reaches discovery without menu input.
+- [x] `godot --headless --path . --import` finishes without scene or script errors.
+- [x] The Ubuntu playtest passes; record any unavailable hardware checks.
 
 ---
 

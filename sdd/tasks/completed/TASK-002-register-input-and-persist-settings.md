@@ -56,11 +56,11 @@ Register in the input autoload’s `_enter_tree()`. Bind Esc and gamepad Start t
 
 ## Acceptance criteria
 
-- [ ] All current keyboard, mouse and controller controls still work when gameplay is entered again.
-- [ ] The five preferences survive restart; missing, empty, malformed or invalid settings safely fall back to defaults.
-- [ ] Fullscreen and shadows apply immediately and persist across scene changes. `pause` is available before scenes load.
-- [ ] `godot --headless --path . --import` finishes without scene or script errors.
-- [ ] The Ubuntu playtest passes; record any unavailable hardware checks.
+- [x] All current keyboard, mouse and controller controls still work when gameplay is entered again.
+- [x] The five preferences survive restart; missing, empty, malformed or invalid settings safely fall back to defaults.
+- [x] Fullscreen and shadows apply immediately and persist across scene changes. `pause` is available before scenes load.
+- [x] `godot --headless --path . --import` finishes without scene or script errors.
+- [x] The Ubuntu playtest passes; record any unavailable hardware checks.
 
 ---
 
