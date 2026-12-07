@@ -1,11 +1,13 @@
 extends Node
 ## Blends the pool's stereo beds and controls the shared underwater filter.
 
+signal preparing_to_quit
+
 const CROSSFADE_SECONDS := 0.35
 const PAUSE_FADE_SECONDS := 0.16
 const PAUSE_ATTENUATION_DB := 8.0
 const MINIMUM_GAIN := 0.0001
-const AUDIO_DRAIN_SECONDS := 0.1
+const AUDIO_DRAIN_MILLISECONDS := 120
 
 var _world_bus := -1
 var _submerged := false
@@ -38,12 +40,17 @@ func quit_game(exit_code: int = 0) -> void:
 	if _quitting:
 		return
 	_quitting = true
+	set_process(false)
 	var tree := get_tree()
 	tree.root.gui_disable_input = true
+	preparing_to_quit.emit()
 	UiSounds.stop_cues()
 	_surface.stop()
 	_underwater.stop()
-	await tree.create_timer(AUDIO_DRAIN_SECONDS, true, false, true).timeout
+	# The mixer runs on wall time, independent of the current frame's delta.
+	var drain_until := Time.get_ticks_msec() + AUDIO_DRAIN_MILLISECONDS
+	while Time.get_ticks_msec() < drain_until:
+		await tree.process_frame
 	tree.quit(exit_code)
 
 

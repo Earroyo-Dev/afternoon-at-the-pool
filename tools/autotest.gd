@@ -7,6 +7,7 @@ extends Node
 
 var _shots_dir := "user://autotest"
 var _approached := false
+var _swim_cues: Array[StringName] = []
 
 @onready var _main: Node3D = get_parent()
 @onready var _bracelet: Node3D = _main.get_node("Bracelet")
@@ -30,6 +31,7 @@ func _ready() -> void:
 			_shots_dir = arg.trim_prefix("--shots=")
 	DirAccess.make_dir_recursive_absolute(_shots_dir)
 	_bracelet.swimmer_approached.connect(func() -> void: _approached = true)
+	_swimmer.get_node("SwimmerAudio").cue_played.connect(func(cue: StringName) -> void: _swim_cues.append(cue))
 	_run.call_deferred()
 
 
@@ -41,6 +43,10 @@ func _run() -> void:
 	if not _check_ambience("01_start_surface", false):
 		_ambience.quit_game(1)
 		return
+	if not _swim_cues.is_empty():
+		push_error("Expected the stationary swimmer to start without an effects cue.")
+		_ambience.quit_game(1)
+		return
 	await _shot("01_start_surface")
 
 	# Swim at the surface to the girl beside the diving board for her hint.
@@ -48,6 +54,10 @@ func _run() -> void:
 	await _hold(["move_forward", "move_left"], 1.35)
 	await _hold(["move_forward"], 0.75)
 	await _wait(0.25)
+	if not _swim_cues.has(&"stroke"):
+		push_error("Expected strokes during the surface swim.")
+		_ambience.quit_game(1)
+		return
 	await _shot("02_owner_hint")
 	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
 		push_error("Expected poolside owner hint at surface before pickup, got: '%s'" % _discovery_label.text)
@@ -63,6 +73,10 @@ func _run() -> void:
 	await _hold(["dive"], 1.1)
 	await _wait(0.6)
 	if not _check_ambience("04_at_bracelet", true):
+		_ambience.quit_game(1)
+		return
+	if _swim_cues.count(&"dive") != 1 or _swim_cues.has(&"resurface"):
+		push_error("Expected one dive splash before reaching the bracelet.")
 		_ambience.quit_game(1)
 		return
 	await _shot("04_at_bracelet")
@@ -95,6 +109,14 @@ func _run() -> void:
 	if not _check_ambience("06_owner_carrying", false):
 		_ambience.quit_game(1)
 		return
+	if _swim_cues.count(&"resurface") != 1 or not _swim_cues.has(&"bubbles"):
+		push_error("Expected an underwater bubble cue and one surfacing splash.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST swimmer_audio strokes=%d dive=%d bubbles=%d resurface=%d" % [
+		_swim_cues.count(&"stroke"), _swim_cues.count(&"dive"),
+		_swim_cues.count(&"bubbles"), _swim_cues.count(&"resurface"),
+	])
 	await _shot("06_owner_carrying")
 	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or _prompt_label.text == "" or not _carrying_label.visible:
 		push_error("Expected carrying dialogue and handover prompt beside owner, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
@@ -202,10 +224,14 @@ func _check_pause() -> bool:
 		push_error("The pause action did not freeze the encounter.")
 		return false
 	var position_before := _swimmer.global_position
+	var cues_before := _swim_cues.size()
 	await _wait(0.25)
 	if not _check_ambience("04b_paused", true, true):
 		return false
 	await _shot("04b_paused")
+	if _swim_cues.size() != cues_before:
+		push_error("A swimmer cue played while paused.")
+		return false
 	if not _swimmer.global_position.is_equal_approx(position_before):
 		push_error("The swimmer moved while paused.")
 		return false

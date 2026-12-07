@@ -1,6 +1,11 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/swimmer.gd" id="1_script"]
+[ext_resource type="Script" path="res://scripts/audio/swimmer_audio.gd" id="2_audio"]
+[ext_resource type="AudioStream" path="res://assets/audio/swim_stroke.wav" id="3_stroke"]
+[ext_resource type="AudioStream" path="res://assets/audio/dive_splash.wav" id="4_dive"]
+[ext_resource type="AudioStream" path="res://assets/audio/surface_splash.wav" id="5_surface"]
+[ext_resource type="AudioStream" path="res://assets/audio/bubbles.wav" id="6_bubbles"]
 
 [sub_resource type="SphereShape3D" id="body_shape"]
 radius = 0.4
@@ -75,3 +80,26 @@ mesh = SubResource("arm")
 position = Vector3(0.28, 0, -0.3)
 rotation_degrees = Vector3(90, -20, 0)
 mesh = SubResource("arm")
+
+[node name="SwimmerAudio" type="Node3D" parent="."]
+process_mode = 1
+script = ExtResource("2_audio")
+dive_splash = ExtResource("4_dive")
+surface_splash = ExtResource("5_surface")
+
+[node name="Stroke" type="AudioStreamPlayer3D" parent="SwimmerAudio"]
+stream = ExtResource("3_stroke")
+unit_size = 4.0
+max_distance = 14.0
+bus = &"Effects"
+
+[node name="Splash" type="AudioStreamPlayer3D" parent="SwimmerAudio"]
+unit_size = 4.0
+max_distance = 14.0
+bus = &"Effects"
+
+[node name="Bubbles" type="AudioStreamPlayer3D" parent="SwimmerAudio"]
+stream = ExtResource("6_bubbles")
+unit_size = 4.0
+max_distance = 14.0
+bus = &"Effects"
