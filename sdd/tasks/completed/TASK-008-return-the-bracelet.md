@@ -3,11 +3,11 @@
 **Feature**: FEAT-002 — Return the bracelet
 **Spec**: `sdd/specs/return-the-bracelet.spec.md`
 **Issue**: #14
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-006, TASK-007
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -102,13 +102,13 @@ func _ready() -> void: # when "--autotest" is in OS.get_cmdline_user_args(), imm
 
 ## Acceptance criteria
 
-- [ ] Approaching the girl at the surface while carrying the bracelet shows `"Press E / X to give the bracelet"`, and pressing `E` or gamepad `X` hands it over once (rapid second presses are ignored).
-- [ ] On handover, the carrying HUD indicator clears, the girl speaks her thank-you line from `bracelet_owner.tres`, stops rubbing her wrist, wears the bracelet on her wrist, and shows a visible celebratory reaction.
-- [ ] After a brief pause-safe beat, the **Encounter complete** card opens with **Return to title** focused and **Keep swimming** available, navigable by mouse, keyboard, and gamepad without moving the swimmer.
-- [ ] Choosing **Keep swimming** closes the card, recaptures the mouse, and lets the player keep swimming in `RETURNED` state (with the girl wearing the bracelet and no handover prompt); choosing **Return to title** returns to the live title screen, where **Play** starts a completely reset encounter (`LOOKING`, glinting bracelet on the floor, girl rubbing her bare wrist).
-- [ ] Pausing and resuming during the reaction beat or while `EncounterComplete` is open preserves timing, cursor visibility, and button focus.
-- [ ] `README.md` reflects the completed encounter loop, `tools/autotest.gd` captures `01` through `08_encounter_complete` without errors, and `godot --headless --path . --import` succeeds.
-- [ ] Playtest below passes on Ubuntu.
+- [x] Approaching the girl at the surface while carrying the bracelet shows `"Press E / X to give the bracelet"`, and pressing `E` or gamepad `X` hands it over once (rapid second presses are ignored).
+- [x] On handover, the carrying HUD indicator clears, the girl speaks her thank-you line from `bracelet_owner.tres`, stops rubbing her wrist, wears the bracelet on her wrist, and shows a visible celebratory reaction.
+- [x] After a brief pause-safe beat, the **Encounter complete** card opens with **Return to title** focused and **Keep swimming** available, navigable by mouse, keyboard, and gamepad without moving the swimmer.
+- [x] Choosing **Keep swimming** closes the card, recaptures the mouse, and lets the player keep swimming in `RETURNED` state (with the girl wearing the bracelet and no handover prompt); choosing **Return to title** returns to the live title screen, where **Play** starts a completely reset encounter (`LOOKING`, glinting bracelet on the floor, girl rubbing her bare wrist).
+- [x] Pausing and resuming during the reaction beat or while `EncounterComplete` is open preserves timing, cursor visibility, and button focus.
+- [x] `README.md` reflects the completed encounter loop, `tools/autotest.gd` captures `01` through `08_encounter_complete` without errors, and `godot --headless --path . --import` succeeds.
+- [x] Playtest below passes on Ubuntu.
 
 ---
 
@@ -139,10 +139,8 @@ func _ready() -> void: # when "--autotest" is in OS.get_cmdline_user_args(), imm
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: See branch `feat/TASK-008-return-the-bracelet` and its pull request, stacked on `feat/TASK-007-meet-the-bracelet-owner` (`9ac6e1a`).
+**Playtest results**: Imported (`godot --headless --path . --import`) and launched cleanly in Godot 4.7.2 on Ubuntu Wayland (`Intel Iris Graphics 540`, 1280×720). Inspected all ten rendered autotest screenshots (`01_start_surface` through `08_encounter_complete`): `06_owner_carrying.png` shows *“Did you find my fish?”* and `"Press E / X to give the bracelet"`, `07_bracelet_returned.png` confirms `"Carrying: Fish bracelet"` clears while the girl raises her arms wearing the orange-and-blue fish bracelet and replies *“My blue fish! Thank you—I thought it was gone for good.”*, and `08_encounter_complete.png` shows the left-aligned `Encounter complete` card with **Return to title** focused and **Keep swimming** below while keeping both characters in view. Verified that pausing during the 1.8s reaction beat freezes the completion timer. A graphical playtest probe also verified duplicate `JOY_BUTTON_X` handover, pausing/resuming over `EncounterComplete` (preserving cursor visibility and button focus), `KEY_DOWN` navigation without moving the swimmer, **Keep swimming** post-return revisit (*“It feels much safer back on my wrist.”* with no prompt), and **Return to title → Play** full encounter reset. Measured 54 FPS on the completion card view on the Iris 540. Physical gamepad feel remains open for human playtesting.
+**Deviations from the spec**: none

@@ -58,13 +58,13 @@ height = 0.54
 
 [sub_resource type="TorusMesh" id="wrist_band"]
 material = SubResource("cord")
-inner_radius = 0.052
-outer_radius = 0.068
+inner_radius = 0.054
+outer_radius = 0.082
 
 [sub_resource type="SphereMesh" id="wrist_fish"]
 material = SubResource("fish")
-radius = 0.028
-height = 0.056
+radius = 0.04
+height = 0.08
 
 [sub_resource type="SphereShape3D" id="talk_shape"]
 radius = 2.1
@@ -117,8 +117,8 @@ position = Vector3(0, -0.4, 0)
 mesh = SubResource("wrist_band")
 
 [node name="FishCharm" type="MeshInstance3D" parent="Model/LeftShoulder/ReturnedBracelet"]
-position = Vector3(0, 0, 0.072)
-scale = Vector3(1.4, 0.8, 1)
+position = Vector3(0, 0, 0.088)
+scale = Vector3(1.4, 0.85, 1)
 mesh = SubResource("wrist_fish")
 
 [node name="RightShoulder" type="Node3D" parent="Model"]

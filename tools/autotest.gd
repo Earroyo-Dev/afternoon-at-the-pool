@@ -16,6 +16,7 @@ var _approached := false
 @onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
 @onready var _prompt_label: Label = _main.get_node("HUD/PromptLabel")
 @onready var _carrying_label: Label = _main.get_node("HUD/CarryingLabel")
+@onready var _encounter_complete: Control = _main.get_node("HUD/EncounterComplete")
 
 
 func _ready() -> void:
@@ -78,15 +79,47 @@ func _run() -> void:
 	await _hold(["move_forward"], 0.5)
 	await _wait(0.3)
 	await _shot("06_owner_carrying")
-	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or not _carrying_label.visible:
-		push_error("Expected carrying dialogue at surface beside owner, got: '%s'" % _discovery_label.text)
+	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or _prompt_label.text == "" or not _carrying_label.visible:
+		push_error("Expected carrying dialogue and handover prompt beside owner, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
 		get_tree().quit(1)
 		return
 
-	print("AUTOTEST bracelet_recognized=%s picked_up=%s owner_carrying_prompted=%s fps=%d" % [
+	# Tap interact twice rapidly to hand over the bracelet and check duplicate-press safety.
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.35)
+	await _shot("07_bracelet_returned")
+	if not _owner.has_bracelet_returned() or _carrying_label.visible or _prompt_label.text != "" or _discovery_label.text == "":
+		push_error("Bracelet handover did not update owner reaction and HUD state cleanly.")
+		get_tree().quit(1)
+		return
+
+	# Pause during the reaction beat and confirm the completion card waits while paused.
+	await _tap_action("pause")
+	if not get_tree().paused:
+		push_error("Pause failed during post-return reaction beat.")
+		get_tree().quit(1)
+		return
+	await _wait(1.6)
+	if _encounter_complete.visible:
+		push_error("EncounterComplete timer continued running while paused.")
+		get_tree().quit(1)
+		return
+	await _tap_action("pause")
+
+	await _wait(1.7)
+	await _shot("08_encounter_complete")
+	var return_button: Button = _encounter_complete.get_node("%ReturnToTitleButton")
+	if not _encounter_complete.visible or not return_button.has_focus():
+		push_error("EncounterComplete card did not open with ReturnToTitleButton focused.")
+		get_tree().quit(1)
+		return
+
+	print("AUTOTEST bracelet_recognized=%s picked_up=%s bracelet_returned=%s encounter_complete=%s fps=%d" % [
 		_approached,
 		_bracelet.is_collected(),
-		_discovery_label.text == "Did you find my fish?",
+		_owner.has_bracelet_returned(),
+		_encounter_complete.visible,
 		Engine.get_frames_per_second(),
 	])
 	get_tree().quit()
