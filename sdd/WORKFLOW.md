@@ -2,6 +2,14 @@
 
 Specs are the source of truth for how a feature is built. Before starting a new system or a large change, write a spec, then break it into small tasks that a person, Claude Code, or Codex can pick up on its own.
 
+## Features
+
+| ID | Feature | Spec | Milestone | Status |
+| --- | --- | --- | --- | --- |
+| `FEAT-001` | Game shell (live title, settings, pause) | [`sdd/specs/game-shell.spec.md`](specs/game-shell.spec.md) | [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) | `shipped` |
+| `FEAT-002` | Return the bracelet (`.tres` dialogue, owner, completion) | [`sdd/specs/return-the-bracelet.spec.md`](specs/return-the-bracelet.spec.md) | [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) | `shipped` |
+| `FEAT-003` | Ubuntu desktop launcher (Linux export & user `.desktop`) | [`sdd/specs/ubuntu-launcher.spec.md`](specs/ubuntu-launcher.spec.md) | [Ubuntu Launcher](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2) | `shipped` |
+
 ## When to use SDD
 
 Use it for:

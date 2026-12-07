@@ -4,6 +4,12 @@
 
 Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something glints on the pool floor. Dive down, pick it up, and talk to the other swimmers to find out who lost it.
 
+![Afternoon at the Pool live title screen](docs/screenshots/title-screen.png)
+
+| Diving to the bracelet | Returning it at the surface |
+| --- | --- |
+| ![Inspecting the lost fish bracelet underwater](docs/screenshots/underwater-bracelet.png) | ![The bracelet returned to its owner by the diving board](docs/screenshots/bracelet-returned.png) |
+
 ## Development status
 
 The Ubuntu prototype opens on a live view of the pool, where a girl stands near the diving board rubbing her wrist. Select **Play** to swim in third person, hear where she lost her bracelet, dive under the board to pick it up, and bring it back to her at the surface. Press **Esc** or **Start** to pause, change settings, or return to the title. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) milestone covers this first complete encounter on Ubuntu.
@@ -47,7 +53,13 @@ You can also open `project.godot` in the Godot editor and press F5.
 
 ## Installing on Ubuntu
 
-You can also export a self-contained Linux build and install **Afternoon at the Pool** into your Ubuntu applications menu (no `sudo` required):
+### From a release archive
+
+Download the latest `afternoon-at-the-pool-v*-ubuntu-x86_64.tar.gz` bundle from [Releases](https://github.com/Emmanuel-man/afternoon-at-the-pool/releases), extract it, and run `./tools/install-desktop.sh` (no Godot installation or `sudo` required). Then open **Afternoon at the Pool** from the Ubuntu applications menu (`Super` key).
+
+### From source
+
+You can also export a self-contained Linux build from the repository and install **Afternoon at the Pool** into your Ubuntu applications menu (no `sudo` required):
 
 1. Install the standard **Godot 4.7.2** export templates once—either in the Godot editor under **Editor → Manage Export Templates… → Download and Install**, or by extracting `Godot_v4.7.2-stable_export_templates.tpz` into `~/.local/share/godot/export_templates/4.7.2.stable/`.
 2. From the repository folder, run:
@@ -67,6 +79,8 @@ To remove the installed binary, icon, and menu entry (while keeping your saved s
 
 ## Rights and credits
 
-All rights reserved in the project’s original code, artwork, music, sound effects, dialogue, and documentation. Contact the project owner for permission to reuse or distribute this material.
+Source code (`scripts/`), shaders (`shaders/`), and automation/installer tools (`tools/`, `export_presets.cfg`) are available under the [MIT License](LICENSE).
+
+All rights are reserved in the *Afternoon at the Pool* name and branding, bracelet icon and artwork (`assets/`), screenshots (`docs/screenshots/`), scene compositions, music, sound effects, and dialogue (`resources/dialogue/`). See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for details, and contact the project owner for permission to reuse or redistribute these creative materials.
 
 Third-party materials retain their respective licenses. When adding an asset, record its filename, creator, source URL, license, and required credit in `CREDITS.md`. Create that file with the first third-party asset.
