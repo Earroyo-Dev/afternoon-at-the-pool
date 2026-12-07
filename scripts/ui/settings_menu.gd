@@ -1,5 +1,5 @@
 extends Control
-## Reusable camera and display preferences. The opening menu owns navigation.
+## Reusable camera, display, and audio preferences. The opening menu owns navigation.
 
 signal closed
 
@@ -16,6 +16,9 @@ func _ready() -> void:
 	fov.step = 1.0
 	sensitivity.value_changed.connect(func(value: float): GameSettings.set_preference("mouse_sensitivity", value))
 	fov.value_changed.connect(func(value: float): GameSettings.set_preference("field_of_view", value))
+	%MasterVolume.value_changed.connect(func(value: float): GameSettings.set_preference("master_volume", value / 100.0))
+	%AmbienceVolume.value_changed.connect(func(value: float): GameSettings.set_preference("ambience_volume", value / 100.0))
+	%EffectsVolume.value_changed.connect(func(value: float): GameSettings.set_preference("effects_volume", value / 100.0))
 	%InvertLook.toggled.connect(func(value: bool): GameSettings.set_preference("invert_look", value))
 	%Fullscreen.toggled.connect(func(value: bool): GameSettings.set_preference("fullscreen", value))
 	%Shadows.toggled.connect(func(value: bool): GameSettings.set_preference("shadows", value))
@@ -48,6 +51,15 @@ func _refresh() -> void:
 	fov.set_value_no_signal(GameSettings.field_of_view)
 	%MouseSensitivityValue.text = "%.1f" % (GameSettings.mouse_sensitivity * 1000.0)
 	%FieldOfViewValue.text = "%d°" % roundi(GameSettings.field_of_view)
+	_refresh_volume(%MasterVolume, %MasterVolumeValue, GameSettings.master_volume)
+	_refresh_volume(%AmbienceVolume, %AmbienceVolumeValue, GameSettings.ambience_volume)
+	_refresh_volume(%EffectsVolume, %EffectsVolumeValue, GameSettings.effects_volume)
 	%InvertLook.set_pressed_no_signal(GameSettings.invert_look)
 	%Fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	%Shadows.set_pressed_no_signal(GameSettings.shadows)
+
+
+func _refresh_volume(slider: HSlider, label: Label, volume: float) -> void:
+	var percentage := volume * 100.0
+	slider.set_value_no_signal(percentage)
+	label.text = "%d%%" % roundi(percentage)

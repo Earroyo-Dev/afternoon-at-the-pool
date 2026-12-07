@@ -20,6 +20,8 @@ var _approached := false
 
 
 func _ready() -> void:
+	# Mouse motion on the desktop must not steer the automated swim.
+	_rig.set_process_unhandled_input(false)
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):
 			_shots_dir = arg.trim_prefix("--shots=")
@@ -29,6 +31,9 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	if not _check_audio_settings():
+		get_tree().quit(1)
+		return
 	await _wait(1.0)
 	await _shot("01_start_surface")
 
@@ -123,6 +128,39 @@ func _run() -> void:
 		Engine.get_frames_per_second(),
 	])
 	get_tree().quit()
+
+
+## Check the loaded settings without writing to the player's preferences.
+func _check_audio_settings() -> bool:
+	var sends := {&"World": &"Master", &"Ambience": &"World", &"Effects": &"World", &"UI": &"Master"}
+	for bus_name: StringName in sends:
+		var bus := AudioServer.get_bus_index(bus_name)
+		if bus < 0 or AudioServer.get_bus_send(bus) != sends[bus_name]:
+			push_error("Unexpected routing for the %s audio bus." % bus_name)
+			return false
+
+	var world := AudioServer.get_bus_index(&"World")
+	if AudioServer.get_bus_effect_count(world) != 1 or AudioServer.get_bus_effect(world, 0) is not AudioEffectLowPassFilter:
+		push_error("Expected an underwater low-pass filter on the World bus.")
+		return false
+	if AudioServer.is_bus_effect_enabled(world, 0):
+		push_error("Expected an open sound at the start of the swim.")
+		return false
+
+	var volumes := {&"Master": GameSettings.master_volume, &"Ambience": GameSettings.ambience_volume, &"Effects": GameSettings.effects_volume}
+	for bus_name: StringName in volumes:
+		var bus := AudioServer.get_bus_index(bus_name)
+		var volume: float = volumes[bus_name]
+		if bus < 0 or AudioServer.is_bus_mute(bus) != (volume == 0.0):
+			push_error("Unexpected mute state for the %s audio bus." % bus_name)
+			return false
+		if volume > 0.0 and not is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(volume)):
+			push_error("Unexpected volume for the %s audio bus." % bus_name)
+			return false
+	print("AUTOTEST audio settings master=%.2f ambience=%.2f effects=%.2f routing=ok" % [
+		GameSettings.master_volume, GameSettings.ambience_volume, GameSettings.effects_volume,
+	])
+	return true
 
 
 ## Exercise the pause action through the same input path as the player.

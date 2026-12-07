@@ -8,12 +8,20 @@ const MIN_SENSITIVITY := 0.001
 const MAX_SENSITIVITY := 0.010
 const MIN_FOV := 55.0
 const MAX_FOV := 100.0
+const VOLUME_BUSES := {
+	"master_volume": &"Master",
+	"ambience_volume": &"Ambience",
+	"effects_volume": &"Effects",
+}
 const DEFAULTS := {
 	"mouse_sensitivity": 0.003,
 	"invert_look": false,
 	"field_of_view": 70.0,
 	"fullscreen": false,
 	"shadows": true,
+	"master_volume": 0.8,
+	"ambience_volume": 0.8,
+	"effects_volume": 0.8,
 }
 
 var _values := DEFAULTS.duplicate()
@@ -28,6 +36,12 @@ var fullscreen: bool:
 	get: return _values.fullscreen
 var shadows: bool:
 	get: return _values.shadows
+var master_volume: float:
+	get: return _values.master_volume
+var ambience_volume: float:
+	get: return _values.ambience_volume
+var effects_volume: float:
+	get: return _values.effects_volume
 
 
 func _ready() -> void:
@@ -42,6 +56,8 @@ func load_settings() -> void:
 		config.clear()
 	for key: String in DEFAULTS:
 		_values[key] = _validated(key, config.get_value("settings", key, DEFAULTS[key]))
+	for key: String in VOLUME_BUSES:
+		_apply_volume(key)
 
 
 func set_preference(key: String, value: Variant) -> void:
@@ -56,6 +72,8 @@ func set_preference(key: String, value: Variant) -> void:
 	elif key == "shadows":
 		for light in get_tree().get_nodes_in_group("shadow_casters"):
 			_apply_light(light)
+	elif VOLUME_BUSES.has(key):
+		_apply_volume(key)
 	save_settings()
 	changed.emit()
 
@@ -74,7 +92,14 @@ func _validated(key: String, value: Variant) -> Variant:
 	if value is not float and value is not int:
 		return DEFAULTS[key]
 	var number := float(value)
-	var bounds := Vector2(MIN_FOV, MAX_FOV) if key == "field_of_view" else Vector2(MIN_SENSITIVITY, MAX_SENSITIVITY)
+	var bounds: Vector2
+	match key:
+		"mouse_sensitivity":
+			bounds = Vector2(MIN_SENSITIVITY, MAX_SENSITIVITY)
+		"field_of_view":
+			bounds = Vector2(MIN_FOV, MAX_FOV)
+		_:
+			bounds = Vector2(0.0, 1.0)
 	if not is_finite(number) or number < bounds.x or number > bounds.y:
 		return DEFAULTS[key]
 	return number
@@ -89,3 +114,13 @@ func _apply_window_mode() -> void:
 func _apply_light(node: Node) -> void:
 	if node is DirectionalLight3D and node.is_in_group("shadow_casters"):
 		node.shadow_enabled = shadows
+
+
+func _apply_volume(key: String) -> void:
+	var bus := AudioServer.get_bus_index(VOLUME_BUSES[key])
+	if bus < 0:
+		return
+	var volume: float = _values[key]
+	if volume > 0.0:
+		AudioServer.set_bus_volume_db(bus, linear_to_db(volume))
+	AudioServer.set_bus_mute(bus, volume == 0.0)
