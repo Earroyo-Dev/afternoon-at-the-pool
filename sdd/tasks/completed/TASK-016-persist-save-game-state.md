@@ -3,11 +3,11 @@
 **Feature**: FEAT-005 — Save progress
 **Spec**: `sdd/specs/save-progress.spec.md`
 **Issue**: #32
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: S (< 2h)
 **Depends-on**: none
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -95,13 +95,13 @@ if "--autotest" in OS.get_cmdline_user_args():
 
 ## Acceptance criteria
 
-- [ ] `SaveGame` is registered in `project.godot` and loads cleanly at startup without errors or warnings when `user://save.cfg` does not exist.
-- [ ] Setting `fish_bracelet` to `"carrying"` and `"returned"` persists `[save] version=1` and `[encounters] fish_bracelet=...` to disk, and reloading `SaveGame` reads the same states back.
-- [ ] `clear_save()` removes the save file and resets `has_save()` to `false` without touching `user://settings.cfg`.
-- [ ] Missing, empty, syntactically corrupted, unknown-version, or invalid-state save files emit a warning and fall back cleanly to `has_save() == false`.
-- [ ] Running with `--autotest` uses an isolated save path (`user://autotest_save.cfg`) cleaned up on exit and never touches a player's `user://save.cfg`.
-- [ ] `godot --headless --path . --import` finishes without errors.
-- [ ] Playtest below passes.
+- [x] `SaveGame` is registered in `project.godot` and loads cleanly at startup without errors or warnings when `user://save.cfg` does not exist.
+- [x] Setting `fish_bracelet` to `"carrying"` and `"returned"` persists `[save] version=1` and `[encounters] fish_bracelet=...` to disk, and reloading `SaveGame` reads the same states back.
+- [x] `clear_save()` removes the save file and resets `has_save()` to `false` without touching `user://settings.cfg`.
+- [x] Missing, empty, syntactically corrupted, unknown-version, or invalid-state save files emit a warning and fall back cleanly to `has_save() == false`.
+- [x] Running with `--autotest` uses an isolated save path (`user://autotest_save.cfg`) cleaned up on exit and never touches a player's `user://save.cfg`.
+- [x] `godot --headless --path . --import` finishes without errors.
+- [x] Playtest below passes.
 
 ---
 
@@ -129,10 +129,11 @@ if "--autotest" in OS.get_cmdline_user_args():
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: see PR for `feat/TASK-016-persist-save-game-state`
+**Playtest results**:
+- `godot --headless --path . --import` exited `0` with no errors.
+- Standalone `SaveGame` probe verified clean missing-file startup, versioned `[save] version=1` + `[encounters]` persistence and reload (`carrying`, `returned`, multi-encounter forward compatibility, automatic file removal when all encounters return to `looking`), `clear_save()` leaving `user://settings.cfg` untouched, warning + safe fallback for empty/corrupt/unknown-version/invalid-state files, `LoadMode` handoff (`prepare_continue()` → `consume_load_mode()`), and `--autotest` isolation (`user://autotest_save.cfg` removed on exit, real `user://save.cfg` untouched).
+- Graphical `--autotest` on Ubuntu (Intel Iris Graphics 540, Vulkan 1.4 Forward+) completed the full encounter at **60 FPS** with zero exit warnings and no leftover `autotest_save.cfg`; inspected captured screenshots (`01_start_surface.png`, `08_encounter_complete.png`).
+**Deviations from the spec**: Added optional `--save-path=<path>` command-line override in `SaveGame` for deterministic standalone/graphical save probes without touching a player's real `user://save.cfg`.
