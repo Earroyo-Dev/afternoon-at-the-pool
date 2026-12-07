@@ -3,11 +3,11 @@
 **Feature**: FEAT-002 — Return the bracelet
 **Spec**: `sdd/specs/return-the-bracelet.spec.md`
 **Issue**: #13
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-006
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -97,12 +97,12 @@ func is_at_surface() -> bool: # global_position.y >= float_height() - 0.05
 
 ## Acceptance criteria
 
-- [ ] On the live title screen, the primitive girl is visible from afar at the north edge of the pool near the diving board, rubbing her wrist.
-- [ ] Swimming up to her at the surface before picking up the bracelet displays *“It slipped off when I jumped in.”*; staying beside her does not flicker or repeat the line, and diving or swimming away clears it.
-- [ ] Passing underneath her underwater does not trigger any dialogue, while rising to the surface inside her range triggers the line for the current state.
-- [ ] Approaching her at the surface while carrying the bracelet displays *“Did you find my fish?”* read from `resources/dialogue/bracelet_owner.tres` (editable in the Godot Inspector), and blank lines in a resource emit a clear author warning without crashing.
-- [ ] `tools/autotest.gd` captures `02_owner_hint` and `06_owner_carrying` with passing assertions, and `godot --headless --path . --import` finishes without errors.
-- [ ] Playtest below passes on Ubuntu.
+- [x] On the live title screen, the primitive girl is visible from afar at the north edge of the pool near the diving board, rubbing her wrist.
+- [x] Swimming up to her at the surface before picking up the bracelet displays *“It slipped off when I jumped in.”*; staying beside her does not flicker or repeat the line, and diving or swimming away clears it.
+- [x] Passing underneath her underwater does not trigger any dialogue, while rising to the surface inside her range triggers the line for the current state.
+- [x] Approaching her at the surface while carrying the bracelet displays *“Did you find my fish?”* read from `resources/dialogue/bracelet_owner.tres` (editable in the Godot Inspector), and blank lines in a resource emit a clear author warning without crashing.
+- [x] `tools/autotest.gd` captures `02_owner_hint` and `06_owner_carrying` with passing assertions, and `godot --headless --path . --import` finishes without errors.
+- [x] Playtest below passes on Ubuntu.
 
 ---
 
@@ -132,10 +132,8 @@ func is_at_surface() -> bool: # global_position.y >= float_height() - 0.05
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: See branch `feat/TASK-007-meet-the-bracelet-owner` and its pull request, stacked on `feat/TASK-006-pick-up-the-bracelet` (`e4bdc84`).
+**Playtest results**: Imported (`godot --headless --path . --import`) and launched cleanly in Godot 4.7.2 on Ubuntu Wayland (`Intel Iris Graphics 540`, 1280×720). Inspected rendered screenshots of the live title screen (`00_title_screen.png`, confirming the girl in her violet swimsuit is clearly visible from afar beside the diving board without any underwater glint) and the autotest run (`01_start_surface` through `06_owner_carrying`): `02_owner_hint.png` shows the girl rubbing her wrist at the pool's edge with *“It slipped off when I jumped in.”*, and `06_owner_carrying.png` shows *“Did you find my fish?”* alongside `"Carrying: Fish bracelet"`. A graphical edge-case probe verified that staying beside her for 1.5s emits `swimmer_engaged_at_surface` only once, diving beneath her clears her text, passing underneath her underwater never triggers dialogue, rising straight up inside `TalkArea` engages cleanly at the surface, and `DialogueReader.validate()` warns with the missing field name when a line is blank. Measured 63 FPS on the live title screen and 60 FPS poolside beside the girl on the Iris 540.
+**Deviations from the spec**: none

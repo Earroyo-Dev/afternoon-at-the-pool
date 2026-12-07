@@ -16,6 +16,7 @@ var _state: State = State.LOOKING
 var _near_bracelet := false
 
 @onready var _bracelet: Node3D = $Bracelet
+@onready var _owner: Node3D = $PoolEnvironment/BraceletOwner
 @onready var _swimmer: CharacterBody3D = $Swimmer
 @onready var _camera_rig: Node3D = $CameraRig
 @onready var _environment: Environment = $PoolEnvironment/WorldEnvironment.environment
@@ -30,8 +31,11 @@ func _ready() -> void:
 	_prompt_label.text = ""
 	_carrying_label.text = CARRYING_TEXT
 	_carrying_label.visible = false
+	DialogueReader.validate(_owner.dialogue, _owner.name)
 	_bracelet.swimmer_approached.connect(_on_bracelet_approached)
 	_bracelet.swimmer_left.connect(_on_bracelet_left)
+	_owner.swimmer_engaged_at_surface.connect(_on_owner_engaged_at_surface)
+	_owner.swimmer_disengaged.connect(_on_owner_disengaged)
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:
@@ -74,6 +78,20 @@ func _on_bracelet_approached() -> void:
 
 func _on_bracelet_left() -> void:
 	_near_bracelet = false
-	if _state == State.LOOKING:
+	if _state == State.LOOKING and not _owner.is_swimmer_engaged_at_surface():
+		_discovery_label.text = ""
+		_prompt_label.text = ""
+
+
+func _on_owner_engaged_at_surface() -> void:
+	_discovery_label.text = DialogueReader.line_for_surface_approach(_owner.dialogue, int(_state))
+	_prompt_label.text = ""
+
+
+func _on_owner_disengaged() -> void:
+	if _near_bracelet and _state == State.LOOKING and not _bracelet.is_collected():
+		_discovery_label.text = BRACELET_DESCRIPTION
+		_prompt_label.text = PICKUP_PROMPT
+	else:
 		_discovery_label.text = ""
 		_prompt_label.text = ""
