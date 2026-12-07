@@ -80,6 +80,66 @@ layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
 accessibility_name = "Field of view"
 
+[node name="MasterVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/Options/MasterVolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Master volume"
+
+[node name="MasterVolumeValue" type="Label" parent="Center/Panel/Options/MasterVolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="MasterVolume" type="HSlider" parent="Center/Panel/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 20)
+max_value = 100.0
+step = 5.0
+accessibility_name = "Master volume"
+
+[node name="AmbienceVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/Options/AmbienceVolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Ambience volume"
+
+[node name="AmbienceVolumeValue" type="Label" parent="Center/Panel/Options/AmbienceVolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AmbienceVolume" type="HSlider" parent="Center/Panel/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 20)
+max_value = 100.0
+step = 5.0
+accessibility_name = "Ambience volume"
+
+[node name="EffectsVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/Options/EffectsVolumeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Effects volume"
+
+[node name="EffectsVolumeValue" type="Label" parent="Center/Panel/Options/EffectsVolumeRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="EffectsVolume" type="HSlider" parent="Center/Panel/Options"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 20)
+max_value = 100.0
+step = 5.0
+accessibility_name = "Effects volume"
+
 [node name="InvertLook" type="CheckButton" parent="Center/Panel/Options"]
 unique_name_in_owner = true
 layout_mode = 2
