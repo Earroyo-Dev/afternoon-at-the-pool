@@ -49,6 +49,20 @@ func _enter_tree() -> void:
 		event.button_index = JOY_BUTTON_BINDINGS[action]
 		InputMap.action_add_event(action, event)
 
+	_ensure_menu_button("ui_accept", JOY_BUTTON_A)
+	_ensure_menu_button("ui_cancel", JOY_BUTTON_B)
+
+
+## Some desktop input maps supply keyboard-only accept/cancel bindings.
+func _ensure_menu_button(action: StringName, button: JoyButton) -> void:
+	for existing in InputMap.action_get_events(action):
+		if existing is InputEventJoypadButton:
+			return
+	var event := InputEventJoypadButton.new()
+	event.button_index = button
+	event.device = -1
+	InputMap.action_add_event(action, event)
+
 
 func _ensure_action(action: StringName) -> void:
 	if not InputMap.has_action(action):

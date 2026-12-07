@@ -42,7 +42,7 @@ You can also open `project.godot` in the Godot editor and press F5.
 | Look around | Mouse | Right stick |
 | Dive | Ctrl or C | B or right trigger |
 | Rise | Space | A |
-| Free or capture the mouse | Esc / click | |
+| Pause or resume | Esc | Start |
 
 ## Rights and credits
 

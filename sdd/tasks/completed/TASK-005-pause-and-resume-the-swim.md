@@ -3,11 +3,11 @@
 **Feature**: FEAT-001 — Game shell
 **Spec**: `sdd/specs/game-shell.spec.md`
 **Issue**: #6
-**Status**: pending
+**Status**: done
 **Priority**: medium
 **Effort**: M (2–4h)
 **Depends-on**: TASK-002, TASK-003
-**Assigned-to**: unassigned
+**Assigned-to**: codex
 
 ---
 
@@ -43,6 +43,10 @@ Add the pause overlay above the HUD, replace Esc-to-release behavior, update con
 ### Exists
 
 Verified on `main` at `1ec528c` against the current working tree. `scripts/main.gd:_unhandled_input()` frees the mouse on `ui_cancel` and captures it on click. `Main/HUD/ControlsLabel` and the README currently describe Esc as releasing the mouse. The autotest is a gameplay child and `_shot()` awaits `RenderingServer.frame_post_draw`. `shaders/glint.gdshader` uses `TIME`. TASK-002 supplies `pause`; TASK-003 supplies Settings and its `closed` signal.
+
+Godot 4.7.2 on this Ubuntu machine exposed keyboard-only bindings for `ui_accept` and `ui_cancel`. The existing autoload `scripts/input_actions.gd` will supply missing gamepad bindings for these built-in actions.
+
+The Environment subresource in `scenes/pool_environment.tscn` was shared. Gameplay changes its fog; exiting an underwater dive reproduced fog on the title. Make that resource local to each scene instance.
 
 ### Does not exist at baseline
 
@@ -89,10 +93,10 @@ Keep the menu processing while paused, focus Resume on open, show the cursor and
 
 ## Completion note
 
-*(Fill in when finished.)*
+**Completed by**: codex
 
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Date**: 2026-12-06
+
+**Commits**: See this task branch and its pull request, based on `9cd2ab3`.
+
+**Playtest results**: Godot 4.7.2 imported and launched on Ubuntu. Eight rendered screenshots show discovery, the paused diver at the same coordinates, and the return to the surface. Esc and simulated gamepad Start/A navigated pause, Settings, both exits, and a new swim. Focus loss and regain notifications kept the encounter paused. Leaving underwater returned to a clear title. Pause measured 59 FPS on the Iris 540. A separate rendered probe confirmed the shader glint continues twinkling while its light and gameplay freeze. Physical controller and manual Alt-Tab testing remain open.

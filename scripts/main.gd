@@ -27,13 +27,6 @@ func _process(_delta: float) -> void:
 	_underwater_tint.visible = underwater
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.pressed:
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-
-
 func _on_bracelet_approached() -> void:
 	_discovery_label.text = BRACELET_DESCRIPTION
 
