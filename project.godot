@@ -23,6 +23,7 @@ config/icon="res://assets/branding/afternoon-at-the-pool.png"
 
 InputActions="*res://scripts/input_actions.gd"
 GameSettings="*res://scripts/game_settings.gd"
+SaveGame="*res://scripts/save_game.gd"
 UiSounds="*res://scripts/ui_sounds.gd"
 
 [display]
