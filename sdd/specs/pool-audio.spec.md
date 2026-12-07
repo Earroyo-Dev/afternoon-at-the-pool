@@ -3,9 +3,10 @@
 **Feature ID**: FEAT-004
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: [Pool Audio milestone #3](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3)
 **Verified against**: commit ae26bb1
+**Shipped and tested**: 2026-12-07, integrated build e701786
 
 ---
 
@@ -229,16 +230,22 @@ Unchanged.
 
 ## 5. Acceptance criteria
 
-- [ ] The original cues regenerate byte for byte. The selected CC0 water and menu sounds have file-level records in `CREDITS.md`. All game-ready audio ships in the exported Linux build.
-- [ ] The title and the pool surface play a looping outdoor ambience. Underwater, it crossfades to a muffled bed and in-world sounds are low-pass filtered; UI sounds are never muffled.
-- [ ] Swimming produces surface strokes, dive and surfacing splashes, and underwater bubbles without spamming at the waterline.
-- [ ] The bracelet's positional twinkle grows louder on approach and stops on pickup. Pickup, return, and completion each play a distinct chime.
-- [ ] Menus play focus, accept, and slider ticks, including while paused.
-- [ ] **Master volume**, **Ambience volume**, and **Effects volume** apply immediately, fully mute at 0%, and persist in `user://settings.cfg`. Settings files from v0.1.0 retain their existing preferences and gain the three defaults.
-- [ ] Pausing freezes gameplay sounds and ducks ambience. Leaving the pool while underwater never leaves the title muffled.
-- [ ] The autotest asserts the audio states listed in section 4 for both the editor run and the exported binary.
-- [ ] The game imports and launches without errors and keeps FEAT-002 frame rates on the Intel Iris 540.
-- [ ] README and `LICENSE-ASSETS.md` describe the controls and licensing. `CREDITS.md` records the source of each adopted external file.
+- [x] The original cues regenerate byte for byte. The selected CC0 water and menu sounds have file-level records in `CREDITS.md`. All game-ready audio ships in the exported Linux build.
+- [x] The title and the pool surface play a looping outdoor ambience. Underwater, it crossfades to a muffled bed and in-world sounds are low-pass filtered; UI sounds are never muffled.
+- [x] Swimming produces surface strokes, dive and surfacing splashes, and underwater bubbles without spamming at the waterline.
+- [x] The bracelet's positional twinkle grows louder on approach and stops on pickup. Pickup, return, and completion each play a distinct chime.
+- [x] Menus play focus, accept, and slider ticks, including while paused.
+- [x] **Master volume**, **Ambience volume**, and **Effects volume** apply immediately, fully mute at 0%, and persist in `user://settings.cfg`. Settings files from v0.1.0 retain their existing preferences and gain the three defaults.
+- [x] Pausing freezes gameplay sounds and ducks ambience. Leaving the pool while underwater never leaves the title muffled.
+- [x] The autotest asserts the audio states listed in section 4 for both the editor run and the exported binary.
+- [x] The game imports and launches without errors and keeps FEAT-002 frame rates on the Intel Iris 540.
+- [x] README and `LICENSE-ASSETS.md` describe the controls and licensing. `CREDITS.md` records the source of each adopted external file.
+
+---
+
+## Shipped build verification
+
+The integrated Ubuntu build (`e701786`) imported, exported, and launched cleanly in Godot 4.7.2 on Wayland (`Intel Iris Graphics 540`, 1280×720). All 13 WAV streams (3 Kenney CC0 UI cues, 6 Freesound CC0 water ambience and swimmer edits documented in `CREDITS.md`, and 4 byte-deterministic original bracelet cues from `tools/generate_sounds.py`) shipped inside the exported Linux binary and installed desktop launcher (`~/.local/share/afternoon-at-the-pool/afternoon-at-the-pool`). Full-encounter replays from both source and the installed standalone binary asserted bus routing, saved volume gains and zero-mute behavior, surface/underwater ambience crossfading and `World` low-pass toggling, -8 dB pause ducking, swimmer strokes/dive/bubbles/resurface triggers, `Bracelet/GlintAudio` playback and pickup stop, and single-shot `Pickup`, `Return`, and pause-delayed `Complete` chimes, exiting cleanly with zero audio warnings at 60 FPS on the Iris 540. Final mix balance and listening comfort over speakers/headphones remain open for human playtesting.
 
 ---
 
@@ -418,3 +425,4 @@ External candidates have CC0 1.0 source notices. Record the adopted files even w
 | 0.1 | 2026-12-07 | Emmanuel Arroyo | First draft covering generated sounds, bus layout, underwater muffling, swimmer/glint/encounter effects, UI feedback, and volume settings. |
 | 0.2 | 2026-12-07 | Codex | Recorded the milestone and three volume controls, plus the chosen hybrid approach and proposed CC0 shortlist. |
 | 1.0 | 2026-12-07 | Emmanuel Arroyo | Approved the hybrid source list and selected the dock recording for the surface loop. |
+| 1.1 | 2026-12-07 | Antigravity | Shipped Modules 1–3 through PRs #27–#31 and verified the integrated Ubuntu build (`e701786`). |
