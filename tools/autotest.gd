@@ -36,6 +36,9 @@ func _run() -> void:
 	await _hold(["dive"], 1.0)
 	await _wait(0.6)
 	await _shot("04_at_bracelet")
+	if not await _check_pause():
+		get_tree().quit(1)
+		return
 
 	_rig.pitch = 0.5
 	await _wait(0.5)
@@ -51,6 +54,36 @@ func _run() -> void:
 
 	print("AUTOTEST bracelet_recognized=%s fps=%d" % [_approached, Engine.get_frames_per_second()])
 	get_tree().quit()
+
+
+## Exercise the pause action through the same input path as the player.
+func _check_pause() -> bool:
+	await _tap_pause()
+	if not get_tree().paused:
+		push_error("The pause action did not freeze the encounter.")
+		return false
+	var position_before := _swimmer.global_position
+	await _wait(0.25)
+	await _shot("04b_paused")
+	if not _swimmer.global_position.is_equal_approx(position_before):
+		push_error("The swimmer moved while paused.")
+		return false
+	await _tap_pause()
+	if get_tree().paused:
+		push_error("The pause action did not resume the encounter.")
+		return false
+	return true
+
+
+func _tap_pause() -> void:
+	var event := InputEventAction.new()
+	event.action = "pause"
+	event.pressed = true
+	get_viewport().push_input(event, true)
+	await get_tree().process_frame
+	event.pressed = false
+	get_viewport().push_input(event, true)
+	await get_tree().process_frame
 
 
 func _hold(actions: Array, seconds: float) -> void:
