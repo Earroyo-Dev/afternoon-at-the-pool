@@ -3,11 +3,11 @@
 **Feature**: FEAT-003 — Ubuntu desktop launcher
 **Spec**: `sdd/specs/ubuntu-launcher.spec.md`
 **Issue**: #19
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-009
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -75,11 +75,11 @@ Ubuntu utilities verified present: /usr/bin/desktop-file-validate, /usr/bin/upda
 
 ## Acceptance criteria
 
-- [ ] `./tools/install-desktop.sh` installs the standalone binary, `512×512` bracelet icon, and `.desktop` launcher under `${XDG_DATA_HOME:-$HOME/.local/share}` without `sudo`, auto-exporting the Linux build if `build/linux/afternoon-at-the-pool.x86_64` does not exist yet.
-- [ ] `desktop-file-validate` passes with zero errors or warnings on the installed `afternoon-at-the-pool.desktop`, and launching the desktop entry opens *Afternoon at the Pool* on Ubuntu GNOME with its icon and preserved `user://settings.cfg`.
-- [ ] `./tools/install-desktop.sh --uninstall` removes the installed binary, icon, and `.desktop` entry cleanly (even when run twice in a row) while preserving `user://settings.cfg`.
-- [ ] `README.md` clearly documents Godot 4.7.2 export template setup, installation, launching from the Ubuntu applications menu, and uninstallation.
-- [ ] Playtest below passes on Ubuntu.
+- [x] `./tools/install-desktop.sh` installs the standalone binary, `512×512` bracelet icon, and `.desktop` launcher under `${XDG_DATA_HOME:-$HOME/.local/share}` without `sudo`, auto-exporting the Linux build if `build/linux/afternoon-at-the-pool.x86_64` does not exist yet.
+- [x] `desktop-file-validate` passes with zero errors or warnings on the installed `afternoon-at-the-pool.desktop`, and launching the desktop entry opens *Afternoon at the Pool* on Ubuntu GNOME with its icon and preserved `user://settings.cfg`.
+- [x] `./tools/install-desktop.sh --uninstall` removes the installed binary, icon, and `.desktop` entry cleanly (even when run twice in a row) while preserving `user://settings.cfg`.
+- [x] `README.md` clearly documents Godot 4.7.2 export template setup, installation, launching from the Ubuntu applications menu, and uninstallation.
+- [x] Playtest below passes on Ubuntu.
 
 ---
 
@@ -108,10 +108,8 @@ Ubuntu utilities verified present: /usr/bin/desktop-file-validate, /usr/bin/upda
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: See branch `feat/TASK-010-install-ubuntu-desktop-launcher` and its pull request, stacked on `feat/TASK-009-export-standalone-linux-build` (`0a78297`).
+**Playtest results**: Verified on Ubuntu GNOME (`XDG_CURRENT_DESKTOP=ubuntu:GNOME`, Godot 4.7.2, `Intel Iris Graphics 540`). Deleted `build/` and ran `tools/install-desktop.sh` from `$HOME` outside the repository: confirmed automatic CLI export of `build/linux/afternoon-at-the-pool.x86_64`, installation of the executable, `512×512` bracelet icon, and `afternoon-at-the-pool.desktop` (`StartupWMClass=Afternoon at the Pool`), and zero errors/warnings from `desktop-file-validate`. Launched the installed desktop entry via `gtk-launch afternoon-at-the-pool` on Ubuntu GNOME (running on Vulkan Forward+ on the Iris 540 at 60 FPS), tested an isolated `XDG_DATA_HOME` path containing spaces, and ran `./tools/install-desktop.sh --uninstall` twice in a row—confirming all three installed paths were removed cleanly while `~/.local/share/godot/app_userdata/Afternoon at the Pool/settings.cfg` matched its pre-test SHA-256 hash (`fae7f544...`). Re-installed at the end so the launcher is ready in the Ubuntu applications menu.
+**Deviations from the spec**: none

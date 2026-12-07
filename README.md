@@ -45,6 +45,26 @@ You can also open `project.godot` in the Godot editor and press F5.
 | Interact | E | X |
 | Pause or resume | Esc | Start |
 
+## Installing on Ubuntu
+
+You can also export a self-contained Linux build and install **Afternoon at the Pool** into your Ubuntu applications menu (no `sudo` required):
+
+1. Install the standard **Godot 4.7.2** export templates once—either in the Godot editor under **Editor → Manage Export Templates… → Download and Install**, or by extracting `Godot_v4.7.2-stable_export_templates.tpz` into `~/.local/share/godot/export_templates/4.7.2.stable/`.
+2. From the repository folder, run:
+
+   ```bash
+   ./tools/install-desktop.sh
+   ```
+
+   This exports `build/linux/afternoon-at-the-pool.x86_64` if needed and installs the binary, bracelet icon, and desktop entry under `~/.local/share/`.
+3. Open the Ubuntu applications menu (`Super` key) and launch **Afternoon at the Pool**.
+
+To remove the installed binary, icon, and menu entry (while keeping your saved settings in `~/.local/share/godot/app_userdata/Afternoon at the Pool/settings.cfg`), run:
+
+```bash
+./tools/install-desktop.sh --uninstall
+```
+
 ## Rights and credits
 
 All rights reserved in the project’s original code, artwork, music, sound effects, dialogue, and documentation. Contact the project owner for permission to reuse or distribute this material.
