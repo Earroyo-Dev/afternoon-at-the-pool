@@ -17,7 +17,7 @@ fov = 56.0
 
 [node name="Menu" type="CanvasLayer" parent="."]
 
-[node name="Card" type="PanelContainer" parent="Menu"]
+[node name="Card" type="PanelContainer" parent="Menu" groups=["menu_audio"]]
 unique_name_in_owner = true
 anchor_left = 0.055
 anchor_right = 0.055

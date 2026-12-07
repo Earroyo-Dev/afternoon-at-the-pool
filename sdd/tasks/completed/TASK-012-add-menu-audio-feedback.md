@@ -3,11 +3,11 @@
 **Feature**: FEAT-004 — Pool audio
 **Spec**: `sdd/specs/pool-audio.spec.md`
 **Issue**: #23
-**Status**: pending
+**Status**: done
 **Priority**: medium
 **Effort**: M (2–4h)
 **Depends-on**: TASK-011
-**Assigned-to**: unassigned
+**Assigned-to**: codex
 
 ---
 
@@ -33,6 +33,7 @@ Changing focus, confirming a choice, and adjusting a slider provide short cues, 
 | `project.godot` | Modify | Register UiSounds after GameSettings. |
 | `scripts/ui_sounds.gd` | Create | Connect menu signals and play the three cues on UI. |
 | `assets/audio/ui_*.wav` | Create | Game-ready samples and committed import metadata. |
+| Title, pause, settings, and encounter-complete scenes | Modify | Mark the visible menu scopes for audio. |
 | `CREDITS.md` | Create | Record the three selected Kenney source files and license. |
 
 ---
@@ -43,15 +44,15 @@ Changing focus, confirming a choice, and adjusting a slider provide short cues, 
 
 ### Exists
 
-Verified against the gameplay tree at `f846fc2`.
+Verified against `b5f85f5` after TASK-011.
 
-- `project.godot:22` is the autoload section. `scripts/game_settings.gd:33` uses `get_tree().node_added` to observe new nodes.
-- Menu roots are `TitleScreen/Menu` in `scenes/title_screen.tscn:18`, `SettingsMenu` in `scenes/ui/settings_menu.tscn:6`, `PauseMenu` in `scenes/ui/pause_menu.tscn:7`, and `EncounterComplete` in `scenes/ui/encounter_complete.tscn:6`.
-- `scripts/title_screen.gd:20` and `scripts/ui/settings_menu.gd:29` set initial focus. `scripts/ui/pause_menu.gd:25` pauses the tree and focuses Resume. `scripts/ui/encounter_complete.gd:13` exposes `open() -> void`.
+- `project.godot:22` is the autoload section. `scripts/game_settings.gd:47` uses `get_tree().node_added` to observe new nodes.
+- Visible menu scopes are `TitleScreen/Menu/Card` in `scenes/title_screen.tscn:20`, `SettingsMenu` in `scenes/ui/settings_menu.tscn:6`, `PauseMenu/Overlay` in `scenes/ui/pause_menu.tscn:13`, and `EncounterComplete` in `scenes/ui/encounter_complete.tscn:6`.
+- `scripts/title_screen.gd:20` and `scripts/ui/settings_menu.gd:32` set initial focus. `scripts/ui/pause_menu.gd:25` pauses the tree and focuses Resume. `scripts/ui/encounter_complete.gd:13` exposes `open() -> void`.
 
 ### Does not exist
 
-The UiSounds autoload, credits file, and three UI assets are additions. The UI bus comes from TASK-011.
+The UiSounds autoload, credits file, and three UI assets are additions. The UI bus already routes to Master in `default_bus_layout.tres` from TASK-011. The World bus holds the disabled low-pass filter.
 
 ---
 
@@ -63,10 +64,10 @@ Use select_008.ogg, confirmation_003.ogg, and tick_002.ogg from the approved pac
 
 ## Acceptance criteria
 
-- [ ] Focus, confirm or toggle, and user-driven slider changes have distinct, quiet feedback in all four menus.
-- [ ] Pause-menu and Settings feedback works while the tree is paused. UI remains clear underwater and follows Master mute.
-- [ ] The three game files have file-level CC0 records in CREDITS.md and ship in the Linux export.
-- [ ] Imports headless, launches on Ubuntu, and passes the rendered replay from source and from the Linux export.
+- [x] Focus, confirm or toggle, and user-driven slider changes have distinct, quiet feedback in all four menus.
+- [x] Pause-menu and Settings feedback works while the tree is paused. UI remains clear underwater and follows Master mute.
+- [x] The three game files have file-level CC0 records in CREDITS.md and ship in the Linux export.
+- [x] Imports headless, launches on Ubuntu, and passes the rendered replay from source and from the Linux export.
 
 ---
 
@@ -94,10 +95,15 @@ Use select_008.ogg, confirmation_003.ogg, and tick_002.ogg from the approved pac
 
 ## Completion note
 
-*(Fill in when finished.)*
+**Completed by**: codex
+**Date**: 2026-12-07
 
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Playtest results**
+
+- Verified 37 checks in the rendered Ubuntu build at 960×540. Captured distinct UI audio when moving focus, confirming a choice, toggling a checkbox, and moving a slider. Initial and restored focus remained quiet. Clicking a control after hovering did not replay its focus cue. Slider changes were limited to one cue per 60 ms.
+- Tested title, Settings, pause, and encounter completion with keyboard, mouse, and simulated gamepad input. The UI cue kept the same captured peak while paused underwater with the World low-pass enabled for the probe. Master mute applied to the common output.
+- Godot 4.7.2 imported successfully from an empty cache and launched normally. Verified the three CC0 cues in the Linux package. The source and exported x86_64 replays completed the bracelet encounter at 60 FPS. Inspected all ten frames from each run.
+- On the Iris 540 at 1280×720 with shadows enabled, the back-to-back comparison measured 59.0 to 59.8 FPS in title Settings and 59.9 to 59.7 FPS in pause Settings, baseline to updated branch. An earlier unmatched sample measured 41.6 and 58.1 FPS.
+- A physical controller check and listening on the player's intended speakers remain open.
+
+**Deviations from the spec**: None.

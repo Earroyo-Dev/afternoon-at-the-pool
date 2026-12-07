@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/encounter_complete.gd" id="1_script"]
 [ext_resource type="Theme" path="res://scenes/ui/pool_menu_theme.tres" id="2_theme"]
 
-[node name="EncounterComplete" type="Control"]
+[node name="EncounterComplete" type="Control" groups=["menu_audio"]]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
