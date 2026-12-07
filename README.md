@@ -12,7 +12,7 @@ Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something 
 
 ## Development status
 
-The Ubuntu prototype opens on a live view of the pool, where a girl stands near the diving board rubbing her wrist. Select **Play** to swim in third person, hear where she lost her bracelet, dive under the board to pick it up, and bring it back to her at the surface. Poolside ambience shifts to a muffled underwater mix below the waterline, with swimming splashes, bubbles, a positional bracelet twinkle, encounter chimes, and quiet menu feedback. Press **Esc** or **Start** to pause, adjust camera, display, and volume settings (**Master volume**, **Ambience volume**, and **Effects volume**), or return to the title. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1), [Ubuntu Launcher](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2), and [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3) milestones track this build.
+The Ubuntu prototype opens on a live view of the pool, where a girl stands near the diving board rubbing her wrist. Select **Play** to swim in third person, hear where she lost her bracelet, dive under the board to pick it up, and bring it back to her at the surface. Encounter progress saves automatically to `user://save.cfg` when you pick up or return the bracelet—when saved progress exists, the title screen offers **Continue** (re-entering calmly at the south end with your progress restored) and **New swim** (with an inline confirmation that keeps your settings). Poolside ambience shifts to a muffled underwater mix below the waterline, with swimming splashes, bubbles, a positional bracelet twinkle, encounter chimes, and quiet menu feedback. Press **Esc** or **Start** to pause, adjust camera, display, and volume settings (**Master volume**, **Ambience volume**, and **Effects volume**), or return to the title. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1), [Ubuntu Launcher](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2), [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3), and [Save Progress](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/4) milestones track this build.
 
 ## A possible first swim
 
@@ -71,7 +71,7 @@ You can also export a self-contained Linux build from the repository and install
    This exports `build/linux/afternoon-at-the-pool.x86_64` if needed and installs the binary, bracelet icon, and desktop entry under `~/.local/share/`.
 3. Open the Ubuntu applications menu (`Super` key) and launch **Afternoon at the Pool**.
 
-To remove the installed binary, icon, and menu entry (while keeping your saved settings in `~/.local/share/godot/app_userdata/Afternoon at the Pool/settings.cfg`), run:
+To remove the installed binary, icon, and menu entry (while keeping your saved settings and swim progress in `~/.local/share/godot/app_userdata/Afternoon at the Pool/settings.cfg` and `save.cfg`), run:
 
 ```bash
 ./tools/install-desktop.sh --uninstall

@@ -42,6 +42,10 @@ func _run() -> void:
 	if not _check_audio_settings():
 		_ambience.quit_game(1)
 		return
+	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking":
+		push_error("Expected autotest to start with no saved progress.")
+		_ambience.quit_game(1)
+		return
 	await _wait(1.0)
 	if not _check_ambience("01_start_surface", false):
 		_ambience.quit_game(1)
@@ -111,6 +115,9 @@ func _run() -> void:
 		])
 		_ambience.quit_game(1)
 		return
+	if not _check_saved_state("carrying"):
+		_ambience.quit_game(1)
+		return
 	print("AUTOTEST audio 05_picked_up glint_playing=%s pickup_cues=%d" % [_glint_audio.playing, _encounter_cues.count(&"pickup")])
 
 	_rig.pitch = -0.3
@@ -149,6 +156,9 @@ func _run() -> void:
 		return
 	if _encounter_cues.count(&"return") != 1 or _encounter_cues.count(&"complete") != 0:
 		push_error("Expected one return chime and no completion flourish yet.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state("returned"):
 		_ambience.quit_game(1)
 		return
 
@@ -190,6 +200,20 @@ func _run() -> void:
 		Engine.get_frames_per_second(),
 	])
 	_ambience.quit_game()
+
+
+## Check that SaveGame persisted the expected state on its isolated save path.
+func _check_saved_state(expected: String) -> bool:
+	if not SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != expected:
+		push_error("Expected SaveGame state '%s', got '%s'." % [expected, SaveGame.get_encounter_state(&"fish_bracelet")])
+		return false
+	var cfg := ConfigFile.new()
+	var save_path := SaveGame.get_save_path()
+	if cfg.load(save_path) != OK or cfg.get_value("save", "version", -1) != SaveGame.SAVE_VERSION or cfg.get_value("encounters", "fish_bracelet", "") != expected:
+		push_error("Unexpected save file contents at %s for state '%s'." % [save_path, expected])
+		return false
+	print("AUTOTEST save fish_bracelet=%s path=%s" % [expected, save_path])
+	return true
 
 
 ## Check the loaded settings without writing to the player's preferences.

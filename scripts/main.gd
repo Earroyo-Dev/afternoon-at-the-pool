@@ -10,6 +10,7 @@ enum State {
 	RETURNED,
 }
 
+const ENCOUNTER_ID := &"fish_bracelet"
 const BRACELET_DESCRIPTION := "A bracelet with a tiny blue fish bead."
 const PICKUP_PROMPT := "Press E / X to pick up"
 const HANDOVER_PROMPT := "Press E / X to give the bracelet"
@@ -58,6 +59,7 @@ func _ready() -> void:
 	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
+	_restore_saved_state()
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:
@@ -95,10 +97,25 @@ func is_bracelet_returned() -> bool:
 	return _state == State.RETURNED
 
 
+func _restore_saved_state() -> void:
+	if SaveGame.consume_load_mode() != SaveGame.LoadMode.CONTINUE:
+		return
+	match SaveGame.get_encounter_state(ENCOUNTER_ID):
+		"carrying":
+			_state = State.CARRYING
+			_bracelet.restore_collected()
+			_carrying_label.visible = true
+		"returned":
+			_state = State.RETURNED
+			_bracelet.restore_collected()
+			_owner.restore_returned()
+
+
 func _pick_up_bracelet() -> void:
 	_state = State.CARRYING
 	_near_bracelet = false
 	_bracelet.collect()
+	SaveGame.set_encounter_state(ENCOUNTER_ID, "carrying")
 	_discovery_label.text = ""
 	_prompt_label.text = ""
 	_carrying_label.visible = true
@@ -109,6 +126,7 @@ func _return_bracelet() -> void:
 	if _state != State.CARRYING:
 		return
 	_state = State.RETURNED
+	SaveGame.set_encounter_state(ENCOUNTER_ID, "returned")
 	_carrying_label.visible = false
 	_prompt_label.text = ""
 	_discovery_label.text = DialogueReader.line_for_handover(_owner.dialogue)

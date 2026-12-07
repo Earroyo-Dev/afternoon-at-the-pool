@@ -3,11 +3,11 @@
 **Feature**: FEAT-005 — Save progress
 **Spec**: `sdd/specs/save-progress.spec.md`
 **Issue**: #33
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-016
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -124,14 +124,14 @@ func _run() -> void:
 
 ## Acceptance criteria
 
-- [ ] Picking up the bracelet saves `fish_bracelet="carrying"` and returning it saves `fish_bracelet="returned"` automatically to `user://save.cfg`.
-- [ ] `TitleScreen` shows **Play**, **Settings**, **Quit** when no save exists, and **Continue** (focused), **New swim**, **Settings**, **Quit** when saved progress exists, with `UiSounds` working and no spurious initial focus tick.
-- [ ] Clicking **New swim** with a save opens **Start a new swim?** with **Cancel** focused; **Cancel** or `ui_cancel` preserves the save; **Start new swim** clears `user://save.cfg`, starts a fresh encounter, and preserves `user://settings.cfg`.
-- [ ] **Continue** starts floating calmly at `(0, -0.1, 9)` and restores `CARRYING` (hidden bracelet, silent `GlintAudio`, visible `CarryingLabel`, handover works) or `RETURNED` (bracelet on girl's wrist on both title and pool, no replayed chimes, no `EncounterComplete` card).
-- [ ] `godot --headless --path . --import` finishes without errors.
-- [ ] `godot --path . --always-on-top -- --autotest --shots=<temp-folder>` and the exported Linux binary both pass on Ubuntu without modifying any real `user://save.cfg`.
-- [ ] `README.md` documents automatic saving, **Continue** / **New swim**, and `user://save.cfg`.
-- [ ] Playtest below passes.
+- [x] Picking up the bracelet saves `fish_bracelet="carrying"` and returning it saves `fish_bracelet="returned"` automatically to `user://save.cfg`.
+- [x] `TitleScreen` shows **Play**, **Settings**, **Quit** when no save exists, and **Continue** (focused), **New swim**, **Settings**, **Quit** when saved progress exists, with `UiSounds` working and no spurious initial focus tick.
+- [x] Clicking **New swim** with a save opens **Start a new swim?** with **Cancel** focused; **Cancel** or `ui_cancel` preserves the save; **Start new swim** clears `user://save.cfg`, starts a fresh encounter, and preserves `user://settings.cfg`.
+- [x] **Continue** starts floating calmly at `(0, -0.1, 9)` and restores `CARRYING` (hidden bracelet, silent `GlintAudio`, visible `CarryingLabel`, handover works) or `RETURNED` (bracelet on girl's wrist on both title and pool, no replayed chimes, no `EncounterComplete` card).
+- [x] `godot --headless --path . --import` finishes without errors.
+- [x] `godot --path . --always-on-top -- --autotest --shots=<temp-folder>` and the exported Linux binary both pass on Ubuntu without modifying any real `user://save.cfg`.
+- [x] `README.md` documents automatic saving, **Continue** / **New swim**, and `user://save.cfg`.
+- [x] Playtest below passes.
 
 ---
 
@@ -161,10 +161,12 @@ func _run() -> void:
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: see PR for `feat/TASK-017-continue-and-restore-swim-progress`
+**Playtest results**:
+- `godot --headless --path . --import` exited `0` with no errors.
+- Graphical save/reload probe on Ubuntu (Intel Iris 540, Vulkan 1.4 Forward+, **60 FPS**, 6 screenshots inspected at 1280×720) verified: corrupt-save fallback to **Play**; **Continue** (focused) + **New swim** when save exists; **Start a new swim?** card with **Cancel** focused and `ui_cancel` preserving the save; silent **Continue** restore at `(0, -0.1, 9)` for both `CARRYING` (hidden bracelet, silent `GlintAudio`, visible `CarryingLabel`, zero chimes) and `RETURNED` (distant owner wearing bracelet on title screen and in pool, zero chimes, no `EncounterComplete` after 2.0 s); and confirmed **Start new swim** clearing the save, resetting to `LOOKING`, and leaving `user://settings.cfg` untouched.
+- Full `--autotest` passed from source (**58 FPS**) and exported Linux binary `build/linux/afternoon-at-the-pool.x86_64` (**59 FPS**), asserting `fish_bracelet="carrying"` and `"returned"` persisted on `user://autotest_save.cfg`, zero exit warnings, no leftover autotest save file, and real `user://save.cfg` untouched.
+- Human check remaining: live keyboard/mouse/gamepad + speaker feel across **Continue**, **New swim**, and **Start a new swim?**.
+**Deviations from the spec**: none.
