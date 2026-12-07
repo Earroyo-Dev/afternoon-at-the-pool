@@ -9,8 +9,12 @@ var _shots_dir := "user://autotest"
 var _approached := false
 
 @onready var _main: Node3D = get_parent()
+@onready var _bracelet: Node3D = _main.get_node("Bracelet")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
+@onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
+@onready var _prompt_label: Label = _main.get_node("HUD/PromptLabel")
+@onready var _carrying_label: Label = _main.get_node("HUD/CarryingLabel")
 
 
 func _ready() -> void:
@@ -18,7 +22,7 @@ func _ready() -> void:
 		if arg.begins_with("--shots="):
 			_shots_dir = arg.trim_prefix("--shots=")
 	DirAccess.make_dir_recursive_absolute(_shots_dir)
-	_main.get_node("Bracelet").swimmer_approached.connect(func() -> void: _approached = true)
+	_bracelet.swimmer_approached.connect(func() -> void: _approached = true)
 	_run.call_deferred()
 
 
@@ -36,13 +40,27 @@ func _run() -> void:
 	await _hold(["dive"], 1.0)
 	await _wait(0.6)
 	await _shot("04_at_bracelet")
+	if not _approached or _prompt_label.text == "" or _carrying_label.visible:
+		push_error("Expected bracelet recognition prompt before pickup.")
+		get_tree().quit(1)
+		return
 	if not await _check_pause():
+		get_tree().quit(1)
+		return
+
+	# Tap interact twice rapidly to verify pickup and duplicate-press safety.
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.2)
+	await _shot("05_picked_up")
+	if not _bracelet.is_collected() or _bracelet.visible or not _carrying_label.visible or _prompt_label.text != "":
+		push_error("Bracelet pickup did not update floor and HUD state cleanly.")
 		get_tree().quit(1)
 		return
 
 	_rig.pitch = 0.5
 	await _wait(0.5)
-	await _shot("05_looking_up")
+	await _shot("05b_looking_up")
 
 	_rig.pitch = -0.3
 	await _hold(["rise"], 1.3)
@@ -52,13 +70,13 @@ func _run() -> void:
 	await _wait(0.5)
 	await _shot("07_resurfaced")
 
-	print("AUTOTEST bracelet_recognized=%s fps=%d" % [_approached, Engine.get_frames_per_second()])
+	print("AUTOTEST bracelet_recognized=%s picked_up=%s fps=%d" % [_approached, _bracelet.is_collected(), Engine.get_frames_per_second()])
 	get_tree().quit()
 
 
 ## Exercise the pause action through the same input path as the player.
 func _check_pause() -> bool:
-	await _tap_pause()
+	await _tap_action("pause")
 	if not get_tree().paused:
 		push_error("The pause action did not freeze the encounter.")
 		return false
@@ -68,16 +86,16 @@ func _check_pause() -> bool:
 	if not _swimmer.global_position.is_equal_approx(position_before):
 		push_error("The swimmer moved while paused.")
 		return false
-	await _tap_pause()
+	await _tap_action("pause")
 	if get_tree().paused:
 		push_error("The pause action did not resume the encounter.")
 		return false
 	return true
 
 
-func _tap_pause() -> void:
+func _tap_action(action: StringName) -> void:
 	var event := InputEventAction.new()
-	event.action = "pause"
+	event.action = action
 	event.pressed = true
 	get_viewport().push_input(event, true)
 	await get_tree().process_frame

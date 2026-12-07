@@ -1,20 +1,37 @@
 extends Node3D
-## Sets up controls, switches between above-water and underwater views, and
-## shows the player what they have found.
+## Runs the pool encounter, switches between above-water and underwater views,
+## and updates the HUD as the player finds and carries the bracelet.
+
+enum State {
+	LOOKING,
+	CARRYING,
+	RETURNED,
+}
 
 const BRACELET_DESCRIPTION := "A bracelet with a tiny blue fish bead."
+const PICKUP_PROMPT := "Press E / X to pick up"
+const CARRYING_TEXT := "Carrying: Fish bracelet"
 
+var _state: State = State.LOOKING
+var _near_bracelet := false
+
+@onready var _bracelet: Node3D = $Bracelet
 @onready var _swimmer: CharacterBody3D = $Swimmer
 @onready var _camera_rig: Node3D = $CameraRig
 @onready var _environment: Environment = $PoolEnvironment/WorldEnvironment.environment
 @onready var _underwater_tint: ColorRect = $HUD/UnderwaterTint
 @onready var _discovery_label: Label = $HUD/DiscoveryLabel
+@onready var _prompt_label: Label = $HUD/PromptLabel
+@onready var _carrying_label: Label = $HUD/CarryingLabel
 
 
 func _ready() -> void:
 	_discovery_label.text = ""
-	$Bracelet.swimmer_approached.connect(_on_bracelet_approached)
-	$Bracelet.swimmer_left.connect(_on_bracelet_left)
+	_prompt_label.text = ""
+	_carrying_label.text = CARRYING_TEXT
+	_carrying_label.visible = false
+	_bracelet.swimmer_approached.connect(_on_bracelet_approached)
+	_bracelet.swimmer_left.connect(_on_bracelet_left)
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:
@@ -27,9 +44,36 @@ func _process(_delta: float) -> void:
 	_underwater_tint.visible = underwater
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact", false):
+		if _state == State.LOOKING and _near_bracelet and not _bracelet.is_collected():
+			_pick_up_bracelet()
+			get_viewport().set_input_as_handled()
+
+
+func is_carrying_bracelet() -> bool:
+	return _state == State.CARRYING
+
+
+func _pick_up_bracelet() -> void:
+	_state = State.CARRYING
+	_near_bracelet = false
+	_bracelet.collect()
+	_discovery_label.text = ""
+	_prompt_label.text = ""
+	_carrying_label.visible = true
+
+
 func _on_bracelet_approached() -> void:
+	if _state != State.LOOKING or _bracelet.is_collected():
+		return
+	_near_bracelet = true
 	_discovery_label.text = BRACELET_DESCRIPTION
+	_prompt_label.text = PICKUP_PROMPT
 
 
 func _on_bracelet_left() -> void:
-	_discovery_label.text = ""
+	_near_bracelet = false
+	if _state == State.LOOKING:
+		_discovery_label.text = ""
+		_prompt_label.text = ""

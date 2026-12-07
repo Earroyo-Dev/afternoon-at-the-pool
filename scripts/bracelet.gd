@@ -5,13 +5,36 @@ extends Node3D
 signal swimmer_approached
 signal swimmer_left
 
+var _collected := false
+
 @onready var _light: OmniLight3D = $GlintLight
+@onready var _inspect_area: Area3D = $InspectArea
 
 
 func _ready() -> void:
-	var area: Area3D = $InspectArea
-	area.body_entered.connect(func(_body: Node3D) -> void: swimmer_approached.emit())
-	area.body_exited.connect(func(_body: Node3D) -> void: swimmer_left.emit())
+	_inspect_area.body_entered.connect(func(_body: Node3D) -> void:
+		if not _collected:
+			swimmer_approached.emit()
+	)
+	_inspect_area.body_exited.connect(func(_body: Node3D) -> void:
+		if not _collected:
+			swimmer_left.emit()
+	)
+
+
+func is_collected() -> bool:
+	return _collected
+
+
+## Removes the bracelet and its glint from the pool floor once picked up.
+func collect() -> void:
+	if _collected:
+		return
+	_collected = true
+	set_process(false)
+	_light.light_energy = 0.0
+	_inspect_area.set_deferred("monitoring", false)
+	hide()
 
 
 func _process(_delta: float) -> void:
