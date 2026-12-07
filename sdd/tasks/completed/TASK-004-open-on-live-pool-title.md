@@ -3,11 +3,11 @@
 **Feature**: FEAT-001 — Game shell
 **Spec**: `sdd/specs/game-shell.spec.md`
 **Issue**: #5
-**Status**: pending
+**Status**: done
 **Priority**: medium
 **Effort**: M (2–4h)
 **Depends-on**: TASK-001, TASK-002, TASK-003
-**Assigned-to**: unassigned
+**Assigned-to**: codex
 
 ---
 
@@ -86,10 +86,10 @@ Keep gameplay-only nodes, including the bracelet glint, out of the title scene. 
 
 ## Completion note
 
-*(Fill in when finished.)*
+**Completed by**: codex
 
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Date**: 2026-12-06
+
+**Commits**: See this task branch and its pull request, based on `522a853`.
+
+**Playtest results**: On the Iris 540 at 1280×720 the title averaged 59.4 FPS with shadows on and 60.1 off over 90 frames per setting. Observed quarter-loop frames; the camera stayed at least 5.5 units above water and finished within 0.01 units of its start. Confirmed a normal graphical launch, keyboard Settings/Back/Play, Quit on key release, and automatic entry into the encounter. Inspected all seven discovery screenshots and verified the clean headless import.
