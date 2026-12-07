@@ -1,0 +1,74 @@
+extends Node
+## Blends the pool's stereo beds and controls the shared underwater filter.
+
+const CROSSFADE_SECONDS := 0.35
+const PAUSE_FADE_SECONDS := 0.16
+const PAUSE_ATTENUATION_DB := 8.0
+const MINIMUM_GAIN := 0.0001
+const AUDIO_DRAIN_SECONDS := 0.1
+
+var _world_bus := -1
+var _submerged := false
+var _quitting := false
+var _underwater_mix := 0.0
+var _attenuation_db := 0.0
+
+@onready var _surface: AudioStreamPlayer = $Surface
+@onready var _underwater: AudioStreamPlayer = $Underwater
+
+
+func _ready() -> void:
+	# Stop the streams before the engine pauses its audio players on tree exit.
+	_surface.tree_exiting.connect(_surface.stop)
+	_underwater.tree_exiting.connect(_underwater.stop)
+	_world_bus = AudioServer.get_bus_index(&"World")
+	_set_world_filter(false)
+	get_tree().auto_accept_quit = false
+	get_tree().root.close_requested.connect(quit_game)
+
+
+func _exit_tree() -> void:
+	_set_world_filter(false)
+	get_tree().root.close_requested.disconnect(quit_game)
+	get_tree().auto_accept_quit = true
+
+
+## Give Godot's audio thread a chance to release the stopped streams on quit.
+func quit_game(exit_code: int = 0) -> void:
+	if _quitting:
+		return
+	_quitting = true
+	var tree := get_tree()
+	tree.root.gui_disable_input = true
+	UiSounds.stop_cues()
+	_surface.stop()
+	_underwater.stop()
+	await tree.create_timer(AUDIO_DRAIN_SECONDS, true, false, true).timeout
+	tree.quit(exit_code)
+
+
+func _process(delta: float) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var submerged := camera != null and camera.global_position.y < Water.LEVEL
+	if submerged != _submerged:
+		_submerged = submerged
+		_set_world_filter(submerged)
+
+	var target_mix := 1.0 if submerged else 0.0
+	var target_attenuation := PAUSE_ATTENUATION_DB if get_tree().paused else 0.0
+	var new_mix := move_toward(_underwater_mix, target_mix, delta / CROSSFADE_SECONDS)
+	var new_attenuation := move_toward(_attenuation_db, target_attenuation, delta * PAUSE_ATTENUATION_DB / PAUSE_FADE_SECONDS)
+	if new_mix == _underwater_mix and new_attenuation == _attenuation_db:
+		return
+
+	_underwater_mix = new_mix
+	_attenuation_db = new_attenuation
+	# Equal-power gains keep the blend even across two independent recordings.
+	var angle := _underwater_mix * PI * 0.5
+	_surface.volume_db = linear_to_db(maxf(cos(angle), MINIMUM_GAIN)) - _attenuation_db
+	_underwater.volume_db = linear_to_db(maxf(sin(angle), MINIMUM_GAIN)) - _attenuation_db
+
+
+func _set_world_filter(enabled: bool) -> void:
+	if _world_bus >= 0:
+		AudioServer.set_bus_effect_enabled(_world_bus, 0, enabled)

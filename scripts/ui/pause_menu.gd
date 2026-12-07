@@ -2,13 +2,14 @@ extends CanvasLayer
 ## Owns the pause state while the player is in the pool.
 
 signal resumed
+signal quit_requested
 
 func _ready() -> void:
 	%ResumeButton.pressed.connect(_resume)
 	%SettingsButton.pressed.connect(_open_settings)
 	%SettingsMenu.closed.connect(_return_from_settings)
 	%QuitToTitleButton.pressed.connect(_quit_to_title)
-	%QuitButton.pressed.connect(get_tree().quit)
+	%QuitButton.pressed.connect(func() -> void: quit_requested.emit())
 
 
 func _input(event: InputEvent) -> void:

@@ -48,6 +48,7 @@ func _ready() -> void:
 	_encounter_complete.return_to_title_requested.connect(_on_return_to_title_requested)
 	_encounter_complete.keep_swimming_requested.connect(_on_keep_swimming_requested)
 	_pause_menu.resumed.connect(_on_pause_resumed)
+	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:

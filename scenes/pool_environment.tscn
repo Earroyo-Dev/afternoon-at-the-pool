@@ -3,6 +3,9 @@
 [ext_resource type="Shader" uid="uid://dqg10c1jvfa22" path="res://shaders/tiles.gdshader" id="5_tiles"]
 [ext_resource type="Shader" uid="uid://s01jnemvubxw" path="res://shaders/water.gdshader" id="6_water"]
 [ext_resource type="PackedScene" path="res://scenes/bracelet_owner.tscn" id="7_owner"]
+[ext_resource type="Script" path="res://scripts/audio/pool_ambience.gd" id="8_ambience"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience_surface.wav" id="9_surface"]
+[ext_resource type="AudioStream" path="res://assets/audio/ambience_underwater.wav" id="10_underwater"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
 sky_top_color = Color(0.32, 0.55, 0.85, 1)
@@ -115,3 +118,18 @@ mesh = SubResource("water_plane")
 
 [node name="BraceletOwner" parent="." instance=ExtResource("7_owner")]
 transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -2.4, 0.3, -12.7)
+
+[node name="PoolAmbience" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("8_ambience")
+
+[node name="Surface" type="AudioStreamPlayer" parent="PoolAmbience"]
+stream = ExtResource("9_surface")
+autoplay = true
+bus = &"Ambience"
+
+[node name="Underwater" type="AudioStreamPlayer" parent="PoolAmbience"]
+stream = ExtResource("10_underwater")
+volume_db = -80.0
+autoplay = true
+bus = &"Ambience"
