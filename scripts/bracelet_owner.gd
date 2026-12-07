@@ -76,6 +76,19 @@ func show_bracelet_returned() -> void:
 	_right_shoulder.rotation_degrees = Vector3(-130.0, -14.0, 22.0)
 
 
+## Silently restores her steady relieved pose with the bracelet already on her wrist.
+func restore_returned() -> void:
+	if _bracelet_returned:
+		return
+	_bracelet_returned = true
+	_celebrate_time = 1.5
+	_returned_bracelet.visible = true
+	_model.position.y = 0.0
+	_torso.rotation_degrees.x = -4.0
+	_left_shoulder.rotation_degrees = Vector3(-135.0, 14.0, -22.0)
+	_right_shoulder.rotation_degrees = Vector3(-130.0, -14.0, 22.0)
+
+
 func _on_body_entered(body: Node3D) -> void:
 	if body is CharacterBody3D:
 		_swimmer_in_range = body

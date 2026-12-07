@@ -45,6 +45,11 @@ func collect() -> void:
 	hide()
 
 
+## Silently restores the bracelet as already collected when continuing a saved swim.
+func restore_collected() -> void:
+	collect()
+
+
 func _process(_delta: float) -> void:
 	# Matches the twinkle in glint.gdshader.
 	var t := Time.get_ticks_msec() / 1000.0
