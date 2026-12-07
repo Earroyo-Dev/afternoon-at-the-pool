@@ -3,9 +3,10 @@
 **Feature ID**: FEAT-003
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: [Ubuntu Launcher milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2)
 **Verified against**: commit fa0648b
+**Shipped and tested**: 2026-12-07, integrated build dc202c4
 
 ---
 
@@ -152,11 +153,17 @@ Unchanged (`WASD` / arrows, mouse / right stick, `Ctrl` / `C` / `B` / RT, `Space
 
 ## 5. Acceptance criteria
 
-- [ ] `export_presets.cfg` defines a working `"Linux"` (`x86_64`) preset that exports a standalone binary to `build/linux/afternoon-at-the-pool.x86_64` (ignored by `.gitignore`).
-- [ ] The exported Linux binary launches and completes `tools/autotest.gd` on Ubuntu without the Godot editor.
-- [ ] `tools/install-desktop.sh` installs the game, `512×512` bracelet icon, and a `desktop-file-validate`-clean `.desktop` entry for the current user without `sudo`, making **Afternoon at the Pool** launchable from the Ubuntu applications menu with its icon.
-- [ ] `tools/install-desktop.sh --uninstall` cleanly and idempotently removes the installed binary, icon, and `.desktop` entry while keeping `user://settings.cfg`.
-- [ ] `README.md` documents how to install the Godot 4.7.2 export templates, export/install the Ubuntu launcher, open the game from the applications menu, and uninstall it.
+- [x] `export_presets.cfg` defines a working `"Linux"` (`x86_64`) preset that exports a standalone binary to `build/linux/afternoon-at-the-pool.x86_64` (ignored by `.gitignore`).
+- [x] The exported Linux binary launches and completes `tools/autotest.gd` on Ubuntu without the Godot editor.
+- [x] `tools/install-desktop.sh` installs the game, `512×512` bracelet icon, and a `desktop-file-validate`-clean `.desktop` entry for the current user without `sudo`, making **Afternoon at the Pool** launchable from the Ubuntu applications menu with its icon.
+- [x] `tools/install-desktop.sh --uninstall` cleanly and idempotently removes the installed binary, icon, and `.desktop` entry while keeping `user://settings.cfg`.
+- [x] `README.md` documents how to install the Godot 4.7.2 export templates, export/install the Ubuntu launcher, open the game from the applications menu, and uninstall it.
+
+---
+
+## Shipped build verification
+
+The integrated Ubuntu build (`dc202c4`) exported a `71 MiB` self-contained `x86_64` ELF executable (`build/linux/afternoon-at-the-pool.x86_64`) with an embedded PCK using Godot 4.7.2 standard export templates on Ubuntu GNOME (`Intel Iris Graphics 540`). The standalone binary launched from `$HOME` outside the repository, emitted `WM_CLASS = "Afternoon at the Pool"`, and completed `--autotest` at 60 FPS across all ten encounter steps. Running `tools/install-desktop.sh` from a clean build tree exported the binary automatically, installed the executable, `512×512` bracelet icon, and `afternoon-at-the-pool.desktop` under `~/.local/share/`, passed `desktop-file-validate` with zero warnings, and launched via `gtk-launch afternoon-at-the-pool` on Ubuntu GNOME. Path-quoting checks with spaces in `XDG_DATA_HOME` and back-to-back `--uninstall` runs succeeded cleanly while preserving `user://settings.cfg` byte-for-byte.
 
 ---
 
@@ -247,3 +254,4 @@ System utilities present: /usr/bin/desktop-file-validate, /usr/bin/update-deskto
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-07 | Emmanuel Arroyo | First draft covering Linux export preset, per-user Ubuntu desktop installer/uninstaller, and README documentation. |
 | 0.2 | 2026-12-07 | Emmanuel Arroyo | Linked Ubuntu Launcher milestone (#2), authorized Godot 4.7.2 export templates installation, and approved spec. |
+| 1.0 | 2026-12-07 | Antigravity | Shipped Modules 1–2 through PRs #20–#21 and verified the integrated Ubuntu desktop build (`dc202c4`). |
