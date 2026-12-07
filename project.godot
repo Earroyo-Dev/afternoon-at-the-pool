@@ -12,7 +12,10 @@ config_version=5
 
 config/name="Afternoon at the Pool"
 config/description="Find the owner of something lost at the bottom of the pool."
-run/main_scene="res://scenes/main.tscn"
+run/main_scene="res://scenes/title_screen.tscn"
+boot_splash/image="res://assets/branding/afternoon-at-the-pool.png"
+boot_splash/bg_color=Color(0.02, 0.64, 0.65, 1)
+boot_splash/fullsize=false
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/branding/afternoon-at-the-pool.png"
 
@@ -25,6 +28,7 @@ GameSettings="*res://scripts/game_settings.gd"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/stretch/mode="canvas_items"
 
 [layer_names]
 
