@@ -8,6 +8,7 @@ const KEY_BINDINGS := {
 	"move_right": [KEY_D, KEY_RIGHT],
 	"rise": [KEY_SPACE],
 	"dive": [KEY_CTRL, KEY_C],
+	"interact": [KEY_E],
 	"pause": [KEY_ESCAPE],
 }
 
@@ -26,6 +27,7 @@ const JOY_AXIS_BINDINGS := {
 const JOY_BUTTON_BINDINGS := {
 	"rise": JOY_BUTTON_A,
 	"dive": JOY_BUTTON_B,
+	"interact": JOY_BUTTON_X,
 	"pause": JOY_BUTTON_START,
 }
 

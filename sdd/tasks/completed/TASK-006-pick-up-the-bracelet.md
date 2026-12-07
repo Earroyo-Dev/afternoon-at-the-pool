@@ -3,11 +3,11 @@
 **Feature**: FEAT-002 — Return the bracelet
 **Spec**: `sdd/specs/return-the-bracelet.spec.md`
 **Issue**: #12
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: S (< 2h)
 **Depends-on**: none
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -111,12 +111,12 @@ func _on_bracelet_left() -> void:
 
 ## Acceptance criteria
 
-- [ ] Underwater within recognition range of the bracelet, the HUD shows its description alongside a prompt to pick it up with `E` or `X`, and leaving without pressing it clears both.
-- [ ] Pressing `E` or gamepad `X` inside the inspection area removes the bracelet and its glint/light from the pool floor and displays a carrying indicator on the HUD; pressing `interact` twice or revisiting the spot does nothing further.
-- [ ] Quitting to the title screen via `PauseMenu` while carrying the bracelet and selecting **Play** starts a fresh swim with the bracelet glinting on the pool floor again and the carrying indicator hidden.
-- [ ] `HUD/ControlsLabel` and `README.md` list `E` / `X` for interacting, and `tools/autotest.gd` captures `05_picked_up` with passing assertions.
-- [ ] `godot --headless --path . --import` finishes without errors.
-- [ ] Playtest below passes on Ubuntu.
+- [x] Underwater within recognition range of the bracelet, the HUD shows its description alongside a prompt to pick it up with `E` or `X`, and leaving without pressing it clears both.
+- [x] Pressing `E` or gamepad `X` inside the inspection area removes the bracelet and its glint/light from the pool floor and displays a carrying indicator on the HUD; pressing `interact` twice or revisiting the spot does nothing further.
+- [x] Quitting to the title screen via `PauseMenu` while carrying the bracelet and selecting **Play** starts a fresh swim with the bracelet glinting on the pool floor again and the carrying indicator hidden.
+- [x] `HUD/ControlsLabel` and `README.md` list `E` / `X` for interacting, and `tools/autotest.gd` captures `05_picked_up` with passing assertions.
+- [x] `godot --headless --path . --import` finishes without errors.
+- [x] Playtest below passes on Ubuntu.
 
 ---
 
@@ -145,10 +145,8 @@ func _on_bracelet_left() -> void:
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: See branch `feat/TASK-006-pick-up-the-bracelet` and its pull request, based on `3ed56e4`.
+**Playtest results**: Imported and launched cleanly in Godot 4.7.2 on Ubuntu Wayland (`Intel Iris Graphics 540`, 1280×720). Inspected nine autotest frames (`01_start_surface` through `07_resurfaced`, including `04_at_bracelet`, `04b_paused`, and `05_picked_up`): `04_at_bracelet.png` renders `"Press E / X to pick up"` beneath the bracelet description, `05_picked_up.png` confirms the bracelet, glint quad, and omni light vanish from the floor while `"Carrying: Fish bracelet"` appears in the top-right HUD, and `07_resurfaced.png` confirms the glint stays off from the surface. A separate graphical probe exercised normal `TitleScreen → Play` boot, leaving `InspectArea` without picking up (clearing both labels), `KEY_E` pickup with echo/duplicate presses, revisiting the spot, `PauseMenu → Quit to title → Play` reset, and simulated `JOY_BUTTON_X` pickup. Measured 61–62 FPS in gameplay on the Iris 540. Physical gamepad feel remains open for human playtesting.
+**Deviations from the spec**: none
