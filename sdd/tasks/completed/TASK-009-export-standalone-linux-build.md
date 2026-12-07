@@ -3,11 +3,11 @@
 **Feature**: FEAT-003 — Ubuntu desktop launcher
 **Spec**: `sdd/specs/ubuntu-launcher.spec.md`
 **Issue**: #18
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: S (< 2h)
 **Depends-on**: none
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -86,11 +86,11 @@ Export templates: ~/.local/share/godot/export_templates/4.7.2.stable/linux_relea
 
 ## Acceptance criteria
 
-- [ ] `export_presets.cfg` defines a working `"Linux"` (`x86_64`) preset with `binary_format/embed_pck=true` targeting `build/linux/afternoon-at-the-pool.x86_64`, and `.gitignore` excludes `build/`.
-- [ ] `godot --headless --path . --export-release "Linux" build/linux/afternoon-at-the-pool.x86_64` finishes with exit code `0` and produces a single self-contained executable (no sidecar `.pck` required).
-- [ ] Running `./build/linux/afternoon-at-the-pool.x86_64` opens the live pool title screen, and running it with `--always-on-top -- --autotest --shots=<folder>` plays through the full bracelet encounter without errors.
-- [ ] `godot --headless --path . --import` finishes without errors.
-- [ ] Playtest below passes on Ubuntu.
+- [x] `export_presets.cfg` defines a working `"Linux"` (`x86_64`) preset with `binary_format/embed_pck=true` targeting `build/linux/afternoon-at-the-pool.x86_64`, and `.gitignore` excludes `build/`.
+- [x] `godot --headless --path . --export-release "Linux" build/linux/afternoon-at-the-pool.x86_64` finishes with exit code `0` and produces a single self-contained executable (no sidecar `.pck` required).
+- [x] Running `./build/linux/afternoon-at-the-pool.x86_64` opens the live pool title screen, and running it with `--always-on-top -- --autotest --shots=<folder>` plays through the full bracelet encounter without errors.
+- [x] `godot --headless --path . --import` finishes without errors.
+- [x] Playtest below passes on Ubuntu.
 
 ---
 
@@ -119,10 +119,8 @@ Export templates: ~/.local/share/godot/export_templates/4.7.2.stable/linux_relea
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: See branch `feat/TASK-009-export-standalone-linux-build` and its pull request, based on `2d9e9e0`.
+**Playtest results**: Imported (`godot --headless --path . --import`) and exported `build/linux/afternoon-at-the-pool.x86_64` (`71 MiB` stripped `ELF 64-bit LSB executable, x86-64` with embedded PCK and `sdd/*` excluded) in Godot 4.7.2 on Ubuntu (`Intel Iris Graphics 540`). Confirmed `git status` ignores `build/`, launched the standalone binary directly from `$HOME` outside the repository to confirm it requires no sidecar `.pck`, verified `WM_CLASS = "Godot_Engine", "Afternoon at the Pool"` for `TASK-010`, and ran the full `--autotest` directly from the exported binary (`fps=60`, inspecting `04_at_bracelet.png` and `08_encounter_complete.png`).
+**Deviations from the spec**: none
