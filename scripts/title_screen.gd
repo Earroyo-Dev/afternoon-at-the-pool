@@ -15,7 +15,7 @@ func _ready() -> void:
 	_position_camera()
 	%PlayButton.pressed.connect(_start_game)
 	%SettingsButton.pressed.connect(_open_settings)
-	%QuitButton.pressed.connect(get_tree().quit)
+	%QuitButton.pressed.connect($PoolEnvironment/PoolAmbience.quit_game)
 	%SettingsMenu.closed.connect(_return_from_settings)
 	%PlayButton.grab_focus()
 

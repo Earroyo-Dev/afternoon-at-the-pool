@@ -13,6 +13,9 @@ var _approached := false
 @onready var _owner: Node3D = _main.get_node("PoolEnvironment/BraceletOwner")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
+@onready var _ambience: Node = _main.get_node("PoolEnvironment/PoolAmbience")
+@onready var _ambience_surface: AudioStreamPlayer = _ambience.get_node("Surface")
+@onready var _ambience_underwater: AudioStreamPlayer = _ambience.get_node("Underwater")
 @onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
 @onready var _prompt_label: Label = _main.get_node("HUD/PromptLabel")
 @onready var _carrying_label: Label = _main.get_node("HUD/CarryingLabel")
@@ -32,9 +35,12 @@ func _ready() -> void:
 
 func _run() -> void:
 	if not _check_audio_settings():
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 	await _wait(1.0)
+	if not _check_ambience("01_start_surface", false):
+		_ambience.quit_game(1)
+		return
 	await _shot("01_start_surface")
 
 	# Swim at the surface to the girl beside the diving board for her hint.
@@ -45,7 +51,7 @@ func _run() -> void:
 	await _shot("02_owner_hint")
 	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
 		push_error("Expected poolside owner hint at surface before pickup, got: '%s'" % _discovery_label.text)
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 
 	# Steer back-right toward the center lane under the diving board and dive.
@@ -56,13 +62,16 @@ func _run() -> void:
 	await _hold(["dive", "move_forward"], 0.65)
 	await _hold(["dive"], 1.1)
 	await _wait(0.6)
+	if not _check_ambience("04_at_bracelet", true):
+		_ambience.quit_game(1)
+		return
 	await _shot("04_at_bracelet")
 	if not _approached or _prompt_label.text == "" or _carrying_label.visible:
 		push_error("Expected bracelet recognition prompt before pickup.")
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 	if not await _check_pause():
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 
 	# Tap interact twice rapidly to verify pickup and duplicate-press safety.
@@ -72,7 +81,7 @@ func _run() -> void:
 	await _shot("05_picked_up")
 	if not _bracelet.is_collected() or _bracelet.visible or not _carrying_label.visible or _prompt_label.text != "":
 		push_error("Bracelet pickup did not update floor and HUD state cleanly.")
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 
 	_rig.pitch = -0.3
@@ -83,10 +92,13 @@ func _run() -> void:
 	await _hold(["move_forward", "move_left"], 1.25)
 	await _hold(["move_forward"], 0.5)
 	await _wait(0.3)
+	if not _check_ambience("06_owner_carrying", false):
+		_ambience.quit_game(1)
+		return
 	await _shot("06_owner_carrying")
 	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or _prompt_label.text == "" or not _carrying_label.visible:
 		push_error("Expected carrying dialogue and handover prompt beside owner, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 
 	# Tap interact twice rapidly to hand over the bracelet and check duplicate-press safety.
@@ -96,19 +108,19 @@ func _run() -> void:
 	await _shot("07_bracelet_returned")
 	if not _owner.has_bracelet_returned() or _carrying_label.visible or _prompt_label.text != "" or _discovery_label.text == "":
 		push_error("Bracelet handover did not update owner reaction and HUD state cleanly.")
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 
 	# Pause during the reaction beat and confirm the completion card waits while paused.
 	await _tap_action("pause")
 	if not get_tree().paused:
 		push_error("Pause failed during post-return reaction beat.")
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 	await _wait(1.6)
 	if _encounter_complete.visible:
 		push_error("EncounterComplete timer continued running while paused.")
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 	await _tap_action("pause")
 
@@ -117,7 +129,7 @@ func _run() -> void:
 	var return_button: Button = _encounter_complete.get_node("%ReturnToTitleButton")
 	if not _encounter_complete.visible or not return_button.has_focus():
 		push_error("EncounterComplete card did not open with ReturnToTitleButton focused.")
-		get_tree().quit(1)
+		_ambience.quit_game(1)
 		return
 
 	print("AUTOTEST bracelet_recognized=%s picked_up=%s bracelet_returned=%s encounter_complete=%s fps=%d" % [
@@ -127,7 +139,7 @@ func _run() -> void:
 		_encounter_complete.visible,
 		Engine.get_frames_per_second(),
 	])
-	get_tree().quit()
+	_ambience.quit_game()
 
 
 ## Check the loaded settings without writing to the player's preferences.
@@ -163,6 +175,26 @@ func _check_audio_settings() -> bool:
 	return true
 
 
+func _check_ambience(step: String, underwater: bool, paused: bool = false) -> bool:
+	var world := AudioServer.get_bus_index(&"World")
+	if AudioServer.is_bus_effect_enabled(world, 0) != underwater:
+		push_error("Unexpected underwater filter state at %s." % step)
+		return false
+
+	var dominant := _ambience_underwater if underwater else _ambience_surface
+	var quiet := _ambience_surface if underwater else _ambience_underwater
+	if not dominant.playing or not quiet.playing or dominant.stream_paused or quiet.stream_paused:
+		push_error("Expected both ambience loops to keep playing at %s." % step)
+		return false
+	var expected_gain := -8.0 if paused else 0.0
+	if absf(dominant.volume_db - expected_gain) > 0.1 or quiet.volume_db > -60.0:
+		push_error("Unexpected ambience mix or pause attenuation at %s." % step)
+		return false
+
+	print("AUTOTEST audio %s underwater=%s ambience_db=%.1f" % [step, underwater, dominant.volume_db])
+	return true
+
+
 ## Exercise the pause action through the same input path as the player.
 func _check_pause() -> bool:
 	await _tap_action("pause")
@@ -171,6 +203,8 @@ func _check_pause() -> bool:
 		return false
 	var position_before := _swimmer.global_position
 	await _wait(0.25)
+	if not _check_ambience("04b_paused", true, true):
+		return false
 	await _shot("04b_paused")
 	if not _swimmer.global_position.is_equal_approx(position_before):
 		push_error("The swimmer moved while paused.")

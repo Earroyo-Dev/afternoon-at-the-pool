@@ -20,6 +20,13 @@ func _ready() -> void:
 	get_tree().node_added.connect(_track_menu_node)
 
 
+## Stop active menu cues before the application closes.
+func stop_cues() -> void:
+	_focus.stop()
+	_accept.stop()
+	_slider.stop()
+
+
 func _add_player(player_name: String, stream: AudioStream, volume_db: float) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.name = player_name
