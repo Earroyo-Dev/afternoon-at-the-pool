@@ -8,6 +8,9 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/encounter_complete.tscn" id="7_complete"]
+[ext_resource type="AudioStream" path="res://assets/audio/pickup_chime.wav" id="8_pickup"]
+[ext_resource type="AudioStream" path="res://assets/audio/return_chime.wav" id="9_return"]
+[ext_resource type="AudioStream" path="res://assets/audio/encounter_complete.wav" id="10_complete"]
 
 [node name="Main" type="Node3D" unique_id=1798376712]
 script = ExtResource("1_main")
@@ -109,5 +112,23 @@ vertical_alignment = 1
 
 [node name="EncounterComplete" parent="HUD" instance=ExtResource("7_complete")]
 visible = false
+
+[node name="EncounterAudio" type="Node" parent="."]
+process_mode = 1
+
+[node name="Pickup" type="AudioStreamPlayer" parent="EncounterAudio"]
+stream = ExtResource("8_pickup")
+volume_db = -6.0
+bus = &"Effects"
+
+[node name="Return" type="AudioStreamPlayer" parent="EncounterAudio"]
+stream = ExtResource("9_return")
+volume_db = -5.0
+bus = &"Effects"
+
+[node name="Complete" type="AudioStreamPlayer" parent="EncounterAudio"]
+stream = ExtResource("10_complete")
+volume_db = -6.0
+bus = &"Effects"
 
 [node name="PauseMenu" parent="." instance=ExtResource("6_pause")]

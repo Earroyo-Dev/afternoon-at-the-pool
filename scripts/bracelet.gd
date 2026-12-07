@@ -8,10 +8,12 @@ signal swimmer_left
 var _collected := false
 
 @onready var _light: OmniLight3D = $GlintLight
+@onready var _glint_audio: AudioStreamPlayer3D = $GlintAudio
 @onready var _inspect_area: Area3D = $InspectArea
 
 
 func _ready() -> void:
+	_glint_audio.tree_exiting.connect(_glint_audio.stop)
 	_inspect_area.body_entered.connect(func(_body: Node3D) -> void:
 		if not _collected:
 			swimmer_approached.emit()
@@ -26,6 +28,11 @@ func is_collected() -> bool:
 	return _collected
 
 
+## Stops the positional twinkle before the audio mixer shuts down.
+func stop_cues() -> void:
+	_glint_audio.stop()
+
+
 ## Removes the bracelet and its glint from the pool floor once picked up.
 func collect() -> void:
 	if _collected:
@@ -33,6 +40,7 @@ func collect() -> void:
 	_collected = true
 	set_process(false)
 	_light.light_energy = 0.0
+	_glint_audio.stop()
 	_inspect_area.set_deferred("monitoring", false)
 	hide()
 
