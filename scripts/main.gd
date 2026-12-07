@@ -2,6 +2,8 @@ extends Node3D
 ## Runs the pool encounter, switches between above-water and underwater views,
 ## and updates the HUD as the player finds and carries the bracelet.
 
+signal encounter_cue_played(cue: StringName)
+
 enum State {
 	LOOKING,
 	CARRYING,
@@ -31,6 +33,9 @@ var _completion_elapsed := 0.0
 @onready var _prompt_label: Label = $HUD/PromptLabel
 @onready var _carrying_label: Label = $HUD/CarryingLabel
 @onready var _encounter_complete: Control = $HUD/EncounterComplete
+@onready var _pickup_audio: AudioStreamPlayer = $EncounterAudio/Pickup
+@onready var _return_audio: AudioStreamPlayer = $EncounterAudio/Return
+@onready var _complete_audio: AudioStreamPlayer = $EncounterAudio/Complete
 @onready var _pause_menu: CanvasLayer = $PauseMenu
 
 
@@ -41,6 +46,8 @@ func _ready() -> void:
 	_carrying_label.visible = false
 	_encounter_complete.visible = false
 	DialogueReader.validate(_owner.dialogue, _owner.name)
+	for player in [_pickup_audio, _return_audio, _complete_audio]:
+		player.tree_exiting.connect(player.stop)
 	_bracelet.swimmer_approached.connect(_on_bracelet_approached)
 	_bracelet.swimmer_left.connect(_on_bracelet_left)
 	_owner.swimmer_engaged_at_surface.connect(_on_owner_engaged_at_surface)
@@ -50,6 +57,7 @@ func _ready() -> void:
 	_pause_menu.resumed.connect(_on_pause_resumed)
 	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
+	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:
@@ -94,6 +102,7 @@ func _pick_up_bracelet() -> void:
 	_discovery_label.text = ""
 	_prompt_label.text = ""
 	_carrying_label.visible = true
+	_play_encounter_cue(_pickup_audio, &"pickup")
 
 
 func _return_bracelet() -> void:
@@ -104,6 +113,7 @@ func _return_bracelet() -> void:
 	_prompt_label.text = ""
 	_discovery_label.text = DialogueReader.line_for_handover(_owner.dialogue)
 	_owner.show_bracelet_returned()
+	_play_encounter_cue(_return_audio, &"return")
 	_completion_pending = true
 	_completion_elapsed = 0.0
 
@@ -112,6 +122,19 @@ func _open_encounter_complete() -> void:
 	_swimmer.controls_enabled = false
 	_controls_label.visible = false
 	_encounter_complete.open()
+	_play_encounter_cue(_complete_audio, &"complete")
+
+
+func _play_encounter_cue(player: AudioStreamPlayer, cue: StringName) -> void:
+	player.play()
+	encounter_cue_played.emit(cue)
+
+
+func _stop_encounter_audio() -> void:
+	_bracelet.stop_cues()
+	_pickup_audio.stop()
+	_return_audio.stop()
+	_complete_audio.stop()
 
 
 func _on_keep_swimming_requested() -> void:

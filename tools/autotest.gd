@@ -8,9 +8,11 @@ extends Node
 var _shots_dir := "user://autotest"
 var _approached := false
 var _swim_cues: Array[StringName] = []
+var _encounter_cues: Array[StringName] = []
 
 @onready var _main: Node3D = get_parent()
 @onready var _bracelet: Node3D = _main.get_node("Bracelet")
+@onready var _glint_audio: AudioStreamPlayer3D = _bracelet.get_node("GlintAudio")
 @onready var _owner: Node3D = _main.get_node("PoolEnvironment/BraceletOwner")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
@@ -32,6 +34,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_shots_dir)
 	_bracelet.swimmer_approached.connect(func() -> void: _approached = true)
 	_swimmer.get_node("SwimmerAudio").cue_played.connect(func(cue: StringName) -> void: _swim_cues.append(cue))
+	_main.encounter_cue_played.connect(func(cue: StringName) -> void: _encounter_cues.append(cue))
 	_run.call_deferred()
 
 
@@ -79,6 +82,11 @@ func _run() -> void:
 		push_error("Expected one dive splash before reaching the bracelet.")
 		_ambience.quit_game(1)
 		return
+	if not _glint_audio.playing:
+		push_error("Expected Bracelet/GlintAudio to play while approaching the bracelet.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST audio 04_at_bracelet_glint playing=%s" % _glint_audio.playing)
 	await _shot("04_at_bracelet")
 	if not _approached or _prompt_label.text == "" or _carrying_label.visible:
 		push_error("Expected bracelet recognition prompt before pickup.")
@@ -97,6 +105,13 @@ func _run() -> void:
 		push_error("Bracelet pickup did not update floor and HUD state cleanly.")
 		_ambience.quit_game(1)
 		return
+	if _glint_audio.playing or _encounter_cues.count(&"pickup") != 1:
+		push_error("Expected glint audio to stop and pickup chime to play once, got playing=%s count=%d" % [
+			_glint_audio.playing, _encounter_cues.count(&"pickup"),
+		])
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST audio 05_picked_up glint_playing=%s pickup_cues=%d" % [_glint_audio.playing, _encounter_cues.count(&"pickup")])
 
 	_rig.pitch = -0.3
 	await _hold(["rise"], 1.3)
@@ -132,6 +147,10 @@ func _run() -> void:
 		push_error("Bracelet handover did not update owner reaction and HUD state cleanly.")
 		_ambience.quit_game(1)
 		return
+	if _encounter_cues.count(&"return") != 1 or _encounter_cues.count(&"complete") != 0:
+		push_error("Expected one return chime and no completion flourish yet.")
+		_ambience.quit_game(1)
+		return
 
 	# Pause during the reaction beat and confirm the completion card waits while paused.
 	await _tap_action("pause")
@@ -140,8 +159,8 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	await _wait(1.6)
-	if _encounter_complete.visible:
-		push_error("EncounterComplete timer continued running while paused.")
+	if _encounter_complete.visible or _encounter_cues.count(&"complete") != 0:
+		push_error("EncounterComplete timer or flourish ran while paused.")
 		_ambience.quit_game(1)
 		return
 	await _tap_action("pause")
@@ -153,6 +172,15 @@ func _run() -> void:
 		push_error("EncounterComplete card did not open with ReturnToTitleButton focused.")
 		_ambience.quit_game(1)
 		return
+	if _encounter_cues.count(&"complete") != 1:
+		push_error("Expected completion flourish once when EncounterComplete opened, got %d" % _encounter_cues.count(&"complete"))
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST audio 08_encounter_complete pickup=%d return=%d complete=%d" % [
+		_encounter_cues.count(&"pickup"),
+		_encounter_cues.count(&"return"),
+		_encounter_cues.count(&"complete"),
+	])
 
 	print("AUTOTEST bracelet_recognized=%s picked_up=%s bracelet_returned=%s encounter_complete=%s fps=%d" % [
 		_approached,

@@ -3,11 +3,11 @@
 **Feature**: FEAT-004 — Pool audio
 **Spec**: `sdd/specs/pool-audio.spec.md`
 **Issue**: #26
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-014
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -66,11 +66,11 @@ Use a single dry sound palette with distinct timings for each cue. Keep the posi
 
 ## Acceptance criteria
 
-- [ ] The glint grows louder nearby, falls silent on pickup, and plays again on a fresh swim.
-- [ ] Pickup, return, and completion each play one distinct sound. Pause during the reaction delays the final cue until the card opens.
-- [ ] The four original cues regenerate byte for byte. Documentation describes all volume controls and the licensing split.
-- [ ] The source and exported replay assert all cue states and complete the bracelet encounter.
-- [ ] Imports headless, launches on Ubuntu, and passes the rendered replay from source and from the Linux export.
+- [x] The glint grows louder nearby, falls silent on pickup, and plays again on a fresh swim.
+- [x] Pickup, return, and completion each play one distinct sound. Pause during the reaction delays the final cue until the card opens.
+- [x] The four original cues regenerate byte for byte. Documentation describes all volume controls and the licensing split.
+- [x] The source and exported replay assert all cue states and complete the bracelet encounter.
+- [x] Imports headless, launches on Ubuntu, and passes the rendered replay from source and from the Linux export.
 
 ---
 
@@ -98,10 +98,8 @@ Use a single dry sound palette with distinct timings for each cue. Keep the posi
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: See branch `feat/TASK-015-sound-the-bracelet-encounter` and its pull request, stacked on `feat/TASK-014-add-swimmer-water-effects` (`a7cd88c`).
+**Playtest results**: Verified deterministic regeneration of `glint_twinkle.wav` (looping forward, `edit/loop_mode=2`), `pickup_chime.wav`, `return_chime.wav`, and `encounter_complete.wav` via `python3 tools/generate_sounds.py` with identical SHA-256 sums across consecutive runs. Imported (`godot --headless --path . --import`) and verified on Ubuntu Wayland (`Intel Iris Graphics 540`, Godot 4.7.2, 1280×720) from both source and the exported Linux binary: both replays asserted `04_at_bracelet_glint playing=true`, `05_picked_up glint_playing=false pickup_cues=1` (after duplicate interact taps), `08_encounter_complete pickup=1 return=1 complete=1` (after duplicate handover taps and a 1.6 s pause during the post-return beat), and exited with zero audio shutdown warnings (`fps=60` exported binary; inspected `04_at_bracelet.png` and `08_encounter_complete.png`). A separate graphical probe confirmed quitting to title from underwater clears the `World` low-pass filter and starting a fresh swim restarts `Bracelet/GlintAudio` (`surface_fps=57`, `underwater_fps=54`). Listening balance over speakers/headphones remains for human playtesting.
+**Deviations from the spec**: none

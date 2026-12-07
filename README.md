@@ -12,7 +12,7 @@ Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something 
 
 ## Development status
 
-The Ubuntu prototype opens on a live view of the pool, where a girl stands near the diving board rubbing her wrist. Select **Play** to swim in third person, hear where she lost her bracelet, dive under the board to pick it up, and bring it back to her at the surface. Press **Esc** or **Start** to pause, change settings, or return to the title. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) milestone covers this first complete encounter on Ubuntu.
+The Ubuntu prototype opens on a live view of the pool, where a girl stands near the diving board rubbing her wrist. Select **Play** to swim in third person, hear where she lost her bracelet, dive under the board to pick it up, and bring it back to her at the surface. Poolside ambience shifts to a muffled underwater mix below the waterline, with swimming splashes, bubbles, a positional bracelet twinkle, encounter chimes, and quiet menu feedback. Press **Esc** or **Start** to pause, adjust camera, display, and volume settings (**Master volume**, **Ambience volume**, and **Effects volume**), or return to the title. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1), [Ubuntu Launcher](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2), and [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3) milestones track this build.
 
 ## A possible first swim
 
@@ -79,8 +79,8 @@ To remove the installed binary, icon, and menu entry (while keeping your saved s
 
 ## Rights and credits
 
-Source code (`scripts/`), shaders (`shaders/`), and automation/installer tools (`tools/`, `export_presets.cfg`) are available under the [MIT License](LICENSE).
+Source code (`scripts/`), shaders (`shaders/`), and automation/installer/generator tools (`tools/`, including `tools/generate_sounds.py`, and `export_presets.cfg`) are available under the [MIT License](LICENSE).
 
-All rights are reserved in the *Afternoon at the Pool* name and branding, bracelet icon and artwork (`assets/`), screenshots (`docs/screenshots/`), scene compositions, music, sound effects, and dialogue (`resources/dialogue/`). See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for details, and contact the project owner for permission to reuse or redistribute these creative materials.
+All rights are reserved in the *Afternoon at the Pool* name and branding, bracelet icon and artwork (`assets/branding/`), original bracelet and encounter audio cues (`assets/audio/glint_twinkle.wav`, `pickup_chime.wav`, `return_chime.wav`, and `encounter_complete.wav`), screenshots (`docs/screenshots/`), scene compositions, music, and dialogue (`resources/dialogue/`). See [LICENSE-ASSETS.md](LICENSE-ASSETS.md) for details, and contact the project owner for permission to reuse or redistribute these original creative materials.
 
-Third-party materials retain their respective licenses. When adding an asset, record its filename, creator, source URL, license, and required credit in `CREDITS.md`. Create that file with the first third-party asset.
+Third-party materials retain their respective licenses. Adopted CC0 1.0 water ambience, swimmer effect, and menu audio files are documented with their creators, source URLs, and licenses in [CREDITS.md](CREDITS.md). Record any new third-party asset in `CREDITS.md` when adding it.

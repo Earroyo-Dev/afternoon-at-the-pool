@@ -7,14 +7,25 @@ code from creative assets and brand identity:
 
 1. **Code, Shaders, and Build Tooling — MIT License ([`LICENSE`](LICENSE)):**
    All GDScript source files (`scripts/`), GLSL/Godot shaders (`shaders/`),
-   automated test and installer scripts (`tools/`), and export configuration
-   (`export_presets.cfg`) are licensed under the MIT License.
+   automated test, installer, and audio generator scripts (`tools/`, including
+   `tools/generate_sounds.py`), and export configuration (`export_presets.cfg`)
+   are licensed under the MIT License.
 
-2. **Branding, Artwork, Scenes, and Dialogue — All Rights Reserved:**
+2. **Branding, Artwork, Original Audio, Scenes, and Dialogue — All Rights Reserved:**
    The *Afternoon at the Pool* title and branding, bracelet icon and artwork
-   (`assets/`), promotional screenshots (`docs/screenshots/`), character and
-   poolside scene compositions (`scenes/`), and authored story and dialogue
-   resources (`resources/dialogue/`) are proprietary original works. You may
-   not redistribute, sell, rebrand, or publish commercial or non-commercial
-   builds using these creative assets or the *Afternoon at the Pool* name
-   without prior written permission from Emmanuel Arroyo.
+   (`assets/branding/`), original synthesized encounter audio cues
+   (`assets/audio/glint_twinkle.wav`, `assets/audio/pickup_chime.wav`,
+   `assets/audio/return_chime.wav`, and `assets/audio/encounter_complete.wav`),
+   promotional screenshots (`docs/screenshots/`), character and poolside scene
+   compositions (`scenes/`), and authored story and dialogue resources
+   (`resources/dialogue/`) are proprietary original works. You may not
+   redistribute, sell, rebrand, or publish commercial or non-commercial builds
+   using these creative assets or the *Afternoon at the Pool* name without
+   prior written permission from Emmanuel Arroyo.
+
+3. **Third-Party Audio Assets — CC0 1.0 Universal ([`CREDITS.md`](CREDITS.md)):**
+   Adopted menu, water ambience, and swimmer sound recordings in `assets/audio/`
+   (`ui_*.wav`, `ambience_*.wav`, `swim_stroke.wav`, `dive_splash.wav`,
+   `surface_splash.wav`, and `bubbles.wav`) retain their CC0 1.0 public-domain
+   dedications from their respective creators as documented in
+   [`CREDITS.md`](CREDITS.md).
