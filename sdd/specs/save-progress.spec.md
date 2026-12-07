@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-005
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-07)
 **GitHub**: Milestone #4 — *Save Progress*
 **Verified against**: commit b95ade9
 
@@ -182,13 +182,13 @@ Unchanged. Uses existing `ui_cancel` for dismissing `ConfirmNewSwimCard`.
 
 ## 5. Acceptance criteria
 
-- [ ] Picking up the bracelet and returning it automatically persist progress to `user://save.cfg` using a versioned, encounter-keyed `ConfigFile` schema.
-- [ ] `TitleScreen` shows **Play** when no save exists, and **Continue** (default focus) + **New swim** when saved progress exists, working with mouse, keyboard, and gamepad (including `UiSounds` cues).
-- [ ] Choosing **New swim** with saved progress shows an inline *"Start a new swim?"* confirmation (with **Cancel** focused and `ui_cancel` supported); confirming clears `user://save.cfg` and starts fresh while preserving `user://settings.cfg`.
-- [ ] **Continue** starts at the calm south-end surface `(0, -0.1, 9)` and restores `CARRYING` and `RETURNED` cleanly across relaunches without replaying past audio chimes or re-opening `EncounterComplete`.
-- [ ] Missing, empty, or corrupted `user://save.cfg` files fall back gracefully without errors blocking play.
-- [ ] `--autotest` uses an isolated save path so it never overwrites the player's save, and both source and exported Linux binary replays pass on Ubuntu at FEAT-004 frame rates on the Intel Iris 540.
-- [ ] `README.md` documents automatic saving, **Continue** / **New swim**, and `user://save.cfg`.
+- [x] Picking up the bracelet and returning it automatically persist progress to `user://save.cfg` using a versioned, encounter-keyed `ConfigFile` schema.
+- [x] `TitleScreen` shows **Play** when no save exists, and **Continue** (default focus) + **New swim** when saved progress exists, working with mouse, keyboard, and gamepad (including `UiSounds` cues).
+- [x] Choosing **New swim** with saved progress shows an inline *"Start a new swim?"* confirmation (with **Cancel** focused and `ui_cancel` supported); confirming clears `user://save.cfg` and starts fresh while preserving `user://settings.cfg`.
+- [x] **Continue** starts at the calm south-end surface `(0, -0.1, 9)` and restores `CARRYING` and `RETURNED` cleanly across relaunches without replaying past audio chimes or re-opening `EncounterComplete`.
+- [x] Missing, empty, or corrupted `user://save.cfg` files fall back gracefully without errors blocking play.
+- [x] `--autotest` uses an isolated save path so it never overwrites the player's save, and both source and exported Linux binary replays pass on Ubuntu at FEAT-004 frame rates on the Intel Iris 540.
+- [x] `README.md` documents automatic saving, **Continue** / **New swim**, and `user://save.cfg`.
 
 ---
 
@@ -303,3 +303,4 @@ All open questions resolved by Emmanuel on 2026-12-07:
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-07 | Emmanuel Arroyo | First draft covering versioned `user://save.cfg`, encounter-keyed schema ready for future swimmers/items, Continue / New swim on TitleScreen, silent state restoration, and isolated autotest checks. |
 | 0.2 | 2026-12-07 | Emmanuel Arroyo | Approved spec: linked Milestone #4 (*Save Progress*), settled Continue spawn at south-end surface `(0, -0.1, 9)`, and added inline confirmation card for **New swim**. |
+| 1.0 | 2026-12-07 | Emmanuel Arroyo | Shipped via PR #34 (`TASK-016`) and PR #35 (`TASK-017`). |

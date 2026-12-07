@@ -10,7 +10,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-002` | Return the bracelet (`.tres` dialogue, owner, completion) | [`sdd/specs/return-the-bracelet.spec.md`](specs/return-the-bracelet.spec.md) | [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) | `shipped` |
 | `FEAT-003` | Ubuntu desktop launcher (Linux export & user `.desktop`) | [`sdd/specs/ubuntu-launcher.spec.md`](specs/ubuntu-launcher.spec.md) | [Ubuntu Launcher](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2) | `shipped` |
 | `FEAT-004` | Pool audio (ambience, muffling, swimmer & encounter cues, volume) | [`sdd/specs/pool-audio.spec.md`](specs/pool-audio.spec.md) | [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3) | `shipped` |
-| `FEAT-004` | Pool audio (ambience, sound effects, and volume controls) | [`sdd/specs/pool-audio.spec.md`](specs/pool-audio.spec.md) | [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3) | `approved` |
+| `FEAT-005` | Save progress (`user://save.cfg`, Continue / New swim, silent restore) | [`sdd/specs/save-progress.spec.md`](specs/save-progress.spec.md) | [Save Progress](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/4) | `shipped` |
 
 ## When to use SDD
 
