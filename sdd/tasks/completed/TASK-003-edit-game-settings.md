@@ -3,11 +3,11 @@
 **Feature**: FEAT-001 — Game shell
 **Spec**: `sdd/specs/game-shell.spec.md`
 **Issue**: #4
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-001, TASK-002
-**Assigned-to**: unassigned
+**Assigned-to**: codex
 
 ---
 
@@ -40,6 +40,8 @@ Build the reusable settings controls, show current values on entry, apply edits 
 ### Exists
 
 Verified on `main` at `1ec528c` against the current working tree. `scripts/camera_rig.gd` exposes `mouse_sensitivity` and `stick_speed`; mouse input is gated by captured mouse mode in `_unhandled_input`. Stick look updates `yaw` and clamped `pitch` in `_physics_process`. `$Camera3D` is the gameplay camera. `GameSettings.changed` and stored values are supplied by TASK-002.
+
+The new shared menu theme is `scenes/ui/pool_menu_theme.tres`. It uses built-in style boxes and the engine font.
 
 ### Does not exist at baseline
 
@@ -86,10 +88,10 @@ Use two sliders (sensitivity and FOV), three toggles (invert look, fullscreen an
 
 ## Completion note
 
-*(Fill in when finished.)*
+**Completed by**: codex
 
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Date**: 2026-12-06
+
+**Commits**: See this task branch and its pull request, based on `1554604`.
+
+**Playtest results**: On Ubuntu the settings screen ran at 50 FPS on the Iris 540. Real control nodes received simulated keyboard, mouse and gamepad input. Verified Back, fullscreen, all five controls, inverted/normal mouse pitch and both FOV endpoints on the gameplay camera. Inspected the settings image and seven pool images from a virtual display after an occluded desktop replay stalled. Headless import passed. No physical controller was attached.

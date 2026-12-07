@@ -16,7 +16,6 @@ const FOLLOW_SPEED := 10.0
 
 @export var target: Node3D
 @export var distance := 4.5
-@export var mouse_sensitivity := 0.003
 @export var stick_speed := 2.5
 
 var yaw := 0.0
@@ -29,7 +28,17 @@ var _pivot := Vector3.ZERO
 
 func _ready() -> void:
 	top_level = true
+	GameSettings.changed.connect(_apply_settings)
+	_apply_settings()
 	snap_to_target()
+
+
+func _apply_settings() -> void:
+	camera.fov = GameSettings.field_of_view
+
+
+func _vertical_delta(amount: float) -> float:
+	return -amount if GameSettings.invert_look else amount
 
 
 ## Moves the camera to its resting place behind the target without easing.
@@ -41,8 +50,8 @@ func snap_to_target() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		yaw -= event.relative.x * mouse_sensitivity
-		pitch = clampf(pitch - event.relative.y * mouse_sensitivity, MIN_PITCH, MAX_PITCH)
+		yaw -= event.relative.x * GameSettings.mouse_sensitivity
+		pitch = clampf(pitch - _vertical_delta(event.relative.y) * GameSettings.mouse_sensitivity, MIN_PITCH, MAX_PITCH)
 
 
 func _physics_process(delta: float) -> void:
@@ -50,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
 	yaw -= look.x * stick_speed * delta
-	pitch = clampf(pitch - look.y * stick_speed * delta, MIN_PITCH, MAX_PITCH)
+	pitch = clampf(pitch - _vertical_delta(look.y) * stick_speed * delta, MIN_PITCH, MAX_PITCH)
 
 	var desired_pivot := target.global_position + Vector3.UP * PIVOT_HEIGHT
 	_pivot = _pivot.lerp(desired_pivot, 1.0 - exp(-FOLLOW_SPEED * delta))
