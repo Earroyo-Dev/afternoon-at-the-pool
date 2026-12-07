@@ -16,3 +16,14 @@ Each loop was edited from the approved recording's public high-quality preview. 
 | --- | --- | --- | --- | --- |
 | `assets/audio/ambience_surface.wav` | [WavesOnTheShore.wav by richardemoore](https://freesound.org/people/richardemoore/sounds/260263/) | 0:09–0:19.6 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
 | `assets/audio/ambience_underwater.wav` | [Aquatic sound of a water flow in a swimming pool by Félix Blume](https://freesound.org/people/felix.blume/sounds/209302/) | 1:21–1:31.6 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
+
+## Swimmer effects
+
+The four mono PCM cues were edited from the approved recordings’ public high-quality previews. Each edit uses short fades and level matching for positional playback.
+
+| Game file | Source and creator | Source section | License | Attribution |
+| --- | --- | --- | --- | --- |
+| `assets/audio/swim_stroke.wav` | [POOL SWIMMING R-L by tbsounddesigns](https://freesound.org/people/tbsounddesigns/sounds/530158/) | 0:04.06–0:04.45 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
+| `assets/audio/dive_splash.wav` | [Water Splash recorded by Sara Lana, published by Félix Blume](https://freesound.org/people/felix.blume/sounds/434978/) | 0:00–0:00.98 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
+| `assets/audio/surface_splash.wav` | [POOL SWIMMING R-L by tbsounddesigns](https://freesound.org/people/tbsounddesigns/sounds/530158/) | 0:05.30–0:06.00 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
+| `assets/audio/bubbles.wav` | [Aquatic sound of some bubble in a swimming pool by Félix Blume](https://freesound.org/people/felix.blume/sounds/208816/) | 0:02.48–0:02.96 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
