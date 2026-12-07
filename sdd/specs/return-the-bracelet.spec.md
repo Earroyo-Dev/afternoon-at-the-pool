@@ -3,10 +3,11 @@
 **Feature ID**: FEAT-002
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: [First Playable milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1)
 **Proposal**: [`sdd/proposals/dialogue.brainstorm.md`](../proposals/dialogue.brainstorm.md) (Option B — custom `.tres` resources)
 **Verified against**: commit a011381
+**Shipped and tested**: 2026-12-07, integrated build 4b7d1ba
 
 ---
 
@@ -244,15 +245,21 @@ TitleScreen ──Play──▶ Main (State.LOOKING)
 
 ## 5. Acceptance criteria
 
-- [ ] Underwater inside the bracelet's inspection range, pressing **E** or gamepad **X** picks up the bracelet, removes it and its glint/light from the pool floor, and shows a carrying indicator on the HUD.
-- [ ] A primitive poolside girl stands at the pool's edge near the diving board rubbing her wrist, visible from afar on the live title screen and during play, and displays *“It slipped off when I jumped in.”* when approached at the surface before pickup.
-- [ ] Dialogue lines are stored in an Inspector-editable `.tres` `EncounterDialogue` resource and read through a simple reader, keeping encounter state (`LOOKING`, `CARRYING`, `RETURNED`) in gameplay code.
-- [ ] Approaching the girl at the surface while carrying the bracelet displays *“Did you find my fish?”* and allows handing it over with **E** or gamepad **X**.
-- [ ] Handing over the bracelet clears the carrying HUD indicator, plays the girl's thank-you line and visible reaction (wearing the bracelet, stopping wrist-rubbing), and then opens an encounter-complete card with **Return to title** and **Keep swimming**.
-- [ ] Passing beneath the girl underwater, staying beside her, double-pressing `interact`, pausing/resuming at any moment, and starting a fresh swim from the title screen behave cleanly without stuck prompts or stale state.
-- [ ] `tools/autotest.gd` plays and screenshots the full encounter from surface hint to encounter completion without errors.
-- [ ] The game imports (`godot --headless --path . --import`) and launches (`godot --path .`) without errors.
-- [ ] `HUD/ControlsLabel` and `README.md` document the new interaction control and updated encounter flow.
+- [x] Underwater inside the bracelet's inspection range, pressing **E** or gamepad **X** picks up the bracelet, removes it and its glint/light from the pool floor, and shows a carrying indicator on the HUD.
+- [x] A primitive poolside girl stands at the pool's edge near the diving board rubbing her wrist, visible from afar on the live title screen and during play, and displays *“It slipped off when I jumped in.”* when approached at the surface before pickup.
+- [x] Dialogue lines are stored in an Inspector-editable `.tres` `EncounterDialogue` resource and read through a simple reader, keeping encounter state (`LOOKING`, `CARRYING`, `RETURNED`) in gameplay code.
+- [x] Approaching the girl at the surface while carrying the bracelet displays *“Did you find my fish?”* and allows handing it over with **E** or gamepad **X**.
+- [x] Handing over the bracelet clears the carrying HUD indicator, plays the girl's thank-you line and visible reaction (wearing the bracelet, stopping wrist-rubbing), and then opens an encounter-complete card with **Return to title** and **Keep swimming**.
+- [x] Passing beneath the girl underwater, staying beside her, double-pressing `interact`, pausing/resuming at any moment, and starting a fresh swim from the title screen behave cleanly without stuck prompts or stale state.
+- [x] `tools/autotest.gd` plays and screenshots the full encounter from surface hint to encounter completion without errors.
+- [x] The game imports (`godot --headless --path . --import`) and launches (`godot --path .`) without errors.
+- [x] `HUD/ControlsLabel` and `README.md` document the new interaction control and updated encounter flow.
+
+---
+
+## Shipped build verification
+
+The integrated Ubuntu build (`4b7d1ba`) imported and launched cleanly in Godot 4.7.2 on Wayland using the Intel Iris Graphics 540 at 1280×720. Ten rendered screenshots covered the live title screen (showing the poolside girl from afar near the diving board without exposing the underwater glint), the surface hint (*“It slipped off when I jumped in.”*), the dive, bracelet recognition with the pickup prompt, underwater pause, pickup (confirming the bracelet, glint shader quad, and omni light vanish while `"Carrying: Fish bracelet"` appears on the HUD), resurfacing beside the owner (*“Did you find my fish?”* + handover prompt), her celebratory reaction wearing the bracelet (*“My blue fish! Thank you—I thought it was gone for good.”*), and the left-aligned **Encounter complete** card (**Return to title** and **Keep swimming**). Graphical probes verified rapid duplicate `KEY_E` and `JOY_BUTTON_X` presses, leaving `InspectArea` without collecting, remaining beside the girl without repeating lines, underwater passes beneath her, vertical surfacing inside `TalkArea`, pausing during the 1.8s reaction beat and over `EncounterComplete`, arrow-key button focus without moving the swimmer, **Keep swimming** post-return revisit, **Return to title → Play** state reset, and `DialogueReader` warnings on blank fields. On the Intel Iris 540, rendering measured 63 FPS on the title screen, 60–62 FPS during swimming and poolside conversation, and 54–60 FPS on the completion card. Physical controller feel and a manual Alt-Tab check remain open for human playtesting.
 
 ---
 
@@ -420,3 +427,4 @@ project.godot → [layer_names] 3d_physics/layer_1 = "world", 3d_physics/layer_2
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-07 | Emmanuel Arroyo | First draft covering pickup, `.tres` dialogue, poolside owner, handover reaction, completion UI, edge cases, and full-encounter autotest. |
 | 0.2 | 2026-12-07 | Emmanuel Arroyo | Confirmed E / X bindings, Keep swimming button, and poolside owner visible from afar on the title screen; approved. |
+| 1.0 | 2026-12-07 | Antigravity | Shipped Modules 1–3 through PRs #15–#17 and verified the integrated Ubuntu build (`4b7d1ba`). |
