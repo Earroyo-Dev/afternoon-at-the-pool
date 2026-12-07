@@ -11,7 +11,9 @@ var _swimmer_in_range: CharacterBody3D = null
 var _engaged_at_surface := false
 var _bracelet_returned := false
 var _anim_time := 0.0
+var _celebrate_time := 0.0
 
+@onready var _model: Node3D = $Model
 @onready var _torso: MeshInstance3D = $Model/Torso
 @onready var _left_shoulder: Node3D = $Model/LeftShoulder
 @onready var _right_shoulder: Node3D = $Model/RightShoulder
@@ -28,8 +30,16 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_anim_time += delta
 	if _bracelet_returned:
+		_celebrate_time += delta
+		var wave := sin(_anim_time * 3.2)
+		var hop := absf(sin(minf(_celebrate_time, 1.5) * PI * 2.0)) * (0.07 if _celebrate_time < 1.5 else 0.0)
+		_model.position.y = hop
+		_torso.rotation_degrees.x = -4.0
+		_left_shoulder.rotation_degrees = Vector3(-135.0 + 6.0 * wave, 14.0, -22.0)
+		_right_shoulder.rotation_degrees = Vector3(-130.0 - 6.0 * wave, -14.0, 22.0)
 		return
 	var rub := sin(_anim_time * 3.4)
+	_model.position.y = 0.0
 	_left_shoulder.rotation_degrees = Vector3(-52.0, -24.0, -18.0)
 	_right_shoulder.rotation_degrees = Vector3(-56.0 + 7.0 * rub, 32.0 + 9.0 * rub, 22.0)
 	_torso.rotation_degrees.x = 6.0 + 1.5 * sin(_anim_time * 1.7)
@@ -52,6 +62,18 @@ func is_swimmer_engaged_at_surface() -> bool:
 
 func has_bracelet_returned() -> bool:
 	return _bracelet_returned
+
+
+## Stops wrist-rubbing, reveals the bracelet on her wrist, and plays her happy reaction.
+func show_bracelet_returned() -> void:
+	if _bracelet_returned:
+		return
+	_bracelet_returned = true
+	_celebrate_time = 0.0
+	_returned_bracelet.visible = true
+	_torso.rotation_degrees.x = -4.0
+	_left_shoulder.rotation_degrees = Vector3(-135.0, 14.0, -22.0)
+	_right_shoulder.rotation_degrees = Vector3(-130.0, -14.0, 22.0)
 
 
 func _on_body_entered(body: Node3D) -> void:

@@ -1,6 +1,8 @@
 extends CanvasLayer
 ## Owns the pause state while the player is in the pool.
 
+signal resumed
+
 func _ready() -> void:
 	%ResumeButton.pressed.connect(_resume)
 	%SettingsButton.pressed.connect(_open_settings)
@@ -31,6 +33,7 @@ func _resume() -> void:
 	hide()
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	resumed.emit()
 
 
 func _open_settings() -> void:

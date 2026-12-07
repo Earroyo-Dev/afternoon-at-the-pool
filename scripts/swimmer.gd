@@ -15,6 +15,8 @@ const MAX_PITCH := 1.3
 ## The camera rig whose yaw turns movement input into world directions.
 @export var camera_rig: Node3D
 
+var controls_enabled := true
+
 @onready var _model: Node3D = $Model
 
 
@@ -35,13 +37,13 @@ func _physics_process(delta: float) -> void:
 	var at_surface := is_at_surface()
 	var blend := 1.0 - exp(-ACCELERATION * delta)
 
-	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if controls_enabled else Vector2.ZERO
 	var yaw: float = camera_rig.yaw if camera_rig else 0.0
 	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
 	var speed := SURFACE_SPEED if at_surface else UNDERWATER_SPEED
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * speed, blend)
 
-	var vertical_input := Input.get_axis("dive", "rise")
+	var vertical_input := Input.get_axis("dive", "rise") if controls_enabled else 0.0
 	var target_vertical: float
 	if vertical_input != 0.0:
 		target_vertical = vertical_input * VERTICAL_SPEED
