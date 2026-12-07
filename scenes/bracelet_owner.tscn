@@ -1,0 +1,138 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bracelet_owner.gd" id="1_owner"]
+[ext_resource type="Resource" path="res://resources/dialogue/bracelet_owner.tres" id="2_dialogue"]
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.8, 0.56, 0.42, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="swimsuit"]
+albedo_color = Color(0.58, 0.22, 0.72, 1)
+roughness = 0.55
+
+[sub_resource type="StandardMaterial3D" id="hair"]
+albedo_color = Color(0.18, 0.11, 0.07, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="cord"]
+albedo_color = Color(0.95, 0.6, 0.15, 1)
+roughness = 0.5
+
+[sub_resource type="StandardMaterial3D" id="fish"]
+albedo_color = Color(0.05, 0.15, 0.75, 1)
+roughness = 0.15
+emission_enabled = true
+emission = Color(0.1, 0.25, 0.9, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="CapsuleMesh" id="leg_mesh"]
+material = SubResource("skin")
+radius = 0.07
+height = 0.72
+
+[sub_resource type="CapsuleMesh" id="torso_mesh"]
+material = SubResource("swimsuit")
+radius = 0.17
+height = 0.66
+
+[sub_resource type="SphereMesh" id="head_mesh"]
+material = SubResource("skin")
+radius = 0.135
+height = 0.27
+
+[sub_resource type="SphereMesh" id="hair_cap_mesh"]
+material = SubResource("hair")
+radius = 0.142
+height = 0.25
+
+[sub_resource type="CapsuleMesh" id="ponytail_mesh"]
+material = SubResource("hair")
+radius = 0.055
+height = 0.28
+
+[sub_resource type="CapsuleMesh" id="arm_mesh"]
+material = SubResource("skin")
+radius = 0.052
+height = 0.54
+
+[sub_resource type="TorusMesh" id="wrist_band"]
+material = SubResource("cord")
+inner_radius = 0.052
+outer_radius = 0.068
+
+[sub_resource type="SphereMesh" id="wrist_fish"]
+material = SubResource("fish")
+radius = 0.028
+height = 0.056
+
+[sub_resource type="SphereShape3D" id="talk_shape"]
+radius = 2.1
+
+[node name="BraceletOwner" type="Node3D"]
+script = ExtResource("1_owner")
+dialogue = ExtResource("2_dialogue")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.1, 0.36, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.1, 0.36, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="Torso" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.94, 0)
+rotation_degrees = Vector3(6, 0, 0)
+mesh = SubResource("torso_mesh")
+
+[node name="Head" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.38, 0.03)
+mesh = SubResource("head_mesh")
+
+[node name="HairCap" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.42, -0.015)
+mesh = SubResource("hair_cap_mesh")
+
+[node name="Ponytail" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 1.37, -0.17)
+rotation_degrees = Vector3(38, 0, 0)
+mesh = SubResource("ponytail_mesh")
+
+[node name="LeftShoulder" type="Node3D" parent="Model"]
+position = Vector3(0.21, 1.16, 0.02)
+rotation_degrees = Vector3(-52, -24, -18)
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model/LeftShoulder"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="ReturnedBracelet" type="Node3D" parent="Model/LeftShoulder"]
+visible = false
+position = Vector3(0, -0.4, 0)
+
+[node name="Band" type="MeshInstance3D" parent="Model/LeftShoulder/ReturnedBracelet"]
+mesh = SubResource("wrist_band")
+
+[node name="FishCharm" type="MeshInstance3D" parent="Model/LeftShoulder/ReturnedBracelet"]
+position = Vector3(0, 0, 0.072)
+scale = Vector3(1.4, 0.8, 1)
+mesh = SubResource("wrist_fish")
+
+[node name="RightShoulder" type="Node3D" parent="Model"]
+position = Vector3(-0.21, 1.16, 0.02)
+rotation_degrees = Vector3(-56, 32, 22)
+
+[node name="RightArm" type="MeshInstance3D" parent="Model/RightShoulder"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="TalkArea" type="Area3D" parent="."]
+position = Vector3(0, -0.4, 0.7)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TalkArea"]
+shape = SubResource("talk_shape")

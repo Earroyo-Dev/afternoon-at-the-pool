@@ -10,6 +10,7 @@ var _approached := false
 
 @onready var _main: Node3D = get_parent()
 @onready var _bracelet: Node3D = _main.get_node("Bracelet")
+@onready var _owner: Node3D = _main.get_node("PoolEnvironment/BraceletOwner")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
 @onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
@@ -30,14 +31,24 @@ func _run() -> void:
 	await _wait(1.0)
 	await _shot("01_start_surface")
 
+	# Swim at the surface to the girl beside the diving board for her hint.
 	await _hold(["move_forward"], 5.5)
-	await _shot("02_surface_near_board")
+	await _hold(["move_forward", "move_left"], 1.35)
+	await _hold(["move_forward"], 0.75)
+	await _wait(0.25)
+	await _shot("02_owner_hint")
+	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
+		push_error("Expected poolside owner hint at surface before pickup, got: '%s'" % _discovery_label.text)
+		get_tree().quit(1)
+		return
 
+	# Steer back-right toward the center lane under the diving board and dive.
+	await _hold(["move_back", "move_right"], 1.25)
 	await _hold(["dive"], 0.35)
 	await _shot("03_going_under")
 
-	await _hold(["dive", "move_forward"], 0.8)
-	await _hold(["dive"], 1.0)
+	await _hold(["dive", "move_forward"], 0.65)
+	await _hold(["dive"], 1.1)
 	await _wait(0.6)
 	await _shot("04_at_bracelet")
 	if not _approached or _prompt_label.text == "" or _carrying_label.visible:
@@ -58,19 +69,26 @@ func _run() -> void:
 		get_tree().quit(1)
 		return
 
-	_rig.pitch = 0.5
-	await _wait(0.5)
-	await _shot("05b_looking_up")
-
 	_rig.pitch = -0.3
 	await _hold(["rise"], 1.3)
-	await _shot("06_coming_up")
+	await _shot("05b_coming_up")
 
 	await _hold(["rise"], 1.5)
-	await _wait(0.5)
-	await _shot("07_resurfaced")
+	await _hold(["move_forward", "move_left"], 1.25)
+	await _hold(["move_forward"], 0.5)
+	await _wait(0.3)
+	await _shot("06_owner_carrying")
+	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or not _carrying_label.visible:
+		push_error("Expected carrying dialogue at surface beside owner, got: '%s'" % _discovery_label.text)
+		get_tree().quit(1)
+		return
 
-	print("AUTOTEST bracelet_recognized=%s picked_up=%s fps=%d" % [_approached, _bracelet.is_collected(), Engine.get_frames_per_second()])
+	print("AUTOTEST bracelet_recognized=%s picked_up=%s owner_carrying_prompted=%s fps=%d" % [
+		_approached,
+		_bracelet.is_collected(),
+		_discovery_label.text == "Did you find my fish?",
+		Engine.get_frames_per_second(),
+	])
 	get_tree().quit()
 
 

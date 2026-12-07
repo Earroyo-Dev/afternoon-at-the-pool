@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncounterDialogue" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/encounter_dialogue.gd" id="1_dialogue"]
+
+[resource]
+script = ExtResource("1_dialogue")
+speaker_name = "Girl"
+hint_line = "It slipped off when I jumped in."
+carrying_line = "Did you find my fish?"
+returned_line = "My blue fish! Thank you—I thought it was gone for good."
+after_return_line = "It feels much safer back on my wrist."
