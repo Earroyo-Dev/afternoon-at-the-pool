@@ -245,7 +245,7 @@ func _check_ambience(step: String, underwater: bool, paused: bool = false) -> bo
 
 | Add-on or asset | Version | Reason |
 | --- | --- | --- |
-| Approved CC0 1.0 track from OpenGameArt (selected by Emmanuel in Module 2) | CC0 1.0 | Seamless afternoon poolside music loop (`assets/audio/music_afternoon.ogg`). |
+| Approved CC0 1.0 track: **Chill Lofi Inspired** by *omfgdude* (`https://opengameart.org/content/chill-lofi-inspired`, `ChillLofi.ogg`) | CC0 1.0 | Seamless afternoon poolside music loop (`assets/audio/music_afternoon.ogg`). |
 
 ---
 
@@ -257,12 +257,9 @@ Decisions approved by Emmanuel on 2026-12-07:
 - [x] Music source — Curated **CC0 1.0** external track (previewed and approved by Emmanuel before download, documented in `CREDITS.md`).
 - [x] Track count — **1 cohesive afternoon loop** (`assets/audio/music_afternoon.ogg`) softening underwater via the `Music` bus low-pass filter.
 
-Verified **CC0 1.0** candidates (awaiting Emmanuel's pick before Module 2 downloads audio):
+Selected **CC0 1.0** track (approved by Emmanuel on 2026-12-07):
 
-1. **Another August** by *cynicmusic* — https://opengameart.org/content/another-august (serene, calm summer-afternoon ambient)
-2. **Chill Lofi Inspired** by *omfgdude* — https://opengameart.org/content/chill-lofi-inspired (warm, relaxed piano/lofi loop, `.ogg` available)
-3. **Apple Cider** by *Zane Little Music* — https://opengameart.org/content/apple-cider (cozy, bright acoustic track, `.ogg`/`.wav` available)
-4. **Underwater Theme** by *CleytonKauffman* — https://opengameart.org/content/underwater-theme (looped bell, flute, and arpeggios; gentle aquatic exploration)
+- **Chill Lofi Inspired** by *omfgdude* — https://opengameart.org/content/chill-lofi-inspired (`ChillLofi.ogg`, CC0 1.0 Universal, optional credit).
 
 ---
 
