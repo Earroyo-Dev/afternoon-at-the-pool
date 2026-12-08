@@ -10,6 +10,7 @@ const MIN_FOV := 55.0
 const MAX_FOV := 100.0
 const VOLUME_BUSES := {
 	"master_volume": &"Master",
+	"music_volume": &"Music",
 	"ambience_volume": &"Ambience",
 	"effects_volume": &"Effects",
 }
@@ -20,6 +21,7 @@ const DEFAULTS := {
 	"fullscreen": false,
 	"shadows": true,
 	"master_volume": 0.8,
+	"music_volume": 0.7,
 	"ambience_volume": 0.8,
 	"effects_volume": 0.8,
 }
@@ -38,6 +40,8 @@ var shadows: bool:
 	get: return _values.shadows
 var master_volume: float:
 	get: return _values.master_volume
+var music_volume: float:
+	get: return _values.music_volume
 var ambience_volume: float:
 	get: return _values.ambience_volume
 var effects_volume: float:
