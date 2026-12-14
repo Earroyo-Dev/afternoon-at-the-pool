@@ -254,7 +254,7 @@ func _run() -> void:
 		return
 	_rig.yaw = PI * 0.48
 	await _wait(0.35)
-	if not _key_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Hey—is that my green wrist coil?" or _prompt_label.text == "":
+	if not _key_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Hey—is that my locker key on the green band?" or _prompt_label.text == "":
 		push_error("Expected key carrying dialogue and prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
 		_ambience.quit_game(1)
 		return
@@ -317,7 +317,7 @@ func _run() -> void:
 		return
 	_rig.yaw = -PI * 0.48
 	await _wait(0.35)
-	if not _shell_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Oh! Is that my painted turquoise seashell?" or _prompt_label.text == "":
+	if not _shell_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Oh! Is that my painted seashell?" or _prompt_label.text == "":
 		push_error("Expected shell carrying dialogue and prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
 		_ambience.quit_game(1)
 		return
@@ -355,7 +355,7 @@ func _run() -> void:
 		return
 	_rig.yaw = -PI * 0.48
 	await _wait(0.35)
-	if not _starfish_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "My silver starfish charm slipped off my chain by the northeast ladder.":
+	if not _starfish_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "My silver starfish slipped off my chain by the northeast ladder.":
 		push_error("Expected northeast swimmer hint at surface, got: '%s'" % _discovery_label.text)
 		_ambience.quit_game(1)
 		return
@@ -418,7 +418,7 @@ func _run() -> void:
 		return
 	await _wait(0.3)
 	await _shot("06_bracelet_owner_hint")
-	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
+	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "My blue fish bracelet slipped off when I jumped in.":
 		push_error("Expected bracelet owner hint at surface, got: '%s'" % _discovery_label.text)
 		_ambience.quit_game(1)
 		return
@@ -432,15 +432,20 @@ func _run() -> void:
 		push_error("Expected diving board climb prompt near north board, got: '%s'" % _prompt_label.text)
 		_ambience.quit_game(1)
 		return
-	_rig.yaw = PI * 0.28
+	_rig.yaw = PI * 0.34
 	await _tap_action("interact")
 	if not _swimmer.is_diving_from_board():
 		push_error("Expected swimmer to launch diving board jump on interact.")
 		_ambience.quit_game(1)
 		return
-	await _wait(0.85)
-	await _shot("06b_diving_board_arc")
 	await _wait(1.05)
+	await _shot("06b_board_walk")
+	await _wait(1.2)
+	await _shot("06c_diving_board_arc")
+	var wait_board := 0.0
+	while _swimmer.is_diving_from_board() and wait_board < 3.0:
+		await get_tree().physics_frame
+		wait_board += get_physics_process_delta_time()
 	if _swimmer.is_diving_from_board() or _swimmer.global_position.y >= Water.LEVEL:
 		push_error("Expected diving board jump to finish underwater in the pool.")
 		_ambience.quit_game(1)
@@ -484,7 +489,7 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	await _wait(0.3)
-	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or _prompt_label.text == "":
+	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my blue fish bracelet?" or _prompt_label.text == "":
 		push_error("Expected bracelet carrying dialogue and handover prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
 		_ambience.quit_game(1)
 		return
@@ -537,7 +542,7 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	Locale.set_test_override("es")
-	if Locale.t("Pool Journal") != "Diario de la piscina" or Locale.t("Did you find my fish?") != "¿Encontraste mi pececito?":
+	if Locale.t("Pool Journal") != "Diario de la piscina" or Locale.t("Did you find my blue fish bracelet?") != "¿Encontraste mi pulsera del pez azul?":
 		push_error("Expected Spanish Locale translations to resolve cleanly.")
 		_ambience.quit_game(1)
 		return

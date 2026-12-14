@@ -6,6 +6,6 @@
 script = ExtResource("1_dialogue")
 speaker_name = "Swimmer"
 hint_line = "My painted seashell drifted off near the orange float—maybe the swimmer across the pool saw it sink."
-carrying_line = "Oh! Is that my painted turquoise seashell?"
-returned_line = "My seashell! Thank you—I painted those gold stripes right on the beach."
-after_return_line = "I'll keep it tucked safely in my towel pocket now."
+carrying_line = "Oh! Is that my painted seashell?"
+returned_line = "My painted seashell! Thank you—I painted those gold stripes right on the beach."
+after_return_line = "I'll keep my painted seashell tucked safely in my towel pocket now."

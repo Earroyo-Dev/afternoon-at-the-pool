@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_dialogue")
 speaker_name = "Swimmer"
-hint_line = "My silver starfish charm slipped off my chain by the northeast ladder."
+hint_line = "My silver starfish slipped off my chain by the northeast ladder."
 carrying_line = "Wait—is that my silver starfish?"
 returned_line = "My silver starfish! Thank you—I wore it all summer."
-after_return_line = "I'll keep the clasp checked before my next dive."
+after_return_line = "I'll keep the clasp on my silver starfish checked before my next dive."

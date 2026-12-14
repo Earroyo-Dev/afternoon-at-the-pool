@@ -1,6 +1,7 @@
 extends CharacterBody3D
-## The player's swimmer. Floats at the surface, dives, sprints, launches off
-## the diving board, and animates limb strokes and kicks in response to movement.
+## The player's swimmer. Floats at the surface, dives, sprints, climbs and
+## launches off the diving board with realistic parabolic physics, and
+## animates limb strokes and kicks in response to movement.
 
 signal diving_board_splashed
 
@@ -17,9 +18,23 @@ const FLOAT_DEPTH := 0.1
 const TURN_SPEED := 8.0
 const MAX_PITCH := 1.3
 
-const BOARD_RUN_DURATION := 0.45
-const BOARD_AIR_DURATION := 0.85
-const BOARD_PLUNGE_DURATION := 0.35
+const BOARD_CLIMB_DURATION := 0.65
+const BOARD_WALK_DURATION := 0.75
+const BOARD_CROUCH_DURATION := 0.42
+const BOARD_PLUNGE_DURATION := 0.50
+const BOARD_TOP_Y := 1.08
+## Vertical offset from the feet to Swimmer origin when standing upright (+90 deg pitch).
+const STAND_CENTER_OFFSET := 1.08
+const BOARD_GRAVITY := 9.8
+
+enum BoardPhase {
+	NONE,
+	CLIMB,
+	WALK,
+	CROUCH,
+	AIRBORNE,
+	PLUNGE,
+}
 
 ## The camera rig whose yaw turns movement input into world directions.
 @export var camera_rig: Node3D
@@ -27,9 +42,14 @@ const BOARD_PLUNGE_DURATION := 0.35
 var controls_enabled := true
 var _stroke_phase := 0.0
 var _idle_phase := 0.0
-var _board_diving := false
-var _board_time := 0.0
-var _board_splashed := false
+
+var _board_phase: BoardPhase = BoardPhase.NONE
+var _board_phase_time := 0.0
+var _board_start_pos := Vector3.ZERO
+var _board_start_rot := Vector3.ZERO
+var _board_vel := Vector3.ZERO
+var _diving_board_mesh: Node3D
+var _board_rest_y := 1.04
 
 @onready var _model: Node3D = $Model
 @onready var _left_hip: Node3D = $Model/LeftHip
@@ -38,13 +58,21 @@ var _board_splashed := false
 @onready var _right_shoulder: Node3D = $Model/RightShoulder
 
 
+func _ready() -> void:
+	var root := get_parent()
+	if root:
+		_diving_board_mesh = root.get_node_or_null("PoolEnvironment/Pool/DivingBoard") as Node3D
+		if _diving_board_mesh:
+			_board_rest_y = _diving_board_mesh.position.y
+
+
 ## Height of the body's center while floating at the surface.
 func float_height() -> float:
 	return Water.LEVEL - FLOAT_DEPTH
 
 
 func is_at_surface() -> bool:
-	if _board_diving:
+	if _board_phase != BoardPhase.NONE:
 		return false
 	return global_position.y >= float_height() - 0.05
 
@@ -54,27 +82,27 @@ func is_underwater() -> bool:
 
 
 func is_diving_from_board() -> bool:
-	return _board_diving
+	return _board_phase != BoardPhase.NONE
 
 
 func is_sprinting() -> bool:
-	return controls_enabled and not _board_diving and Input.is_action_pressed("sprint")
+	return controls_enabled and _board_phase == BoardPhase.NONE and Input.is_action_pressed("sprint")
 
 
 func start_diving_board_jump() -> void:
-	if _board_diving:
+	if _board_phase != BoardPhase.NONE:
 		return
-	_board_diving = true
-	_board_time = 0.0
-	_board_splashed = false
+	_board_phase = BoardPhase.CLIMB
+	_board_phase_time = 0.0
+	_board_start_pos = global_position
+	_board_start_rot = _model.rotation_degrees
+	_board_vel = Vector3.ZERO
 	velocity = Vector3.ZERO
-	global_position = Vector3(0.0, 1.38, -12.4)
-	_model.rotation = Vector3(0.0, PI, 0.0)
 
 
 func _physics_process(delta: float) -> void:
-	if _board_diving:
-		_step_diving_board_jump(delta)
+	if _board_phase != BoardPhase.NONE:
+		_step_diving_board(delta)
 		return
 
 	var at_surface := is_at_surface()
@@ -108,48 +136,112 @@ func _physics_process(delta: float) -> void:
 	_animate_limbs(delta)
 
 
-func _step_diving_board_jump(delta: float) -> void:
-	_board_time += delta
+func _step_diving_board(delta: float) -> void:
+	_board_phase_time += delta
 	var prev_pos := global_position
+	var stand_y := BOARD_TOP_Y + STAND_CENTER_OFFSET
 
-	if _board_time <= BOARD_RUN_DURATION:
-		var t := _board_time / BOARD_RUN_DURATION
-		var bounce := sin(t * PI) * 0.14
-		global_position = Vector3(0.0, 1.38 + 0.1 * t + bounce, lerpf(-12.4, -10.1, t))
-		_model.rotation_degrees = Vector3(lerpf(0.0, 22.0, t), 180.0, 0.0)
-		_left_shoulder.rotation_degrees = Vector3(lerpf(10.0, 75.0, t), 14.0, 0.0)
-		_right_shoulder.rotation_degrees = Vector3(lerpf(10.0, 75.0, t), -14.0, 0.0)
-		_left_hip.rotation_degrees.x = sin(t * TAU * 1.5) * 20.0
-		_right_hip.rotation_degrees.x = -sin(t * TAU * 1.5) * 20.0
-	elif _board_time <= BOARD_RUN_DURATION + BOARD_AIR_DURATION:
-		var t := (_board_time - BOARD_RUN_DURATION) / BOARD_AIR_DURATION
-		var z := lerpf(-10.1, -6.7, t)
-		# Parabolic arc: takeoff y=1.48, apex ~2.68, water entry y=-0.15
-		var y := lerpf(1.48, -0.15, t) + sin(t * PI) * 1.85
-		global_position = Vector3(0.0, y, z)
-		_model.rotation_degrees = Vector3(lerpf(30.0, -68.0, t), 180.0, 0.0)
-		_left_shoulder.rotation_degrees = Vector3(72.0, 8.0, 0.0)
-		_right_shoulder.rotation_degrees = Vector3(72.0, -8.0, 0.0)
-		_left_hip.rotation_degrees.x = -8.0
-		_right_hip.rotation_degrees.x = -8.0
-		if not _board_splashed and global_position.y <= Water.LEVEL:
-			_board_splashed = true
-			diving_board_splashed.emit()
-	elif _board_time <= BOARD_RUN_DURATION + BOARD_AIR_DURATION + BOARD_PLUNGE_DURATION:
-		if not _board_splashed:
-			_board_splashed = true
-			diving_board_splashed.emit()
-		var t := (_board_time - BOARD_RUN_DURATION - BOARD_AIR_DURATION) / BOARD_PLUNGE_DURATION
-		var ease_out := 1.0 - (1.0 - t) * (1.0 - t)
-		global_position = Vector3(0.0, lerpf(-0.15, -1.75, ease_out), lerpf(-6.7, -5.6, ease_out))
-		_model.rotation_degrees = Vector3(lerpf(-68.0, -18.0, t), 180.0, 0.0)
-	else:
-		_board_diving = false
-		velocity = Vector3(0.0, -0.3, 2.2)
-		return
+	match _board_phase:
+		BoardPhase.CLIMB:
+			var t := clampf(_board_phase_time / BOARD_CLIMB_DURATION, 0.0, 1.0)
+			var s := smoothstep(0.0, 1.0, t)
+			var side_sign := 1.0 if _board_start_pos.x >= 0.0 else -1.0
+			var deck_step := Vector3(side_sign * 0.85, 1.45, -12.65)
+			var board_back := Vector3(0.0, stand_y, -12.65)
+			# Quadratic Bezier curve stepping cleanly around the board onto the back end.
+			var p0 := _board_start_pos.lerp(deck_step, s)
+			var p1 := deck_step.lerp(board_back, s)
+			global_position = p0.lerp(p1, s)
+			_model.rotation_degrees = Vector3(
+				lerpf(_board_start_rot.x, 90.0, s),
+				rad_to_deg(lerp_angle(deg_to_rad(_board_start_rot.y), PI, s)),
+				lerpf(_board_start_rot.z, 0.0, s)
+			)
+			_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-172.0, -20.0, 0.0), 0.25)
+			_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-172.0, 20.0, 0.0), 0.25)
+			_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, sin(t * PI) * 18.0, 0.3)
+			_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -sin(t * PI) * 18.0, 0.3)
+			if t >= 1.0:
+				_board_phase = BoardPhase.WALK
+				_board_phase_time = 0.0
+
+		BoardPhase.WALK:
+			var t := clampf(_board_phase_time / BOARD_WALK_DURATION, 0.0, 1.0)
+			var stride := sin(t * TAU * 1.5)
+			var step_bob := absf(sin(t * PI * 3.0)) * 0.035
+			global_position = Vector3(0.0, stand_y + step_bob, lerpf(-12.65, -10.25, t))
+			_model.rotation_degrees = Vector3(87.0, 180.0, stride * 2.5)
+			_left_hip.rotation_degrees.x = stride * 24.0
+			_right_hip.rotation_degrees.x = -stride * 24.0
+			_left_shoulder.rotation_degrees = Vector3(-172.0 - stride * 20.0, -20.0, 0.0)
+			_right_shoulder.rotation_degrees = Vector3(-172.0 + stride * 20.0, 20.0, 0.0)
+			if t >= 1.0:
+				_board_phase = BoardPhase.CROUCH
+				_board_phase_time = 0.0
+
+		BoardPhase.CROUCH:
+			var t := clampf(_board_phase_time / BOARD_CROUCH_DURATION, 0.0, 1.0)
+			# Dip into a spring crouch at t=0.55, then drive upward off the flexing board.
+			var dip := sin(minf(t / 0.72, 1.0) * PI)
+			var board_flex := -dip * 0.09
+			_set_board_flex(board_flex)
+			var lift := maxf((t - 0.65) / 0.35, 0.0)
+			global_position = Vector3(0.0, stand_y - dip * 0.18 + lift * 0.10, -10.25 + lift * 0.14)
+			_model.rotation_degrees = Vector3(lerpf(87.0, 66.0, t), 180.0, 0.0)
+			_left_hip.rotation_degrees.x = dip * 22.0
+			_right_hip.rotation_degrees.x = dip * 22.0
+			# Arms swing back during crouch, then sweep forward & overhead for takeoff.
+			var arm_x := lerpf(-196.0, -16.0, smoothstep(0.35, 1.0, t))
+			var arm_z := lerpf(-14.0, 0.0, smoothstep(0.35, 1.0, t))
+			_left_shoulder.rotation_degrees = Vector3(arm_x, 12.0, arm_z)
+			_right_shoulder.rotation_degrees = Vector3(arm_x, -12.0, -arm_z)
+			if t >= 1.0:
+				_set_board_flex(0.0)
+				_board_phase = BoardPhase.AIRBORNE
+				_board_phase_time = 0.0
+				_board_vel = Vector3(0.0, 3.85, 3.7)
+
+		BoardPhase.AIRBORNE:
+			_board_vel.y -= BOARD_GRAVITY * delta
+			global_position += _board_vel * delta
+			# Align body smoothly tangent to the parabolic trajectory into a headfirst entry.
+			var target_pitch := clampf(rad_to_deg(atan2(_board_vel.y, _board_vel.z)), -68.0, 68.0)
+			_model.rotation_degrees.x = lerpf(_model.rotation_degrees.x, target_pitch, 1.0 - exp(-9.0 * delta))
+			_model.rotation_degrees.y = 180.0
+			_model.rotation_degrees.z = 0.0
+			_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-4.0, 8.0, 0.0), 1.0 - exp(-10.0 * delta))
+			_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-4.0, -8.0, 0.0), 1.0 - exp(-10.0 * delta))
+			_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, -4.0, 1.0 - exp(-10.0 * delta))
+			_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -4.0, 1.0 - exp(-10.0 * delta))
+			if global_position.y <= Water.LEVEL:
+				diving_board_splashed.emit()
+				_board_phase = BoardPhase.PLUNGE
+				_board_phase_time = 0.0
+
+		BoardPhase.PLUNGE:
+			var t := clampf(_board_phase_time / BOARD_PLUNGE_DURATION, 0.0, 1.0)
+			# Quadratic water drag slows the dive naturally underwater.
+			_board_vel *= exp(-4.8 * delta)
+			_board_vel.y = move_toward(_board_vel.y, 0.0, 6.0 * delta)
+			global_position += _board_vel * delta
+			global_position.y = clampf(global_position.y, -2.8, float_height())
+			var target_pitch := lerpf(-58.0, -10.0, smoothstep(0.0, 1.0, t))
+			_model.rotation_degrees.x = lerpf(_model.rotation_degrees.x, target_pitch, 1.0 - exp(-7.0 * delta))
+			_model.rotation_degrees.y = 180.0
+			if t >= 1.0:
+				_board_phase = BoardPhase.NONE
+				velocity = _board_vel
+				return
 
 	if delta > 0.0:
 		velocity = (global_position - prev_pos) / delta
+
+
+func _set_board_flex(offset_y: float) -> void:
+	if _diving_board_mesh == null or not is_instance_valid(_diving_board_mesh):
+		return
+	_diving_board_mesh.position.y = _board_rest_y + offset_y
+	_diving_board_mesh.rotation_degrees.x = offset_y * 38.0
 
 
 func _orient_model(horizontal: Vector3, delta: float) -> void:
