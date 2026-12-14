@@ -13,6 +13,18 @@ enum State {
 const CONTROLS_HINT := "WASD / arrows: swim    Shift / LT: fast    Mouse: look\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause"
 const PICKUP_PROMPT := "Press E / X to pick up"
 const DIVING_BOARD_PROMPT := "Press E / X to climb the diving board"
+const LADDER_PROMPT := "Press E / X to climb out of the pool"
+const LOUNGER_PROMPT := "Press E / X to rest on the lounger"
+const STAND_UP_PROMPT := "Move or press E / Space to stand up"
+const LADDERS := [
+	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
+	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
+]
+const LOUNGERS := [
+	{"seat": Vector3(-7.95, 0.78, -6.2), "yaw": PI * 0.5, "stand": Vector3(-6.85, 1.38, -6.2)},
+	{"seat": Vector3(7.95, 0.78, 8.4), "yaw": -PI * 0.5, "stand": Vector3(6.85, 1.38, 8.4)},
+	{"seat": Vector3(7.95, 0.78, -9.2), "yaw": -PI * 0.5, "stand": Vector3(6.85, 1.38, -9.2)},
+]
 const COMPLETION_DELAY := 1.8
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
 const SWIMMER_LABELS := {
@@ -28,6 +40,7 @@ var _completion_pending := false
 var _completion_elapsed := 0.0
 var _near_diving_board := false
 var _was_at_board_surface := false
+var _last_deck_prompt_key := ""
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -87,6 +100,10 @@ func _process(delta: float) -> void:
 		if at_board_surface != _was_at_board_surface:
 			_was_at_board_surface = at_board_surface
 			_refresh_active_hud()
+	var deck_prompt_key := _current_deck_prompt_key()
+	if deck_prompt_key != _last_deck_prompt_key:
+		_last_deck_prompt_key = deck_prompt_key
+		_refresh_active_hud()
 	if _completion_pending:
 		_completion_elapsed += delta
 		if _completion_elapsed >= COMPLETION_DELAY:
@@ -110,9 +127,26 @@ func _unhandled_input(event: InputEvent) -> void:
 				_return_item(enc)
 				get_viewport().set_input_as_handled()
 				return
+		if _swimmer.is_resting_on_lounger():
+			_swimmer.stand_up_from_lounger()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 		if _can_use_diving_board():
 			_swimmer.start_diving_board_jump()
 			_was_at_board_surface = false
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		var ladder := _nearby_ladder()
+		if not ladder.is_empty():
+			_swimmer.start_ladder_climb(ladder["deck"], float(ladder["yaw"]))
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		var lounger := _nearby_lounger()
+		if not lounger.is_empty():
+			_swimmer.start_lounger_rest(lounger["seat"], float(lounger["yaw"]), lounger["stand"])
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
@@ -320,16 +354,69 @@ func _refresh_active_hud() -> void:
 			_discovery_label.text = Locale.t(item.description)
 			_prompt_label.text = Locale.t(PICKUP_PROMPT)
 			return
+	if _swimmer.is_resting_on_lounger():
+		_discovery_label.text = ""
+		_prompt_label.text = Locale.t(STAND_UP_PROMPT)
+		return
 	if _can_use_diving_board():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(DIVING_BOARD_PROMPT)
+		return
+	if not _nearby_ladder().is_empty():
+		_discovery_label.text = ""
+		_prompt_label.text = Locale.t(LADDER_PROMPT)
+		return
+	if not _nearby_lounger().is_empty():
+		_discovery_label.text = ""
+		_prompt_label.text = Locale.t(LOUNGER_PROMPT)
 		return
 	_discovery_label.text = ""
 	_prompt_label.text = ""
 
 
 func _can_use_diving_board() -> bool:
-	return _near_diving_board and _swimmer.is_at_surface() and not _swimmer.is_diving_from_board()
+	if _swimmer.is_busy_in_transition() or _swimmer.is_resting_on_lounger():
+		return false
+	if _near_diving_board and _swimmer.is_at_surface():
+		return true
+	if _swimmer.is_walking_on_deck():
+		var p: Vector3 = _swimmer.global_position
+		return absf(p.x) < 1.35 and p.z <= -12.0 and p.z >= -14.2
+	return false
+
+
+func _nearby_ladder() -> Dictionary:
+	if not _swimmer.is_at_surface():
+		return {}
+	for ladder in LADDERS:
+		var w: Vector3 = ladder["water"]
+		var dist_xz := Vector2(_swimmer.global_position.x - w.x, _swimmer.global_position.z - w.z).length()
+		if dist_xz <= 1.85:
+			return ladder
+	return {}
+
+
+func _nearby_lounger() -> Dictionary:
+	if not _swimmer.is_walking_on_deck():
+		return {}
+	for lounger in LOUNGERS:
+		var s: Vector3 = lounger["seat"]
+		var dist_xz := Vector2(_swimmer.global_position.x - s.x, _swimmer.global_position.z - s.z).length()
+		if dist_xz <= 1.75:
+			return lounger
+	return {}
+
+
+func _current_deck_prompt_key() -> String:
+	if _swimmer.is_resting_on_lounger():
+		return STAND_UP_PROMPT
+	if _can_use_diving_board():
+		return DIVING_BOARD_PROMPT
+	if not _nearby_ladder().is_empty():
+		return LADDER_PROMPT
+	if not _nearby_lounger().is_empty():
+		return LOUNGER_PROMPT
+	return ""
 
 
 func _on_diving_board_entered(body: Node3D) -> void:

@@ -34,7 +34,11 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	var engaged: bool = _swimmer_in_range != null and _swimmer_in_range.has_method("is_at_surface") and bool(_swimmer_in_range.is_at_surface())
+	var engaged := false
+	if _swimmer_in_range != null:
+		var at_surface: bool = _swimmer_in_range.has_method("is_at_surface") and bool(_swimmer_in_range.is_at_surface())
+		var on_deck: bool = _swimmer_in_range.has_method("is_walking_on_deck") and bool(_swimmer_in_range.is_walking_on_deck())
+		engaged = at_surface or on_deck
 	if engaged == _engaged_at_surface:
 		return
 	_engaged_at_surface = engaged

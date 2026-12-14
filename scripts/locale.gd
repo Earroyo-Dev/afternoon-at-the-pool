@@ -78,6 +78,9 @@ const ES := {
 	"WASD / arrows: swim    Shift / LT: fast    Mouse: look\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause": "WASD / flechas: nadar    Shift / LT: rápido    Ratón: mirar\nCtrl o C: bucear    Espacio: subir    E / X: interactuar\nTab / Y: diario    Esc / Start: pausa",
 	"Press E / X to pick up": "Pulsa E / X para recoger",
 	"Press E / X to climb the diving board": "Pulsa E / X para subir al trampolín",
+	"Press E / X to climb out of the pool": "Pulsa E / X para salir de la piscina",
+	"Press E / X to rest on the lounger": "Pulsa E / X para descansar en la tumbona",
+	"Move or press E / Space to stand up": "Muévete o pulsa E / Espacio para levantarte",
 	"Returned: %d / %d": "Devueltos: %d / %d",
 	"Carrying: %s": "Llevas: %s",
 
