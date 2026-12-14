@@ -33,66 +33,125 @@ grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center"]
 layout_mode = 2
-custom_minimum_size = Vector2(440, 0)
+custom_minimum_size = Vector2(760, 0)
 
 [node name="Options" type="VBoxContainer" parent="Center/Panel"]
 layout_mode = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 14
 
 [node name="Heading" type="Label" parent="Center/Panel/Options"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 32
 text = "Settings"
 
-[node name="MouseSensitivityRow" type="HBoxContainer" parent="Center/Panel/Options"]
+[node name="Columns" type="HBoxContainer" parent="Center/Panel/Options"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="ControlsColumn" type="VBoxContainer" parent="Center/Panel/Options/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 9
+
+[node name="ControlsHeading" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 18
+text = "Camera & Display"
+
+[node name="MouseSensitivityRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/ControlsColumn"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Center/Panel/Options/MouseSensitivityRow"]
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn/MouseSensitivityRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Mouse sensitivity"
 
-[node name="MouseSensitivityValue" type="Label" parent="Center/Panel/Options/MouseSensitivityRow"]
+[node name="MouseSensitivityValue" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn/MouseSensitivityRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MouseSensitivity" type="HSlider" parent="Center/Panel/Options"]
+[node name="MouseSensitivity" type="HSlider" parent="Center/Panel/Options/Columns/ControlsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
 accessibility_name = "Mouse sensitivity"
 
-[node name="FieldOfViewRow" type="HBoxContainer" parent="Center/Panel/Options"]
+[node name="GamepadSensitivityRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/ControlsColumn"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Center/Panel/Options/FieldOfViewRow"]
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn/GamepadSensitivityRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Gamepad sensitivity"
+
+[node name="GamepadSensitivityValue" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn/GamepadSensitivityRow"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="GamepadSensitivity" type="HSlider" parent="Center/Panel/Options/Columns/ControlsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 20)
+accessibility_name = "Gamepad sensitivity"
+
+[node name="FieldOfViewRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/ControlsColumn"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn/FieldOfViewRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Field of view"
 
-[node name="FieldOfViewValue" type="Label" parent="Center/Panel/Options/FieldOfViewRow"]
+[node name="FieldOfViewValue" type="Label" parent="Center/Panel/Options/Columns/ControlsColumn/FieldOfViewRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="FieldOfView" type="HSlider" parent="Center/Panel/Options"]
+[node name="FieldOfView" type="HSlider" parent="Center/Panel/Options/Columns/ControlsColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
 accessibility_name = "Field of view"
 
-[node name="MasterVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+[node name="InvertLook" type="CheckButton" parent="Center/Panel/Options/Columns/ControlsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Invert vertical look"
+
+[node name="Fullscreen" type="CheckButton" parent="Center/Panel/Options/Columns/ControlsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fullscreen"
+
+[node name="Shadows" type="CheckButton" parent="Center/Panel/Options/Columns/ControlsColumn"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Shadows"
+
+[node name="AudioColumn" type="VBoxContainer" parent="Center/Panel/Options/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 9
+
+[node name="AudioHeading" type="Label" parent="Center/Panel/Options/Columns/AudioColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 18
+text = "Audio"
+
+[node name="MasterVolumeRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/AudioColumn"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Center/Panel/Options/MasterVolumeRow"]
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/MasterVolumeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Master volume"
 
-[node name="MasterVolumeValue" type="Label" parent="Center/Panel/Options/MasterVolumeRow"]
+[node name="MasterVolumeValue" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/MasterVolumeRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MasterVolume" type="HSlider" parent="Center/Panel/Options"]
+[node name="MasterVolume" type="HSlider" parent="Center/Panel/Options/Columns/AudioColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
@@ -100,19 +159,19 @@ max_value = 100.0
 step = 5.0
 accessibility_name = "Master volume"
 
-[node name="MusicVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+[node name="MusicVolumeRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/AudioColumn"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Center/Panel/Options/MusicVolumeRow"]
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/MusicVolumeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Music volume"
 
-[node name="MusicVolumeValue" type="Label" parent="Center/Panel/Options/MusicVolumeRow"]
+[node name="MusicVolumeValue" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/MusicVolumeRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="MusicVolume" type="HSlider" parent="Center/Panel/Options"]
+[node name="MusicVolume" type="HSlider" parent="Center/Panel/Options/Columns/AudioColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
@@ -120,19 +179,19 @@ max_value = 100.0
 step = 5.0
 accessibility_name = "Music volume"
 
-[node name="AmbienceVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+[node name="AmbienceVolumeRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/AudioColumn"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Center/Panel/Options/AmbienceVolumeRow"]
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/AmbienceVolumeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Ambience volume"
 
-[node name="AmbienceVolumeValue" type="Label" parent="Center/Panel/Options/AmbienceVolumeRow"]
+[node name="AmbienceVolumeValue" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/AmbienceVolumeRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="AmbienceVolume" type="HSlider" parent="Center/Panel/Options"]
+[node name="AmbienceVolume" type="HSlider" parent="Center/Panel/Options/Columns/AudioColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
@@ -140,19 +199,19 @@ max_value = 100.0
 step = 5.0
 accessibility_name = "Ambience volume"
 
-[node name="EffectsVolumeRow" type="HBoxContainer" parent="Center/Panel/Options"]
+[node name="EffectsVolumeRow" type="HBoxContainer" parent="Center/Panel/Options/Columns/AudioColumn"]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Center/Panel/Options/EffectsVolumeRow"]
+[node name="Label" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/EffectsVolumeRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Effects volume"
 
-[node name="EffectsVolumeValue" type="Label" parent="Center/Panel/Options/EffectsVolumeRow"]
+[node name="EffectsVolumeValue" type="Label" parent="Center/Panel/Options/Columns/AudioColumn/EffectsVolumeRow"]
 unique_name_in_owner = true
 layout_mode = 2
 
-[node name="EffectsVolume" type="HSlider" parent="Center/Panel/Options"]
+[node name="EffectsVolume" type="HSlider" parent="Center/Panel/Options/Columns/AudioColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(0, 20)
@@ -160,22 +219,9 @@ max_value = 100.0
 step = 5.0
 accessibility_name = "Effects volume"
 
-[node name="InvertLook" type="CheckButton" parent="Center/Panel/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Invert vertical look"
-
-[node name="Fullscreen" type="CheckButton" parent="Center/Panel/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Fullscreen"
-
-[node name="Shadows" type="CheckButton" parent="Center/Panel/Options"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Shadows"
-
 [node name="BackButton" type="Button" parent="Center/Panel/Options"]
 unique_name_in_owner = true
 layout_mode = 2
+custom_minimum_size = Vector2(220, 0)
+size_flags_horizontal = 4
 text = "Back"

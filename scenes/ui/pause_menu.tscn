@@ -47,6 +47,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Resume"
 
+[node name="ControlsButton" type="Button" parent="Overlay/Center/Card/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Controls"
+
 [node name="SettingsButton" type="Button" parent="Overlay/Center/Card/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -61,6 +66,141 @@ text = "Quit to title"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Quit game"
+
+[node name="ControlsOverlay" type="ColorRect" parent="." groups=["menu_audio"]]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.06, 0.08, 0.66)
+
+[node name="Center" type="CenterContainer" parent="ControlsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="ControlsOverlay/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(580, 0)
+theme = ExtResource("2_theme")
+
+[node name="Content" type="VBoxContainer" parent="ControlsOverlay/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="ControlsOverlay/Center/Card/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "Controls"
+
+[node name="Grid" type="GridContainer" parent="ControlsOverlay/Center/Card/Content"]
+layout_mode = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="ColAction" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+text = "Action"
+
+[node name="ColKeyboard" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+text = "Keyboard & mouse"
+
+[node name="ColGamepad" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+text = "Gamepad"
+
+[node name="R1A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Swim"
+
+[node name="R1K" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "WASD or arrow keys"
+
+[node name="R1G" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Left stick"
+
+[node name="R2A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Look around"
+
+[node name="R2K" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Mouse"
+
+[node name="R2G" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Right stick"
+
+[node name="R3A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Dive"
+
+[node name="R3K" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Ctrl or C"
+
+[node name="R3G" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "B or right trigger"
+
+[node name="R4A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Rise"
+
+[node name="R4K" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Space"
+
+[node name="R4G" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "A"
+
+[node name="R5A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Interact"
+
+[node name="R5K" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "E"
+
+[node name="R5G" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "X"
+
+[node name="R6A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Pause / resume"
+
+[node name="R6K" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Esc"
+
+[node name="R6G" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Start"
+
+[node name="ControlsBackButton" type="Button" parent="ControlsOverlay/Center/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+size_flags_horizontal = 4
+text = "Back"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
 unique_name_in_owner = true

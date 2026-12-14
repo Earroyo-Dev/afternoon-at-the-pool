@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    name: Validate project and scripts
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate shell and Python tools
+        run: |
+          bash -n tools/install-desktop.sh
+          python3 -m py_compile tools/generate_sounds.py
+
+      - name: Check project resource references and .gdignore hygiene
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          root = pathlib.Path(".")
+          errors = []
+
+          # Ensure no Godot .import sidecars leaked into docs/ or sdd/.
+          for folder in ("docs", "sdd"):
+              for leaked in (root / folder).rglob("*.import"):
+                  errors.append(f"Unexpected .import file inside {folder}/: {leaked}")
+
+          # Verify every res:// path referenced in project.godot, .tscn, and .tres exists.
+          pattern = re.compile(r'res://([^"\'\s\)]+)')
+          files = [root / "project.godot"] + list(root.rglob("*.tscn")) + list(root.rglob("*.tres"))
+          for f in files:
+              if ".godot" in f.parts:
+                  continue
+              text = f.read_text(encoding="utf-8", errors="ignore")
+              for match in pattern.findall(text):
+                  if match.startswith(".godot/"):
+                      continue
+                  target = root / match
+                  if not target.exists():
+                      errors.append(f"Missing res://{match} referenced in {f}")
+
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Checked {len(files)} project/scene/resource files: all res:// references valid.")
+          PY
+
+      - name: Cache Godot ${{ env.GODOT_VERSION }}
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/godot-ci
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64
+
+      - name: Install Godot ${{ env.GODOT_VERSION }}
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.local/godot-ci
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/.local/godot-ci
+          chmod +x ~/.local/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64
+          rm -f /tmp/godot.zip
+
+      - name: Run Godot headless import
+        run: |
+          ~/.local/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64 --headless --path . --import

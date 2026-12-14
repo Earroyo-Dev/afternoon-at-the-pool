@@ -35,6 +35,7 @@ func _ready() -> void:
 
 func _apply_settings() -> void:
 	camera.fov = GameSettings.field_of_view
+	stick_speed = GameSettings.gamepad_sensitivity
 
 
 func _vertical_delta(amount: float) -> float:

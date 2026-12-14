@@ -6,6 +6,8 @@ signal changed
 const PATH := "user://settings.cfg"
 const MIN_SENSITIVITY := 0.001
 const MAX_SENSITIVITY := 0.010
+const MIN_GAMEPAD_SENSITIVITY := 1.0
+const MAX_GAMEPAD_SENSITIVITY := 5.0
 const MIN_FOV := 55.0
 const MAX_FOV := 100.0
 const VOLUME_BUSES := {
@@ -16,6 +18,7 @@ const VOLUME_BUSES := {
 }
 const DEFAULTS := {
 	"mouse_sensitivity": 0.003,
+	"gamepad_sensitivity": 2.5,
 	"invert_look": false,
 	"field_of_view": 70.0,
 	"fullscreen": false,
@@ -30,6 +33,8 @@ var _values := DEFAULTS.duplicate()
 
 var mouse_sensitivity: float:
 	get: return _values.mouse_sensitivity
+var gamepad_sensitivity: float:
+	get: return _values.gamepad_sensitivity
 var invert_look: bool:
 	get: return _values.invert_look
 var field_of_view: float:
@@ -100,6 +105,8 @@ func _validated(key: String, value: Variant) -> Variant:
 	match key:
 		"mouse_sensitivity":
 			bounds = Vector2(MIN_SENSITIVITY, MAX_SENSITIVITY)
+		"gamepad_sensitivity":
+			bounds = Vector2(MIN_GAMEPAD_SENSITIVITY, MAX_GAMEPAD_SENSITIVITY)
 		"field_of_view":
 			bounds = Vector2(MIN_FOV, MAX_FOV)
 		_:
