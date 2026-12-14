@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-011
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #10 — *Polish & CI*
 **Verified against**: commit ef91032
 
@@ -36,7 +36,7 @@ Gamepad players cannot adjust right-stick camera look speed in `SettingsMenu`, p
 
 ## 3. Acceptance criteria
 
-- [ ] `GameSettings.gamepad_sensitivity` persists cleanly in `user://settings.cfg`, validates bounds `[1.0, 5.0]`, and updates `CameraRig.stick_speed` live.
-- [ ] Two-column `SettingsMenu` and `PauseMenu` **Controls** overlay render cleanly with zero clipping at 1280×720 (screenshots inspected) and support keyboard, mouse, gamepad, and `UiSounds`.
-- [ ] `.github/workflows/ci.yml` runs cleanly on GitHub Actions without errors.
-- [ ] `godot --headless --path . --import` and full 3-encounter `--autotest` pass at ~60 FPS on Intel Iris 540.
+- [x] `GameSettings.gamepad_sensitivity` persists cleanly in `user://settings.cfg`, validates bounds `[1.0, 5.0]`, and updates `CameraRig.stick_speed` live.
+- [x] Two-column `SettingsMenu` and `PauseMenu` **Controls** overlay render cleanly with zero clipping at 1280×720 (screenshots inspected) and support keyboard, mouse, gamepad, and `UiSounds`.
+- [x] `.github/workflows/ci.yml` runs cleanly on GitHub Actions without errors.
+- [x] `godot --headless --path . --import` and full 3-encounter `--autotest` pass at ~60 FPS on Intel Iris 540.

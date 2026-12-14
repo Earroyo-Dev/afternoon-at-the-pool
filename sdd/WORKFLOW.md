@@ -16,6 +16,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-008` | Poolside world (ladders, loungers, umbrellas, pool float, courtyard fence, trees) | [`sdd/specs/poolside-world.spec.md`](specs/poolside-world.spec.md) | [Poolside World](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/7) | `shipped` |
 | `FEAT-009` | Swim feel (articulated limb animations, underwater bubbles, surface splash VFX) | [`sdd/specs/swim-feel.spec.md`](specs/swim-feel.spec.md) | [Swim Feel](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/8) | `shipped` |
 | `FEAT-010` | Third swimmer (seated west-edge swimmer, brass locker key, 3-encounter loop) | [`sdd/specs/third-swimmer-and-key.spec.md`](specs/third-swimmer-and-key.spec.md) | [Third Swimmer](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/9) | `shipped` |
+| `FEAT-011` | Controls polish and CI (gamepad sensitivity, 2-column Settings, Pause Controls, GitHub Actions) | [`sdd/specs/polish-and-ci.spec.md`](specs/polish-and-ci.spec.md) | [Polish & CI](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/10) | `shipped` |
 
 ## When to use SDD
 

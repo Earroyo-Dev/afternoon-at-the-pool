@@ -1,3 +1,4 @@
 # Godot 4 cache, imported assets, and local exported builds
 .godot/
 build/
+__pycache__/

@@ -123,7 +123,7 @@ func _add_ladder(pos: Vector3, yaw: float) -> void:
 
 
 func _build_loungers_and_umbrellas() -> void:
-	# West deck north pair + sunny yellow umbrella (leaves west center clear for future swimmer).
+	# West deck north pair + sunny yellow umbrella (leaves west center clear for KeyOwner).
 	_add_lounger(Vector3(-8.05, DECK_Y, -8.8), PI * 0.5, Color(0.94, 0.42, 0.34))
 	_add_lounger(Vector3(-8.05, DECK_Y, -6.2), PI * 0.5, Color(0.18, 0.72, 0.74))
 	_add_umbrella(Vector3(-8.45, DECK_Y, -7.5), Color(0.98, 0.78, 0.2), -8.0)
