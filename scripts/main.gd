@@ -20,6 +20,7 @@ const SWIMMER_LABELS := {
 	&"red_goggles": "Swimmer on the east deck",
 	&"brass_key": "Swimmer on the west edge",
 	&"starfish_charm": "Swimmer by the northeast ladder",
+	&"painted_shell": "Swimmer by the southeast umbrella",
 }
 
 var _encounters: Array[Dictionary] = []

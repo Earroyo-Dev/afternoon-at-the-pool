@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-017
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #16 — *Fifth Mystery & In-Game Credits*
 **Verified against**: commit 07e573f
 
@@ -38,6 +38,6 @@ The southeast poolside deck by the sky-blue umbrella has no swimmer yet, none of
 
 ## 3. Acceptance criteria
 
-- [ ] `PaintedShell` and `ShellOwner` integrate cleanly with `Main`, `SaveGame`, `PoolAtmosphere`, `JournalOverlay` (5 rows with zero clipping at 1280×720), and `Locale` (`Returned: 0 / 5` → `5 / 5`).
-- [ ] `CreditsOverlay` opens cleanly from both `TitleScreen` and `EncounterComplete`, renders with zero clipping in English and Spanish, and restores focus cleanly on close.
-- [ ] Full 5-encounter `--autotest` passes cleanly with zero errors or exit warnings.
+- [x] `PaintedShell` and `ShellOwner` integrate cleanly with `Main`, `SaveGame`, `PoolAtmosphere`, `JournalOverlay` (5 rows with zero clipping at 1280×720), and `Locale` (`Returned: 0 / 5` → `5 / 5`).
+- [x] `CreditsOverlay` opens cleanly from both `TitleScreen` and `EncounterComplete`, renders with zero clipping in English and Spanish, and restores focus cleanly on close.
+- [x] Full 5-encounter `--autotest` passes cleanly with zero errors or exit warnings.

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/goggles_owner.tscn" id="11_goggles_owner"]
 [ext_resource type="PackedScene" path="res://scenes/key_owner.tscn" id="13_key_owner"]
 [ext_resource type="PackedScene" path="res://scenes/starfish_owner.tscn" id="15_starfish_owner"]
+[ext_resource type="PackedScene" path="res://scenes/shell_owner.tscn" id="16_shell_owner"]
 [ext_resource type="PackedScene" path="res://scenes/props/poolside_props.tscn" id="12_props"]
 [ext_resource type="Script" path="res://scripts/audio/pool_ambience.gd" id="8_ambience"]
 [ext_resource type="Script" path="res://scripts/pool_atmosphere.gd" id="14_atmosphere"]
@@ -135,6 +136,9 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.15, 0.3, -2.5)
 
 [node name="StarfishOwner" parent="." instance=ExtResource("15_starfish_owner")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.35, 0.3, -4.6)
+
+[node name="ShellOwner" parent="." instance=ExtResource("16_shell_owner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.35, 0.3, 9.6)
 
 [node name="PoolsideProps" parent="." instance=ExtResource("12_props")]
 

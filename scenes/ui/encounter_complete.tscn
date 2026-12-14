@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/encounter_complete.gd" id="1_script"]
 [ext_resource type="Theme" path="res://scenes/ui/pool_menu_theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_overlay.tscn" id="3_credits"]
 
 [node name="EncounterComplete" type="Control" groups=["menu_audio"]]
 layout_mode = 3
@@ -54,3 +55,12 @@ text = "Return to title"
 unique_name_in_owner = true
 layout_mode = 2
 text = "Keep swimming"
+
+[node name="CreditsButton" type="Button" parent="Card/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Credits"
+
+[node name="CreditsOverlay" parent="." instance=ExtResource("3_credits")]
+unique_name_in_owner = true
+visible = false

@@ -8,6 +8,12 @@ const ES := {
 	"Play": "Jugar",
 	"New swim": "Nuevo nado",
 	"Settings": "Ajustes",
+	"Credits": "Créditos",
+	"Created by": "Creado por",
+	"Engine": "Motor",
+	"Pool music (CC0 1.0)": "Música de la piscina (CC0 1.0)",
+	"Ambience, water & UI audio (CC0 1.0)": "Ambiente, agua y audio de menús (CC0 1.0)",
+	"Thank you for spending an afternoon at the pool.": "Gracias por pasar una tarde en la piscina.",
 	"Quit": "Salir",
 	"Start a new swim?": "¿Empezar un nuevo nado?",
 	"This clears your saved progress. Settings are kept.": "Esto borra tu progreso guardado. Tus ajustes se conservan.",
@@ -88,6 +94,7 @@ const ES := {
 	"Swimmer on the east deck": "Nadador en el borde este",
 	"Swimmer on the west edge": "Nadador en el borde oeste",
 	"Swimmer by the northeast ladder": "Nadadora junto a la escalera noreste",
+	"Swimmer by the southeast umbrella": "Nadadora bajo la sombrilla sureste",
 	"Poolside swimmer": "Nadador en la piscina",
 	"Not met yet": "Sin conocer",
 	"Looking": "Buscando",
@@ -110,6 +117,9 @@ const ES := {
 	"Silver starfish": "Estrella de mar plateada",
 	"A silver starfish charm with a tiny pearl at the center.": "Un dije plateado de estrella de mar con una pequeña perla.",
 	"Press E / X to give the starfish charm": "Pulsa E / X para entregar la estrella de mar",
+	"Painted seashell": "Caracola pintada",
+	"A turquoise seashell painted with delicate gold stripes.": "Una caracola turquesa pintada con delicadas rayas doradas.",
+	"Press E / X to give the seashell": "Pulsa E / X para entregar la caracola",
 
 	# Swimmer dialogues
 	"It slipped off when I jumped in.": "Se me resbaló cuando me lancé al agua.",
@@ -125,12 +135,17 @@ const ES := {
 	"My locker key slipped off my wrist by the southwest ladder.": "Se me soltó la llave del casillero cerca de la escalera suroeste.",
 	"Hey—is that my green wrist coil?": "Oye... ¿esa es mi pulsera verde?",
 	"My locker key! Thank you—I was worried I'd have to walk home in my swimsuit!": "¡Mi llave del casillero! ¡Gracias, temía tener que volver a casa en traje de baño!",
-	"Keeping this wrist coil double-looped from now on.": "De ahora en adelante la llevaré con doble vuelta.",
+	"Keeping this wrist coil double-looped—oh, I saw something turquoise sink right under the orange float!": "De ahora en adelante la llevaré con doble vuelta... ¡ah, vi algo turquesa hundirse justo bajo el flotador naranja!",
 
 	"My silver starfish charm slipped off my chain by the northeast ladder.": "Mi dije plateado de estrella de mar se soltó de la cadena junto a la escalera noreste.",
 	"Wait—is that my silver starfish?": "Espera... ¿esa es mi estrella de mar plateada?",
 	"My silver starfish! Thank you—I wore it all summer.": "¡Mi estrella de mar plateada! Gracias, la llevé puesta todo el verano.",
 	"I'll keep the clasp checked before my next dive.": "Revisaré bien el broche antes del próximo clavado.",
+
+	"My painted seashell drifted off near the orange float—maybe the swimmer across the pool saw it sink.": "Mi caracola pintada se fue cerca del flotador naranja; tal vez el nadador al otro lado la vio hundirse.",
+	"Oh! Is that my painted turquoise seashell?": "¡Oh! ¿Esa es mi caracola turquesa pintada?",
+	"My seashell! Thank you—I painted those gold stripes right on the beach.": "¡Mi caracola! Gracias, pinté esas rayas doradas en la playa.",
+	"I'll keep it tucked safely in my towel pocket now.": "Ahora la guardaré bien segura en el bolsillo de mi toalla.",
 }
 
 var _override_language := ""
