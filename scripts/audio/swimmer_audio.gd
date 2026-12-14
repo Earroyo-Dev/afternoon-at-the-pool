@@ -23,6 +23,7 @@ var _surface_cooldown := 0.0
 @onready var _stroke: AudioStreamPlayer3D = $Stroke
 @onready var _splash: AudioStreamPlayer3D = $Splash
 @onready var _bubbles: AudioStreamPlayer3D = $Bubbles
+var _board_spring: AudioStreamPlayer3D
 
 
 func _ready() -> void:
@@ -30,7 +31,16 @@ func _ready() -> void:
 	_bubble_rng.seed = 14
 	if _submerged:
 		_schedule_bubbles()
-	for player in [_stroke, _splash, _bubbles]:
+	_board_spring = AudioStreamPlayer3D.new()
+	_board_spring.name = "BoardSpring"
+	_board_spring.stream = load("res://assets/audio/board_spring.wav")
+	_board_spring.unit_size = 4.5
+	_board_spring.max_distance = 16.0
+	_board_spring.bus = &"Effects"
+	add_child(_board_spring)
+	if _swimmer.has_signal("diving_board_launched"):
+		_swimmer.diving_board_launched.connect(_on_board_launched)
+	for player in [_stroke, _splash, _bubbles, _board_spring]:
 		player.tree_exiting.connect(player.stop)
 
 
@@ -81,9 +91,16 @@ func _play(player: AudioStreamPlayer3D, cue: StringName) -> void:
 	cue_played.emit(cue)
 
 
+func _on_board_launched() -> void:
+	if _board_spring:
+		_play(_board_spring, &"board_spring")
+
+
 ## Stops ongoing cues before the audio mixer shuts down.
 func stop_cues() -> void:
 	set_physics_process(false)
 	_stroke.stop()
 	_splash.stop()
 	_bubbles.stop()
+	if _board_spring:
+		_board_spring.stop()

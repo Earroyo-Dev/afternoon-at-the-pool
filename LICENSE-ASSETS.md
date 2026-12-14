@@ -13,9 +13,11 @@ code from creative assets and brand identity:
 
 2. **Branding, Artwork, Original Audio, Scenes, and Dialogue — All Rights Reserved:**
    The *Afternoon at the Pool* title and branding, bracelet icon and artwork
-   (`assets/branding/`), original synthesized encounter audio cues
+   (`assets/branding/`), original synthesized encounter and pool audio cues
    (`assets/audio/glint_twinkle.wav`, `assets/audio/pickup_chime.wav`,
-   `assets/audio/return_chime.wav`, and `assets/audio/encounter_complete.wav`),
+   `assets/audio/return_chime.wav`, `assets/audio/encounter_complete.wav`,
+   `assets/audio/board_spring.wav`, `assets/audio/toy_bounce.wav`, and
+   `assets/audio/evening_crickets.wav`),
    promotional screenshots (`docs/screenshots/`), character and poolside scene
    compositions (`scenes/`), and authored story and dialogue resources
    (`resources/dialogue/`) are proprietary original works. You may not

@@ -3,6 +3,7 @@ extends CharacterBody3D
 ## ladders to walk upright on the deck, rests on poolside loungers, leaps back
 ## into the water, and launches off the diving board with realistic physics.
 
+signal diving_board_launched
 signal diving_board_splashed
 
 const SURFACE_SPEED := 3.0
@@ -450,6 +451,7 @@ func _step_diving_board(delta: float) -> void:
 				_board_phase = BoardPhase.AIRBORNE
 				_board_phase_time = 0.0
 				_board_vel = Vector3(0.0, 3.85, 3.7)
+				diving_board_launched.emit()
 
 		BoardPhase.AIRBORNE:
 			if controls_enabled and not _board_flipped and Input.is_action_just_pressed("rise"):
