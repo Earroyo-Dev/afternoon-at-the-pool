@@ -29,8 +29,10 @@ func _ready() -> void:
 	_build_ladders()
 	_build_loungers_and_umbrellas()
 	_build_pool_float()
+	_build_beach_ball()
 	_build_courtyard_fence()
 	_build_hedges_and_trees()
+	_build_garden_life()
 
 
 func _init_shared_resources() -> void:
@@ -240,6 +242,56 @@ func _build_pool_float() -> void:
 		var s := _add_mesh(float_node, stripe, Vector3(cos(angle) * 0.6, 0.0, sin(angle) * 0.6))
 		s.rotation.y = -angle
 		s.rotation_degrees.z = 90.0
+
+
+func _build_beach_ball() -> void:
+	var ball_root := Node3D.new()
+	ball_root.name = "BeachBall"
+	ball_root.set_script(load("res://scripts/beach_ball.gd"))
+	ball_root.position = Vector3(2.4, Water.LEVEL + 0.24, 7.6)
+	add_child(ball_root)
+
+	var ball_mesh := Node3D.new()
+	ball_mesh.name = "BallMesh"
+	ball_root.add_child(ball_mesh)
+
+	var core := SphereMesh.new()
+	core.radius = 0.34
+	core.height = 0.68
+	core.radial_segments = 18
+	core.rings = 10
+	core.material = _mat_white
+	_add_mesh(ball_mesh, core, Vector3.ZERO)
+
+	var stripe_colors := [
+		Color(0.95, 0.26, 0.22),
+		Color(0.2, 0.62, 0.96),
+		Color(0.98, 0.8, 0.18),
+	]
+	for i in range(stripe_colors.size()):
+		var band := TorusMesh.new()
+		band.inner_radius = 0.265
+		band.outer_radius = 0.352
+		band.rings = 18
+		band.ring_segments = 10
+		band.material = _make_mat(stripe_colors[i], 0.24)
+		var b := _add_mesh(ball_mesh, band, Vector3.ZERO)
+		b.rotation_degrees = Vector3(90.0, float(i) * 60.0, 0.0)
+
+	var cap := CylinderMesh.new()
+	cap.top_radius = 0.09
+	cap.bottom_radius = 0.09
+	cap.height = 0.695
+	cap.radial_segments = 12
+	cap.material = _mat_white
+	_add_mesh(ball_mesh, cap, Vector3.ZERO)
+
+
+func _build_garden_life() -> void:
+	var garden := Node3D.new()
+	garden.name = "GardenLife"
+	garden.set_script(load("res://scripts/garden_life.gd"))
+	add_child(garden)
 
 
 func _build_courtyard_fence() -> void:

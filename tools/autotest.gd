@@ -31,6 +31,7 @@ var _encounter_cues: Array[StringName] = []
 @onready var _ambience: Node = _main.get_node("PoolEnvironment/PoolAmbience")
 @onready var _atmosphere: Node = _main.get_node("PoolEnvironment/PoolAtmosphere")
 @onready var _pool_float: Node3D = _main.get_node("PoolEnvironment/PoolsideProps/PoolFloat")
+@onready var _beach_ball: Node3D = _main.get_node("PoolEnvironment/PoolsideProps/BeachBall")
 @onready var _ambience_surface: AudioStreamPlayer = _ambience.get_node("Surface")
 @onready var _ambience_underwater: AudioStreamPlayer = _ambience.get_node("Underwater")
 @onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
@@ -70,9 +71,15 @@ func _run() -> void:
 		return
 	var float_before := _pool_float.position
 	_pool_float.apply_nudge(Vector2(1.4, -0.8))
+	var ball_before := _beach_ball.position
+	_beach_ball.apply_bump(Vector2(-2.2, -1.4), 1.8)
 	await _wait(1.0)
 	if _pool_float.position.distance_to(float_before) < 0.15 or absf(_pool_float.position.x) > 5.0 or absf(_pool_float.position.z) > 11.4:
 		push_error("PoolFloat did not drift smoothly inside basin bounds.")
+		_ambience.quit_game(1)
+		return
+	if _beach_ball.position.distance_to(ball_before) < 0.25 or absf(_beach_ball.position.x) > 5.5 or absf(_beach_ball.position.z) > 11.9:
+		push_error("BeachBall did not drift/bounce cleanly inside basin bounds.")
 		_ambience.quit_game(1)
 		return
 	if _atmosphere.get_progress() > 0.01:
@@ -337,6 +344,33 @@ func _run() -> void:
 	await _shot("06_bracelet_owner_hint")
 	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
 		push_error("Expected bracelet owner hint at surface, got: '%s'" % _discovery_label.text)
+		_ambience.quit_game(1)
+		return
+
+	# 3b. Exercise the playable diving board jump before diving for the bracelet.
+	if not await _swim_to_xz(0.35, -11.4):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.2)
+	if _prompt_label.text != "Press E / X to climb the diving board":
+		push_error("Expected diving board climb prompt near north board, got: '%s'" % _prompt_label.text)
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = PI * 0.28
+	await _tap_action("interact")
+	if not _swimmer.is_diving_from_board():
+		push_error("Expected swimmer to launch diving board jump on interact.")
+		_ambience.quit_game(1)
+		return
+	await _wait(0.85)
+	await _shot("06b_diving_board_arc")
+	await _wait(1.05)
+	if _swimmer.is_diving_from_board() or _swimmer.global_position.y >= Water.LEVEL:
+		push_error("Expected diving board jump to finish underwater in the pool.")
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = 0.0
+	if not await _rise_to_surface():
 		_ambience.quit_game(1)
 		return
 

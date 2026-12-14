@@ -30,6 +30,9 @@ const ES := {
 	"Keyboard & mouse": "Teclado y ratón",
 	"Gamepad": "Control",
 	"Swim": "Nadar",
+	"Swim fast": "Nadar rápido",
+	"Shift": "Shift",
+	"Left trigger": "Gatillo izquierdo",
 	"WASD or arrow keys": "WASD o flechas",
 	"Left stick": "Stick izquierdo",
 	"Look around": "Mirar alrededor",
@@ -65,8 +68,9 @@ const ES := {
 	"Text size": "Tamaño de texto",
 
 	# HUD & prompts
-	"WASD / arrows: swim    Mouse: look around\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause": "WASD / flechas: nadar    Ratón: mirar\nCtrl o C: bucear    Espacio: subir    E / X: interactuar\nTab / Y: diario    Esc / Start: pausa",
+	"WASD / arrows: swim    Shift / LT: fast    Mouse: look\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause": "WASD / flechas: nadar    Shift / LT: rápido    Ratón: mirar\nCtrl o C: bucear    Espacio: subir    E / X: interactuar\nTab / Y: diario    Esc / Start: pausa",
 	"Press E / X to pick up": "Pulsa E / X para recoger",
+	"Press E / X to climb the diving board": "Pulsa E / X para subir al trampolín",
 	"Returned: %d / %d": "Devueltos: %d / %d",
 	"Carrying: %s": "Llevas: %s",
 
