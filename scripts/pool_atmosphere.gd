@@ -26,6 +26,8 @@ var _base_sun_rot := Vector3.ZERO
 var _golden_sun_rot := Vector3.ZERO
 var _sky_material: ProceduralSkyMaterial
 var _tiles_material: ShaderMaterial
+var _fairy_lights: Node
+var _sky_clouds: Node
 
 @onready var _sun: DirectionalLight3D = $"../Sun"
 @onready var _world_env: WorldEnvironment = $"../WorldEnvironment"
@@ -44,6 +46,10 @@ func _ready() -> void:
 		_sky_material = _world_env.environment.sky.sky_material as ProceduralSkyMaterial
 	if _deck:
 		_tiles_material = _deck.material as ShaderMaterial
+	var props := get_parent().get_node_or_null("PoolsideProps")
+	if props:
+		_fairy_lights = props.get_node_or_null("FairyLights")
+		_sky_clouds = props.get_node_or_null("SkyClouds")
 	_apply(0.0, true)
 
 
@@ -85,3 +91,12 @@ func _apply(t: float, update_sky: bool) -> void:
 		_sky_material.ground_horizon_color = GROUND_HORIZON_START.lerp(GROUND_HORIZON_GOLDEN, s)
 	if _tiles_material:
 		_tiles_material.set_shader_parameter("caustic_color", CAUSTIC_START.lerp(CAUSTIC_GOLDEN, s))
+	if _fairy_lights == null or _sky_clouds == null:
+		var props := get_parent().get_node_or_null("PoolsideProps")
+		if props:
+			_fairy_lights = props.get_node_or_null("FairyLights")
+			_sky_clouds = props.get_node_or_null("SkyClouds")
+	if _fairy_lights and _fairy_lights.has_method("set_evening_intensity"):
+		_fairy_lights.set_evening_intensity(smoothstep(0.55, 1.0, t))
+	if _sky_clouds and _sky_clouds.has_method("set_golden_progress"):
+		_sky_clouds.set_golden_progress(s)

@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-020
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #20 — *Evening Magic & Acrobatic Dive*
 **Verified against**: commit 399bfa2
 
