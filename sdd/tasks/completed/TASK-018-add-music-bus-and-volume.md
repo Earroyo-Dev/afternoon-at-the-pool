@@ -3,11 +3,11 @@
 **Feature**: FEAT-006 — Pool music
 **Spec**: `sdd/specs/pool-music.spec.md`
 **Issue**: #36
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: S (< 2h)
 **Depends-on**: none
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -89,11 +89,11 @@ func _apply_volume(key: String) -> void:
 
 ## Acceptance criteria
 
-- [ ] `default_bus_layout.tres` defines bus `Music` sending to `Master` with a disabled `AudioEffectLowPassFilter` (1200 Hz) at index 0.
-- [ ] `GameSettings.music_volume` defaults to `0.7`, persists in `user://settings.cfg`, falls back cleanly on invalid values, applies `linear_to_db()` to bus `Music`, and mutes bus `Music` at `0.0`.
-- [ ] `SettingsMenu` displays **Music volume** (`70%` by default), updates `GameSettings` live, plays `UiSounds` slider ticks, and fits cleanly inside 1280×720 without clipping or overflow.
-- [ ] `godot --headless --path . --import` finishes without errors.
-- [ ] Playtest below passes.
+- [x] `default_bus_layout.tres` defines bus `Music` sending to `Master` with a disabled `AudioEffectLowPassFilter` (1200 Hz) at index 0.
+- [x] `GameSettings.music_volume` defaults to `0.7`, persists in `user://settings.cfg`, falls back cleanly on invalid values, applies `linear_to_db()` to bus `Music`, and mutes bus `Music` at `0.0`.
+- [x] `SettingsMenu` displays **Music volume** (`70%` by default), updates `GameSettings` live, plays `UiSounds` slider ticks, and fits cleanly inside 1280×720 without clipping or overflow.
+- [x] `godot --headless --path . --import` finishes without errors.
+- [x] Playtest below passes.
 
 ---
 
@@ -121,10 +121,10 @@ func _apply_volume(key: String) -> void:
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-07
+**Commits**: see PR for `feat/TASK-018-add-music-bus-and-volume`
+**Playtest results**:
+- `godot --headless --path . --import` exited `0` with no errors.
+- Graphical Ubuntu probe (Intel Iris Graphics 540, Vulkan 1.4 Forward+) verified: `Music` bus sends to `Master` with disabled 1200 Hz `AudioEffectLowPassFilter` at index 0; `GameSettings.music_volume` defaults to `0.7` (`70%`), mutes bus cleanly at `0.0` and persists across `load_settings()`, falls back cleanly to `0.7` on out-of-range (`2.5`) values, and restores the user's original `user://settings.cfg`; `SettingsMenu` panel rendered at `440×677` (`y = 21..698`) inside `1280×720` with zero clipping (screenshot inspected) and exited cleanly with zero warnings.
+**Deviations from the spec**: none.
