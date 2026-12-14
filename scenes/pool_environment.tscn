@@ -7,16 +7,19 @@
 [ext_resource type="PackedScene" path="res://scenes/key_owner.tscn" id="13_key_owner"]
 [ext_resource type="PackedScene" path="res://scenes/props/poolside_props.tscn" id="12_props"]
 [ext_resource type="Script" path="res://scripts/audio/pool_ambience.gd" id="8_ambience"]
+[ext_resource type="Script" path="res://scripts/pool_atmosphere.gd" id="14_atmosphere"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience_surface.wav" id="9_surface"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience_underwater.wav" id="10_underwater"]
 
 [sub_resource type="ProceduralSkyMaterial" id="sky_material"]
+resource_local_to_scene = true
 sky_top_color = Color(0.32, 0.55, 0.85, 1)
 sky_horizon_color = Color(0.88, 0.84, 0.76, 1)
 ground_bottom_color = Color(0.3, 0.36, 0.3, 1)
 ground_horizon_color = Color(0.88, 0.84, 0.76, 1)
 
 [sub_resource type="Sky" id="sky"]
+resource_local_to_scene = true
 sky_material = SubResource("sky_material")
 
 [sub_resource type="Environment" id="environment"]
@@ -30,6 +33,7 @@ fog_light_color = Color(0.08, 0.42, 0.48, 1)
 fog_density = 0.08
 
 [sub_resource type="ShaderMaterial" id="tiles"]
+resource_local_to_scene = true
 render_priority = 0
 shader = ExtResource("5_tiles")
 shader_parameter/tile_color = Color(0.86, 0.94, 0.96, 1)
@@ -129,6 +133,9 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.35, 0.3, 3.2)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.15, 0.3, -2.5)
 
 [node name="PoolsideProps" parent="." instance=ExtResource("12_props")]
+
+[node name="PoolAtmosphere" type="Node" parent="."]
+script = ExtResource("14_atmosphere")
 
 [node name="PoolAmbience" type="Node" parent="."]
 process_mode = 3

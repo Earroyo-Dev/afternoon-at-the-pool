@@ -19,6 +19,7 @@ var _completion_pending := false
 var _completion_elapsed := 0.0
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
+@onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
 @onready var _swimmer: CharacterBody3D = $Swimmer
 @onready var _camera_rig: Node3D = $CameraRig
 @onready var _environment: Environment = $PoolEnvironment/WorldEnvironment.environment
@@ -51,6 +52,7 @@ func _ready() -> void:
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
 	_restore_saved_state()
+	_update_atmosphere(true)
 	_refresh_carrying_label()
 	_refresh_progress_label()
 	if "--autotest" in OS.get_cmdline_user_args():
@@ -174,6 +176,7 @@ func _return_item(enc: Dictionary) -> void:
 	SaveGame.set_encounter_state(enc["id"], "returned")
 	_refresh_carrying_label()
 	_refresh_progress_label()
+	_update_atmosphere(false)
 	_prompt_label.text = ""
 	_discovery_label.text = DialogueReader.line_for_handover(owner.dialogue)
 	owner.show_item_returned()
@@ -228,6 +231,13 @@ func _refresh_progress_label() -> void:
 		return
 	_progress_label.text = "Returned: %d / %d" % [get_returned_count(), _encounters.size()]
 	_progress_label.visible = true
+
+
+func _update_atmosphere(immediate: bool) -> void:
+	if _pool_atmosphere == null or _encounters.is_empty():
+		return
+	var ratio := float(get_returned_count()) / float(_encounters.size())
+	_pool_atmosphere.set_progress(ratio, immediate)
 
 
 func _refresh_active_hud() -> void:

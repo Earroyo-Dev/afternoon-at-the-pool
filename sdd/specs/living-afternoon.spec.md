@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-012
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #11 — *Living Afternoon*
 **Verified against**: commit 03f3fbc
 
@@ -39,8 +39,8 @@ The pool stays locked at one lighting angle from start to finish, submerged tile
 
 ## 3. Acceptance criteria
 
-- [ ] Submerged pool tiles and walls display animated caustic shimmer below `Water.LEVEL` with zero artifacts above water.
-- [ ] `PoolAtmosphere` smoothly shifts sun angle, light warmth, sky horizon colors, and caustic warmth from mid-afternoon (`0.0`) to golden hour (`1.0`) as treasures are returned (and restores immediately on `Continue`).
-- [ ] Swimming into `PoolFloat` near the surface gently pushes it across the water with soft water drag and cushioned bounces inside the pool basin walls.
-- [ ] Gentle expanding water-surface ripples pulse beneath `KeyOwner`'s kicking feet.
-- [ ] `godot --headless --path . --import` and full `--autotest` pass at ~60 FPS on Intel Iris 540 with zero runtime or exit warnings.
+- [x] Submerged pool tiles and walls display animated caustic shimmer below `Water.LEVEL` with zero artifacts above water.
+- [x] `PoolAtmosphere` smoothly shifts sun angle, light warmth, sky horizon colors, and caustic warmth from mid-afternoon (`0.0`) to golden hour (`1.0`) as treasures are returned (and restores immediately on `Continue`).
+- [x] Swimming into `PoolFloat` near the surface gently pushes it across the water with soft water drag and cushioned bounces inside the pool basin walls.
+- [x] Gentle expanding water-surface ripples pulse beneath `KeyOwner`'s kicking feet.
+- [x] `godot --headless --path . --import` and full `--autotest` pass at ~60 FPS on Intel Iris 540 with zero runtime or exit warnings.
