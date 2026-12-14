@@ -13,6 +13,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-005` | Save progress (`user://save.cfg`, Continue / New swim, silent restore) | [`sdd/specs/save-progress.spec.md`](specs/save-progress.spec.md) | [Save Progress](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/4) | `shipped` |
 | `FEAT-006` | Pool music (`Music` bus, `Music volume`, seamless CC0 loop) | [`sdd/specs/pool-music.spec.md`](specs/pool-music.spec.md) | [Pool Music](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/5) | `shipped` |
 | `FEAT-007` | Second lost item and swimmer (red goggles, east-edge swimmer, multi-encounter loop) | [`sdd/specs/second-swimmer-and-goggles.spec.md`](specs/second-swimmer-and-goggles.spec.md) | [More Swimmers](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/6) | `shipped` |
+| `FEAT-008` | Poolside world (ladders, loungers, umbrellas, pool float, courtyard fence, trees) | [`sdd/specs/poolside-world.spec.md`](specs/poolside-world.spec.md) | [Poolside World](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/7) | `shipped` |
 
 ## When to use SDD
 

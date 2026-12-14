@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-008
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #7 — *Poolside World*
 **Verified against**: commit c9d696c
 
@@ -70,9 +70,9 @@ Outside the tiled pool deck, the current world is an empty flat green plane stre
 
 ## 4. Acceptance criteria
 
-- [ ] `PoolEnvironment` includes ladders, lounge chairs with towels, umbrellas, a bobbing `PoolFloat`, a courtyard perimeter fence, shrubs, and stylized summer trees visible on both `TitleScreen` and `Main`.
-- [ ] No prop obstructs `BraceletOwner`, `GogglesOwner`, the diving board, the future west-edge swimmer zone, or any swim/autotest path.
-- [ ] `godot --headless --path . --import` and full 2-encounter `--autotest` pass at ~60 FPS on Intel Iris 540 with zero errors or exit warnings; screenshots inspected.
+- [x] `PoolEnvironment` includes ladders, lounge chairs with towels, umbrellas, a bobbing `PoolFloat`, a courtyard perimeter fence, shrubs, and stylized summer trees visible on both `TitleScreen` and `Main`.
+- [x] No prop obstructs `BraceletOwner`, `GogglesOwner`, the diving board, the future west-edge swimmer zone, or any swim/autotest path.
+- [x] `godot --headless --path . --import` and full 2-encounter `--autotest` pass at ~60 FPS on Intel Iris 540 with zero errors or exit warnings; screenshots inspected.
 
 ---
 
