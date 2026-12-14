@@ -42,12 +42,12 @@ func populate(entries: Array[Dictionary], returned_count: int, total_count: int)
 		style.set_corner_radius_all(8)
 		style.content_margin_left = 14
 		style.content_margin_right = 14
-		style.content_margin_top = 8
-		style.content_margin_bottom = 8
+		style.content_margin_top = 6
+		style.content_margin_bottom = 6
 		panel.add_theme_stylebox_override("panel", style)
 
 		var row_box := VBoxContainer.new()
-		row_box.add_theme_constant_override("separation", 3)
+		row_box.add_theme_constant_override("separation", 2)
 		panel.add_child(row_box)
 
 		var top_row := HBoxContainer.new()
@@ -56,21 +56,21 @@ func populate(entries: Array[Dictionary], returned_count: int, total_count: int)
 		var title := Label.new()
 		title.text = Locale.t(String(entry.get("swimmer_label", "Swimmer")))
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title.add_theme_font_size_override("font_size", 18)
+		title.add_theme_font_size_override("font_size", 17)
 		top_row.add_child(title)
 
 		var badge := Label.new()
 		var status_info := _status_text_and_color(entry)
 		badge.text = status_info["text"]
 		badge.add_theme_color_override("font_color", status_info["color"])
-		badge.add_theme_font_size_override("font_size", 16)
+		badge.add_theme_font_size_override("font_size", 15)
 		top_row.add_child(badge)
 
 		var note := Label.new()
 		note.text = _note_text(entry)
 		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		note.add_theme_color_override("font_color", Color(0.84, 0.92, 0.94, 0.92))
-		note.add_theme_font_size_override("font_size", 15)
+		note.add_theme_font_size_override("font_size", 14)
 		row_box.add_child(note)
 
 		_entries_box.add_child(panel)

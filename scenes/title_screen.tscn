@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/title_screen.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://scenes/pool_environment.tscn" id="2_pool"]
 [ext_resource type="PackedScene" path="res://scenes/ui/settings_menu.tscn" id="3_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/credits_overlay.tscn" id="6_credits"]
 [ext_resource type="Texture2D" path="res://assets/branding/afternoon-at-the-pool.png" id="4_icon"]
 [ext_resource type="Theme" path="res://scenes/ui/pool_menu_theme.tres" id="5_theme"]
 
@@ -68,6 +69,11 @@ unique_name_in_owner = true
 layout_mode = 2
 text = "Settings"
 
+[node name="CreditsButton" type="Button" parent="Menu/Card/Content/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Credits"
+
 [node name="QuitButton" type="Button" parent="Menu/Card/Content/Buttons"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -117,5 +123,9 @@ layout_mode = 2
 text = "Cancel"
 
 [node name="SettingsMenu" parent="Menu" instance=ExtResource("3_settings")]
+unique_name_in_owner = true
+visible = false
+
+[node name="CreditsOverlay" parent="Menu" instance=ExtResource("6_credits")]
 unique_name_in_owner = true
 visible = false

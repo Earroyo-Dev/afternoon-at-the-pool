@@ -19,8 +19,10 @@ func _ready() -> void:
 	%ConfirmNewSwimButton.pressed.connect(_confirm_new_swim)
 	%CancelNewSwimButton.pressed.connect(_cancel_new_swim)
 	%SettingsButton.pressed.connect(_open_settings)
+	%CreditsButton.pressed.connect(_open_credits)
 	%QuitButton.pressed.connect($PoolEnvironment/PoolAmbience.quit_game)
 	%SettingsMenu.closed.connect(_return_from_settings)
+	%CreditsOverlay.closed.connect(_return_from_credits)
 	GameSettings.changed.connect(_refresh_locale)
 	_refresh_save_ui()
 	_refresh_locale()
@@ -32,7 +34,7 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if %SettingsMenu.is_visible_in_tree():
+	if %SettingsMenu.is_visible_in_tree() or %CreditsOverlay.is_visible_in_tree():
 		return
 	if %ConfirmNewSwimCard.visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
@@ -65,6 +67,7 @@ func _refresh_locale() -> void:
 	%ContinueButton.text = Locale.t("Continue")
 	%PlayButton.text = Locale.t("New swim") if has_save else Locale.t("Play")
 	%SettingsButton.text = Locale.t("Settings")
+	%CreditsButton.text = Locale.t("Credits")
 	%QuitButton.text = Locale.t("Quit")
 	$Menu/ConfirmNewSwimCard/Content/Heading.text = Locale.t("Start a new swim?")
 	$Menu/ConfirmNewSwimCard/Content/Body.text = Locale.t("This clears your saved progress. Settings are kept.")
@@ -81,6 +84,17 @@ func _open_settings() -> void:
 func _return_from_settings() -> void:
 	%Card.show()
 	%SettingsButton.grab_focus()
+
+
+func _open_credits() -> void:
+	%Card.hide()
+	%ConfirmNewSwimCard.hide()
+	%CreditsOverlay.open()
+
+
+func _return_from_credits() -> void:
+	%Card.show()
+	%CreditsButton.grab_focus()
 
 
 func _on_play_or_new_swim_pressed() -> void:

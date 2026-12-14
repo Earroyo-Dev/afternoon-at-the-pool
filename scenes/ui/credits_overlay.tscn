@@ -1,0 +1,126 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/credits_overlay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://scenes/ui/pool_menu_theme.tres" id="2_theme"]
+
+[node name="CreditsOverlay" type="Control" groups=["menu_audio"]]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.06, 0.08, 0.68)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(580, 0)
+
+[node name="Content" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CreditsHeading" type="Label" parent="Center/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Credits"
+
+[node name="CreatedBlock" type="VBoxContainer" parent="Center/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="RoleCreated" type="Label" parent="Center/Card/Content/CreatedBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "Created by"
+
+[node name="ValueCreated" type="Label" parent="Center/Card/Content/CreatedBlock"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Emmanuel Arroyo"
+
+[node name="EngineBlock" type="VBoxContainer" parent="Center/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="RoleEngine" type="Label" parent="Center/Card/Content/EngineBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "Engine"
+
+[node name="ValueEngine" type="Label" parent="Center/Card/Content/EngineBlock"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Godot Engine 4.7.2 (GDScript)"
+
+[node name="MusicBlock" type="VBoxContainer" parent="Center/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="RoleMusic" type="Label" parent="Center/Card/Content/MusicBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "Pool music (CC0 1.0)"
+
+[node name="ValueMusic" type="Label" parent="Center/Card/Content/MusicBlock"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Chill Lofi Inspired — omfgdude (OpenGameArt)"
+
+[node name="AudioBlock" type="VBoxContainer" parent="Center/Card/Content"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="RoleAudio" type="Label" parent="Center/Card/Content/AudioBlock"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.92, 0.95, 1)
+theme_override_font_sizes/font_size = 16
+text = "Ambience, water & UI audio (CC0 1.0)"
+
+[node name="ValueAudio" type="Label" parent="Center/Card/Content/AudioBlock"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Kenney, Félix Blume, Sara Lana, richardemoore, tbsounddesigns"
+autowrap_mode = 3
+
+[node name="CreditsFooter" type="Label" parent="Center/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.72, 1)
+theme_override_font_sizes/font_size = 17
+text = "Thank you for spending an afternoon at the pool."
+horizontal_alignment = 1
+
+[node name="CreditsBackButton" type="Button" parent="Center/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+size_flags_horizontal = 4
+text = "Back"
