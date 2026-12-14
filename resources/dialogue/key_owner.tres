@@ -6,6 +6,6 @@
 script = ExtResource("1_dialogue")
 speaker_name = "Swimmer"
 hint_line = "My locker key slipped off my wrist by the southwest ladder."
-carrying_line = "Hey—is that my green wrist coil?"
+carrying_line = "Hey—is that my locker key on the green band?"
 returned_line = "My locker key! Thank you—I was worried I'd have to walk home in my swimsuit!"
-after_return_line = "Keeping this wrist coil double-looped—oh, I saw something turquoise sink right under the orange float!"
+after_return_line = "Keeping my locker key double-looped—oh, I saw a painted seashell sink near the orange float!"

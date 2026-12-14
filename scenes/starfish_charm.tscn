@@ -50,8 +50,8 @@ radius = 2.0
 script = ExtResource("1_script")
 encounter_id = &"starfish_charm"
 item_name = "Silver starfish"
-description = "A silver starfish charm with a tiny pearl at the center."
-handover_prompt = "Press E / X to give the starfish charm"
+description = "A silver starfish with a tiny pearl at the center."
+handover_prompt = "Press E / X to give the silver starfish"
 
 [node name="Model" type="Node3D" parent="."]
 scale = Vector3(1.45, 1.45, 1.45)

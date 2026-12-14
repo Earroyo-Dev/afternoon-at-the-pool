@@ -95,6 +95,12 @@ func _physics_process(delta: float) -> void:
 	yaw -= look.x * stick_speed * delta
 	pitch = clampf(pitch - _vertical_delta(look.y) * stick_speed * delta, MIN_PITCH, MAX_PITCH)
 
+	# Keep a clean side-rear view while climbing and jumping off the diving board.
+	if target.has_method("is_diving_from_board") and target.is_diving_from_board():
+		var follow := 1.0 - exp(-4.5 * delta)
+		yaw = lerp_angle(yaw, PI * 0.34, follow)
+		pitch = lerpf(pitch, -0.22, follow)
+
 	var desired_pivot := target.global_position + Vector3.UP * PIVOT_HEIGHT
 	_pivot = _pivot.lerp(desired_pivot, 1.0 - exp(-FOLLOW_SPEED * delta))
 	_place_camera()
