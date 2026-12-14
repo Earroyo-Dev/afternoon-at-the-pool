@@ -1,19 +1,23 @@
 extends Node
-## Plays through the discovery encounter with simulated input and saves a
-## screenshot at each step. Run with:
+## Plays through both lost-treasure encounters (red goggles and fish bracelet)
+## with simulated input and saves screenshots at key beats. Run with:
 ##   godot --path . --always-on-top -- --autotest --shots=/some/folder
 ## Keep the window visible: a hidden window may stop drawing and stall the run.
 ## This replaces neither a human playtest nor the issue's acceptance checks.
 
 var _shots_dir := "user://autotest"
-var _approached := false
+var _bracelet_approached := false
+var _goggles_approached := false
 var _swim_cues: Array[StringName] = []
 var _encounter_cues: Array[StringName] = []
 
 @onready var _main: Node3D = get_parent()
-@onready var _bracelet: Node3D = _main.get_node("Bracelet")
-@onready var _glint_audio: AudioStreamPlayer3D = _bracelet.get_node("GlintAudio")
-@onready var _owner: Node3D = _main.get_node("PoolEnvironment/BraceletOwner")
+@onready var _bracelet: LostItem = _main.get_node("Bracelet")
+@onready var _bracelet_glint_audio: AudioStreamPlayer3D = _bracelet.get_node("GlintAudio")
+@onready var _goggles: LostItem = _main.get_node("Goggles")
+@onready var _goggles_glint_audio: AudioStreamPlayer3D = _goggles.get_node("GlintAudio")
+@onready var _bracelet_owner: PoolsideOwner = _main.get_node("PoolEnvironment/BraceletOwner")
+@onready var _goggles_owner: PoolsideOwner = _main.get_node("PoolEnvironment/GogglesOwner")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
 @onready var _ambience: Node = _main.get_node("PoolEnvironment/PoolAmbience")
@@ -21,6 +25,7 @@ var _encounter_cues: Array[StringName] = []
 @onready var _ambience_underwater: AudioStreamPlayer = _ambience.get_node("Underwater")
 @onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
 @onready var _prompt_label: Label = _main.get_node("HUD/PromptLabel")
+@onready var _progress_label: Label = _main.get_node("HUD/ProgressLabel")
 @onready var _carrying_label: Label = _main.get_node("HUD/CarryingLabel")
 @onready var _encounter_complete: Control = _main.get_node("HUD/EncounterComplete")
 
@@ -32,7 +37,8 @@ func _ready() -> void:
 		if arg.begins_with("--shots="):
 			_shots_dir = arg.trim_prefix("--shots=")
 	DirAccess.make_dir_recursive_absolute(_shots_dir)
-	_bracelet.swimmer_approached.connect(func() -> void: _approached = true)
+	_bracelet.swimmer_approached.connect(func() -> void: _bracelet_approached = true)
+	_goggles.swimmer_approached.connect(func() -> void: _goggles_approached = true)
 	_swimmer.get_node("SwimmerAudio").cue_played.connect(func(cue: StringName) -> void: _swim_cues.append(cue))
 	_main.encounter_cue_played.connect(func(cue: StringName) -> void: _encounter_cues.append(cue))
 	_run.call_deferred()
@@ -42,8 +48,12 @@ func _run() -> void:
 	if not _check_audio_settings():
 		_ambience.quit_game(1)
 		return
-	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking":
+	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking" or SaveGame.get_encounter_state(&"red_goggles") != "looking":
 		push_error("Expected autotest to start with no saved progress.")
+		_ambience.quit_game(1)
+		return
+	if not _progress_label.visible or _progress_label.text != "Returned: 0 / 2":
+		push_error("Expected initial ProgressLabel 'Returned: 0 / 2', got '%s'." % _progress_label.text)
 		_ambience.quit_game(1)
 		return
 	await _wait(1.0)
@@ -56,119 +66,173 @@ func _run() -> void:
 		return
 	await _shot("01_start_surface")
 
-	# Swim at the surface to the girl beside the diving board for her hint.
-	await _hold(["move_forward"], 5.5)
-	await _hold(["move_forward", "move_left"], 1.35)
-	await _hold(["move_forward"], 0.75)
-	await _wait(0.25)
+	# 1. Swim to the east-edge swimmer for his red goggles hint.
+	if not await _swim_to_xz(5.15, 3.2):
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = -PI * 0.48
+	await _wait(0.35)
 	if not _swim_cues.has(&"stroke"):
 		push_error("Expected strokes during the surface swim.")
 		_ambience.quit_game(1)
 		return
-	await _shot("02_owner_hint")
-	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
-		push_error("Expected poolside owner hint at surface before pickup, got: '%s'" % _discovery_label.text)
+	await _shot("02_goggles_owner_hint")
+	if not _goggles_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "My red goggles slipped off out in this lane—I can't see a thing in this glare.":
+		push_error("Expected east swimmer hint at surface, got: '%s'" % _discovery_label.text)
 		_ambience.quit_game(1)
 		return
 
-	# Steer back-right toward the center lane under the diving board and dive.
-	await _hold(["move_back", "move_right"], 1.25)
-	await _hold(["dive"], 0.35)
-	await _shot("03_going_under")
-
-	await _hold(["dive", "move_forward"], 0.65)
-	await _hold(["dive"], 1.1)
-	await _wait(0.6)
-	if not _check_ambience("04_at_bracelet", true):
+	# 2. Swim over the red goggles and dive down.
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(3.8, 1.8):
+		_ambience.quit_game(1)
+		return
+	if not await _dive_to_y(-3.0):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.45)
+	if not _check_ambience("03_at_goggles", true):
 		_ambience.quit_game(1)
 		return
 	if _swim_cues.count(&"dive") != 1 or _swim_cues.has(&"resurface"):
-		push_error("Expected one dive splash before reaching the bracelet.")
+		push_error("Expected one dive splash before reaching the goggles.")
 		_ambience.quit_game(1)
 		return
-	if not _glint_audio.playing:
-		push_error("Expected Bracelet/GlintAudio to play while approaching the bracelet.")
+	if not _goggles_glint_audio.playing or not _goggles_approached or _prompt_label.text == "":
+		push_error("Expected goggles recognition prompt and glint audio before pickup.")
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST audio 04_at_bracelet_glint playing=%s" % _glint_audio.playing)
-	await _shot("04_at_bracelet")
-	if not _approached or _prompt_label.text == "" or _carrying_label.visible:
-		push_error("Expected bracelet recognition prompt before pickup.")
-		_ambience.quit_game(1)
-		return
+	await _shot("03_at_goggles")
 	if not await _check_pause():
 		_ambience.quit_game(1)
 		return
 
-	# Tap interact twice rapidly to verify pickup and duplicate-press safety.
+	# Pick up red goggles (double-tap for duplicate-press safety).
 	await _tap_action("interact")
 	await _tap_action("interact")
-	await _wait(0.2)
-	await _shot("05_picked_up")
-	if not _bracelet.is_collected() or _bracelet.visible or not _carrying_label.visible or _prompt_label.text != "":
-		push_error("Bracelet pickup did not update floor and HUD state cleanly.")
+	await _wait(0.25)
+	await _shot("04_goggles_picked_up")
+	if not _goggles.is_collected() or _goggles.visible or _goggles_glint_audio.playing:
+		push_error("Goggles pickup did not hide floor item and stop glint audio.")
 		_ambience.quit_game(1)
 		return
-	if _glint_audio.playing or _encounter_cues.count(&"pickup") != 1:
-		push_error("Expected glint audio to stop and pickup chime to play once, got playing=%s count=%d" % [
-			_glint_audio.playing, _encounter_cues.count(&"pickup"),
-		])
+	if not _carrying_label.visible or _carrying_label.text != "Carrying: Red goggles" or _encounter_cues.count(&"pickup") != 1:
+		push_error("Unexpected carrying HUD or pickup cues after goggles pickup: '%s'" % _carrying_label.text)
 		_ambience.quit_game(1)
 		return
-	if not _check_saved_state("carrying"):
+	if not _check_saved_state(&"red_goggles", "carrying"):
 		_ambience.quit_game(1)
 		return
 	if PoolMusic.get_track_volume_db() > PoolMusic.BASE_VOLUME_DB - PoolMusic.UNDERWATER_ATTENUATION_DB - 2.0:
 		push_error("Expected PoolMusic to duck briefly on pickup chime, got %.2f dB." % PoolMusic.get_track_volume_db())
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST audio 05_picked_up glint_playing=%s pickup_cues=%d music_db=%.1f" % [
-		_glint_audio.playing, _encounter_cues.count(&"pickup"), PoolMusic.get_track_volume_db(),
+	print("AUTOTEST audio 04_goggles_picked_up glint_playing=%s pickup_cues=%d music_db=%.1f" % [
+		_goggles_glint_audio.playing, _encounter_cues.count(&"pickup"), PoolMusic.get_track_volume_db(),
 	])
 
+	# Rise back to the surface and return the red goggles.
 	_rig.pitch = -0.3
-	await _hold(["rise"], 1.3)
-	await _shot("05b_coming_up")
-
-	await _hold(["rise"], 1.5)
-	await _hold(["move_forward", "move_left"], 1.25)
-	await _hold(["move_forward"], 0.5)
-	await _wait(0.3)
-	if not _check_ambience("06_owner_carrying", false):
+	if not await _rise_to_surface():
+		_ambience.quit_game(1)
+		return
+	if not await _swim_to_xz(5.15, 3.2):
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = -PI * 0.48
+	await _wait(0.45)
+	if not _check_ambience("05_goggles_carrying", false):
 		_ambience.quit_game(1)
 		return
 	if _swim_cues.count(&"resurface") != 1 or not _swim_cues.has(&"bubbles"):
 		push_error("Expected an underwater bubble cue and one surfacing splash.")
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST swimmer_audio strokes=%d dive=%d bubbles=%d resurface=%d" % [
-		_swim_cues.count(&"stroke"), _swim_cues.count(&"dive"),
-		_swim_cues.count(&"bubbles"), _swim_cues.count(&"resurface"),
-	])
-	await _shot("06_owner_carrying")
-	if not _owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or _prompt_label.text == "" or not _carrying_label.visible:
-		push_error("Expected carrying dialogue and handover prompt beside owner, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
+	if not _goggles_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Wait—are those my red goggles?" or _prompt_label.text == "":
+		push_error("Expected goggles carrying dialogue and prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
 		_ambience.quit_game(1)
 		return
 
-	# Tap interact twice rapidly to hand over the bracelet and check duplicate-press safety.
 	await _tap_action("interact")
 	await _tap_action("interact")
 	await _wait(0.35)
-	await _shot("07_bracelet_returned")
-	if not _owner.has_bracelet_returned() or _carrying_label.visible or _prompt_label.text != "" or _discovery_label.text == "":
-		push_error("Bracelet handover did not update owner reaction and HUD state cleanly.")
+	await _shot("05_goggles_returned")
+	if not _goggles_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 1 / 2" or _encounter_complete.visible:
+		push_error("Goggles handover did not update owner/HUD cleanly or opened EncounterComplete early.")
 		_ambience.quit_game(1)
 		return
-	if _encounter_cues.count(&"return") != 1 or _encounter_cues.count(&"complete") != 0:
-		push_error("Expected one return chime and no completion flourish yet.")
-		_ambience.quit_game(1)
-		return
-	if not _check_saved_state("returned"):
+	if not _check_saved_state(&"red_goggles", "returned"):
 		_ambience.quit_game(1)
 		return
 
-	# Pause during the reaction beat and confirm the completion card waits while paused.
+	# 3. Swim to the north poolside girl for her bracelet hint.
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(-2.4, -11.4):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.3)
+	await _shot("06_bracelet_owner_hint")
+	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "It slipped off when I jumped in.":
+		push_error("Expected bracelet owner hint at surface, got: '%s'" % _discovery_label.text)
+		_ambience.quit_game(1)
+		return
+
+	# 4. Dive under the diving board to pick up the fish bracelet.
+	if not await _swim_to_xz(0.3, -10.4):
+		_ambience.quit_game(1)
+		return
+	if not await _dive_to_y(-3.0):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.3)
+	if not _bracelet_glint_audio.playing or not _bracelet_approached or _prompt_label.text == "":
+		push_error("Expected bracelet recognition prompt and glint audio before pickup.")
+		_ambience.quit_game(1)
+		return
+	await _shot("07_at_bracelet")
+
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.2)
+	if not _bracelet.is_collected() or _bracelet.visible or _bracelet_glint_audio.playing or _carrying_label.text != "Carrying: Fish bracelet":
+		push_error("Bracelet pickup did not update floor and HUD cleanly.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state(&"fish_bracelet", "carrying"):
+		_ambience.quit_game(1)
+		return
+
+	# 5. Return the fish bracelet to complete both encounters.
+	_rig.pitch = -0.3
+	if not await _rise_to_surface():
+		_ambience.quit_game(1)
+		return
+	if not await _swim_to_xz(-2.4, -11.4):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.3)
+	if not _bracelet_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Did you find my fish?" or _prompt_label.text == "":
+		push_error("Expected bracelet carrying dialogue and handover prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
+		_ambience.quit_game(1)
+		return
+
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.35)
+	await _shot("08_bracelet_returned")
+	if not _bracelet_owner.has_bracelet_returned() or _carrying_label.visible or _progress_label.text != "Returned: 2 / 2":
+		push_error("Bracelet handover did not update owner and progress HUD cleanly.")
+		_ambience.quit_game(1)
+		return
+	if _encounter_cues.count(&"return") != 2 or _encounter_cues.count(&"complete") != 0:
+		push_error("Expected two return chimes and no completion flourish yet.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state(&"fish_bracelet", "returned"):
+		_ambience.quit_game(1)
+		return
+
+	# Pause during the final 1.8 s beat and confirm EncounterComplete waits while paused.
 	await _tap_action("pause")
 	if not get_tree().paused:
 		push_error("Pause failed during post-return reaction beat.")
@@ -182,43 +246,107 @@ func _run() -> void:
 	await _tap_action("pause")
 
 	await _wait(1.7)
-	await _shot("08_encounter_complete")
+	await _shot("09_all_treasures_returned")
 	var return_button: Button = _encounter_complete.get_node("%ReturnToTitleButton")
-	if not _encounter_complete.visible or not return_button.has_focus():
-		push_error("EncounterComplete card did not open with ReturnToTitleButton focused.")
+	var heading: Label = _encounter_complete.get_node("Card/Content/Heading")
+	if not _encounter_complete.visible or not return_button.has_focus() or heading.text != "All treasures returned":
+		push_error("EncounterComplete card did not open with 'All treasures returned' and ReturnToTitleButton focused.")
 		_ambience.quit_game(1)
 		return
 	if _encounter_cues.count(&"complete") != 1:
 		push_error("Expected completion flourish once when EncounterComplete opened, got %d" % _encounter_cues.count(&"complete"))
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST audio 08_encounter_complete pickup=%d return=%d complete=%d" % [
+	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [
 		_encounter_cues.count(&"pickup"),
 		_encounter_cues.count(&"return"),
 		_encounter_cues.count(&"complete"),
 	])
-
-	print("AUTOTEST bracelet_recognized=%s picked_up=%s bracelet_returned=%s encounter_complete=%s fps=%d" % [
-		_approached,
-		_bracelet.is_collected(),
-		_owner.has_bracelet_returned(),
+	print("AUTOTEST swimmer_audio strokes=%d dive=%d bubbles=%d resurface=%d" % [
+		_swim_cues.count(&"stroke"), _swim_cues.count(&"dive"),
+		_swim_cues.count(&"bubbles"), _swim_cues.count(&"resurface"),
+	])
+	print("AUTOTEST goggles_returned=%s bracelet_returned=%s progress='%s' encounter_complete=%s fps=%d" % [
+		_goggles_owner.has_item_returned(),
+		_bracelet_owner.has_bracelet_returned(),
+		_progress_label.text,
 		_encounter_complete.visible,
 		Engine.get_frames_per_second(),
 	])
 	_ambience.quit_game()
 
 
-## Check that SaveGame persisted the expected state on its isolated save path.
-func _check_saved_state(expected: String) -> bool:
-	if not SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != expected:
-		push_error("Expected SaveGame state '%s', got '%s'." % [expected, SaveGame.get_encounter_state(&"fish_bracelet")])
+func _swim_to_xz(target_x: float, target_z: float, tolerance: float = 0.4, max_seconds: float = 14.0) -> bool:
+	var elapsed := 0.0
+	while elapsed < max_seconds:
+		var pos := _swimmer.global_position
+		var dx := target_x - pos.x
+		var dz := target_z - pos.z
+		if absf(dx) <= tolerance and absf(dz) <= tolerance:
+			_release_move_actions()
+			return true
+		_set_action("move_right", dx > 0.2)
+		_set_action("move_left", dx < -0.2)
+		_set_action("move_back", dz > 0.2)
+		_set_action("move_forward", dz < -0.2)
+		await get_tree().physics_frame
+		elapsed += get_physics_process_delta_time()
+	_release_move_actions()
+	push_error("Timed out swimming to (%.2f, %.2f); ended at %s." % [target_x, target_z, _swimmer.global_position])
+	return false
+
+
+func _dive_to_y(target_y: float, max_seconds: float = 6.0) -> bool:
+	Input.action_press("dive")
+	var elapsed := 0.0
+	while elapsed < max_seconds and _swimmer.global_position.y > target_y:
+		await get_tree().physics_frame
+		elapsed += get_physics_process_delta_time()
+	Input.action_release("dive")
+	if _swimmer.global_position.y > target_y + 0.25:
+		push_error("Timed out diving to y=%.2f; ended at %s." % [target_y, _swimmer.global_position])
+		return false
+	return true
+
+
+func _rise_to_surface(max_seconds: float = 6.0) -> bool:
+	Input.action_press("rise")
+	var elapsed := 0.0
+	while elapsed < max_seconds and not _swimmer.is_at_surface():
+		await get_tree().physics_frame
+		elapsed += get_physics_process_delta_time()
+	Input.action_release("rise")
+	if not _swimmer.is_at_surface():
+		push_error("Timed out rising to surface; ended at %s." % _swimmer.global_position)
+		return false
+	return true
+
+
+func _set_action(action: StringName, pressed: bool) -> void:
+	if pressed and not Input.is_action_pressed(action):
+		Input.action_press(action)
+	elif not pressed and Input.is_action_pressed(action):
+		Input.action_release(action)
+
+
+func _release_move_actions() -> void:
+	for action in [&"move_forward", &"move_back", &"move_left", &"move_right"]:
+		Input.action_release(action)
+
+
+## Check that SaveGame persisted the expected encounter state on its isolated save path.
+func _check_saved_state(encounter_id: StringName, expected: String) -> bool:
+	if not SaveGame.has_save() or SaveGame.get_encounter_state(encounter_id) != expected:
+		push_error("Expected SaveGame state '%s' for '%s', got '%s'." % [
+			expected, encounter_id, SaveGame.get_encounter_state(encounter_id),
+		])
 		return false
 	var cfg := ConfigFile.new()
 	var save_path := SaveGame.get_save_path()
-	if cfg.load(save_path) != OK or cfg.get_value("save", "version", -1) != SaveGame.SAVE_VERSION or cfg.get_value("encounters", "fish_bracelet", "") != expected:
-		push_error("Unexpected save file contents at %s for state '%s'." % [save_path, expected])
+	if cfg.load(save_path) != OK or cfg.get_value("save", "version", -1) != SaveGame.SAVE_VERSION or cfg.get_value("encounters", String(encounter_id), "") != expected:
+		push_error("Unexpected save file contents at %s for '%s'='%s'." % [save_path, encounter_id, expected])
 		return false
-	print("AUTOTEST save fish_bracelet=%s path=%s" % [expected, save_path])
+	print("AUTOTEST save %s=%s path=%s" % [encounter_id, expected, save_path])
 	return true
 
 
@@ -318,9 +446,9 @@ func _check_pause() -> bool:
 	var position_before := _swimmer.global_position
 	var cues_before := _swim_cues.size()
 	await _wait(0.25)
-	if not _check_ambience("04b_paused", true, true):
+	if not _check_ambience("03b_paused", true, true):
 		return false
-	await _shot("04b_paused")
+	await _shot("03b_paused")
 	if _swim_cues.size() != cues_before:
 		push_error("A swimmer cue played while paused.")
 		return false
@@ -343,14 +471,6 @@ func _tap_action(action: StringName) -> void:
 	event.pressed = false
 	get_viewport().push_input(event, true)
 	await get_tree().process_frame
-
-
-func _hold(actions: Array, seconds: float) -> void:
-	for action in actions:
-		Input.action_press(action)
-	await _wait(seconds)
-	for action in actions:
-		Input.action_release(action)
 
 
 func _wait(seconds: float) -> void:

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncounterDialogue" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/encounter_dialogue.gd" id="1_dialogue"]
+
+[resource]
+script = ExtResource("1_dialogue")
+speaker_name = "Swimmer"
+hint_line = "My red goggles slipped off out in this lane—I can't see a thing in this glare."
+carrying_line = "Wait—are those my red goggles?"
+returned_line = "My red goggles! Now I can actually see underwater again—thank you!"
+after_return_line = "Everything looks twice as bright with these back on."

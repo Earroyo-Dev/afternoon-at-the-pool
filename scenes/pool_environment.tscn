@@ -3,6 +3,7 @@
 [ext_resource type="Shader" uid="uid://dqg10c1jvfa22" path="res://shaders/tiles.gdshader" id="5_tiles"]
 [ext_resource type="Shader" uid="uid://s01jnemvubxw" path="res://shaders/water.gdshader" id="6_water"]
 [ext_resource type="PackedScene" path="res://scenes/bracelet_owner.tscn" id="7_owner"]
+[ext_resource type="PackedScene" path="res://scenes/goggles_owner.tscn" id="11_goggles_owner"]
 [ext_resource type="Script" path="res://scripts/audio/pool_ambience.gd" id="8_ambience"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience_surface.wav" id="9_surface"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience_underwater.wav" id="10_underwater"]
@@ -118,6 +119,9 @@ mesh = SubResource("water_plane")
 
 [node name="BraceletOwner" parent="." instance=ExtResource("7_owner")]
 transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.9781476, -2.4, 0.3, -12.7)
+
+[node name="GogglesOwner" parent="." instance=ExtResource("11_goggles_owner")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.35, 0.3, 3.2)
 
 [node name="PoolAmbience" type="Node" parent="."]
 process_mode = 3
