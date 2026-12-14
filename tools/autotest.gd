@@ -118,7 +118,13 @@ func _run() -> void:
 	if not _check_saved_state("carrying"):
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST audio 05_picked_up glint_playing=%s pickup_cues=%d" % [_glint_audio.playing, _encounter_cues.count(&"pickup")])
+	if PoolMusic.get_track_volume_db() > PoolMusic.BASE_VOLUME_DB - PoolMusic.UNDERWATER_ATTENUATION_DB - 2.0:
+		push_error("Expected PoolMusic to duck briefly on pickup chime, got %.2f dB." % PoolMusic.get_track_volume_db())
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST audio 05_picked_up glint_playing=%s pickup_cues=%d music_db=%.1f" % [
+		_glint_audio.playing, _encounter_cues.count(&"pickup"), PoolMusic.get_track_volume_db(),
+	])
 
 	_rig.pitch = -0.3
 	await _hold(["rise"], 1.3)
@@ -218,7 +224,7 @@ func _check_saved_state(expected: String) -> bool:
 
 ## Check the loaded settings without writing to the player's preferences.
 func _check_audio_settings() -> bool:
-	var sends := {&"World": &"Master", &"Ambience": &"World", &"Effects": &"World", &"UI": &"Master"}
+	var sends := {&"World": &"Master", &"Ambience": &"World", &"Effects": &"World", &"UI": &"Master", &"Music": &"Master"}
 	for bus_name: StringName in sends:
 		var bus := AudioServer.get_bus_index(bus_name)
 		if bus < 0 or AudioServer.get_bus_send(bus) != sends[bus_name]:
@@ -233,7 +239,23 @@ func _check_audio_settings() -> bool:
 		push_error("Expected an open sound at the start of the swim.")
 		return false
 
-	var volumes := {&"Master": GameSettings.master_volume, &"Ambience": GameSettings.ambience_volume, &"Effects": GameSettings.effects_volume}
+	var music := AudioServer.get_bus_index(&"Music")
+	if AudioServer.get_bus_effect_count(music) != 1 or AudioServer.get_bus_effect(music, 0) is not AudioEffectLowPassFilter:
+		push_error("Expected an underwater low-pass filter on the Music bus.")
+		return false
+	if AudioServer.is_bus_effect_enabled(music, 0):
+		push_error("Expected an open music tone at the start of the swim.")
+		return false
+	if not PoolMusic.is_playing():
+		push_error("Expected PoolMusic to be playing at startup.")
+		return false
+
+	var volumes := {
+		&"Master": GameSettings.master_volume,
+		&"Music": GameSettings.music_volume,
+		&"Ambience": GameSettings.ambience_volume,
+		&"Effects": GameSettings.effects_volume,
+	}
 	for bus_name: StringName in volumes:
 		var bus := AudioServer.get_bus_index(bus_name)
 		var volume: float = volumes[bus_name]
@@ -243,8 +265,8 @@ func _check_audio_settings() -> bool:
 		if volume > 0.0 and not is_equal_approx(AudioServer.get_bus_volume_db(bus), linear_to_db(volume)):
 			push_error("Unexpected volume for the %s audio bus." % bus_name)
 			return false
-	print("AUTOTEST audio settings master=%.2f ambience=%.2f effects=%.2f routing=ok" % [
-		GameSettings.master_volume, GameSettings.ambience_volume, GameSettings.effects_volume,
+	print("AUTOTEST audio settings master=%.2f music=%.2f ambience=%.2f effects=%.2f routing=ok" % [
+		GameSettings.master_volume, GameSettings.music_volume, GameSettings.ambience_volume, GameSettings.effects_volume,
 	])
 	return true
 
@@ -253,6 +275,22 @@ func _check_ambience(step: String, underwater: bool, paused: bool = false) -> bo
 	var world := AudioServer.get_bus_index(&"World")
 	if AudioServer.is_bus_effect_enabled(world, 0) != underwater:
 		push_error("Unexpected underwater filter state at %s." % step)
+		return false
+
+	var music := AudioServer.get_bus_index(&"Music")
+	if AudioServer.is_bus_effect_enabled(music, 0) != underwater:
+		push_error("Unexpected music underwater filter state at %s." % step)
+		return false
+	if not PoolMusic.is_playing():
+		push_error("Expected PoolMusic to stay playing at %s." % step)
+		return false
+	var expected_music_db: float = PoolMusic.BASE_VOLUME_DB \
+		- (PoolMusic.UNDERWATER_ATTENUATION_DB if underwater else 0.0) \
+		- (PoolMusic.PAUSE_ATTENUATION_DB if paused else 0.0)
+	if absf(PoolMusic.get_track_volume_db() - expected_music_db) > 0.2:
+		push_error("Unexpected music attenuation at %s: got %.2f dB, expected %.2f dB." % [
+			step, PoolMusic.get_track_volume_db(), expected_music_db,
+		])
 		return false
 
 	var dominant := _ambience_underwater if underwater else _ambience_surface
@@ -265,7 +303,9 @@ func _check_ambience(step: String, underwater: bool, paused: bool = false) -> bo
 		push_error("Unexpected ambience mix or pause attenuation at %s." % step)
 		return false
 
-	print("AUTOTEST audio %s underwater=%s ambience_db=%.1f" % [step, underwater, dominant.volume_db])
+	print("AUTOTEST audio %s underwater=%s ambience_db=%.1f music_db=%.1f" % [
+		step, underwater, dominant.volume_db, PoolMusic.get_track_volume_db(),
+	])
 	return true
 
 

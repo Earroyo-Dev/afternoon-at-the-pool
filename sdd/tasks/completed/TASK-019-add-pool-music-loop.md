@@ -3,11 +3,11 @@
 **Feature**: FEAT-006 — Pool music
 **Spec**: `sdd/specs/pool-music.spec.md`
 **Issue**: #37
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-018
-**Assigned-to**: unassigned
+**Assigned-to**: antigravity
 
 ---
 
@@ -107,13 +107,13 @@ func _check_ambience(step: String, underwater: bool, paused: bool = false) -> bo
 
 ## Acceptance criteria
 
-- [ ] Owner-approved CC0 1.0 track is imported as `assets/audio/music_afternoon.ogg` with seamless `loop=true` and documented in `CREDITS.md`.
-- [ ] `PoolMusic` plays continuously across `TitleScreen` and `Main` with no restart or cut on **Play**, **Continue**, **New swim**, or **Return to title**.
-- [ ] Going underwater enables `Music` bus effect `0` (low-pass) and softens level smoothly; resurfacing or returning to title restores open tone.
-- [ ] Pausing ducks music smoothly by `6 dB`; encounter chimes briefly duck music by `4 dB`; setting **Music volume** to `0%` mutes music cleanly.
-- [ ] Quitting from title, pause, or window close drains cleanly with zero Godot audio shutdown warnings.
-- [ ] `godot --headless --path . --import`, source `--autotest`, and exported Linux binary `--autotest` all pass on Ubuntu at ~60 FPS on Intel Iris 540.
-- [ ] `README.md` documents background music, **Music volume**, and Milestone #5 (*Pool Music*).
+- [x] Owner-approved CC0 1.0 track is imported as `assets/audio/music_afternoon.ogg` with seamless `loop=true` and documented in `CREDITS.md`.
+- [x] `PoolMusic` plays continuously across `TitleScreen` and `Main` with no restart or cut on **Play**, **Continue**, **New swim**, or **Return to title**.
+- [x] Going underwater enables `Music` bus effect `0` (low-pass) and softens level smoothly; resurfacing or returning to title restores open tone.
+- [x] Pausing ducks music smoothly by `6 dB`; encounter chimes briefly duck music by `4 dB`; setting **Music volume** to `0%` mutes music cleanly.
+- [x] Quitting from title, pause, or window close drains cleanly with zero Godot audio shutdown warnings.
+- [x] `godot --headless --path . --import`, source `--autotest`, and exported Linux binary `--autotest` all pass on Ubuntu at ~60 FPS on Intel Iris 540.
+- [x] `README.md` documents background music, **Music volume**, and Milestone #5 (*Pool Music*).
 
 ---
 
@@ -142,10 +142,13 @@ func _check_ambience(step: String, underwater: bool, paused: bool = false) -> bo
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
-**Playtest results**: what was tried and what was observed
-**Deviations from the spec**: none | <describe>
+**Completed by**: antigravity
+**Date**: 2026-12-14
+**Commits**: see PR for `feat/TASK-019-add-pool-music-loop`
+**Playtest results**:
+- Prepared approved CC0 1.0 source (`ChillLofi.ogg` by *omfgdude*) trimmed to `1.90 s–122.40 s` (`120.50 s`) with gentle boundary fades and clean PCM→Vorbis re-encode (`1.7 MiB`, 44.1 kHz stereo, zero `ffmpeg`/`ffprobe` warnings, `loop=true` in `assets/audio/music_afternoon.ogg.import`).
+- `godot --headless --path . --import` exited `0` with no errors.
+- Continuity probe on Ubuntu (`Vulkan 1.4 Forward+`, Intel Iris 540) verified `loop=true`, uninterrupted playback across `TitleScreen` → `Main` → `TitleScreen` (`0.69 s` → `1.08 s` → `1.49 s`), and clean quit with zero warnings.
+- Full `--autotest` passed at **60 FPS** from both source and exported standalone Linux binary (`build/linux/afternoon-at-the-pool.x86_64`, `75 MiB`), asserting `Music` bus routing/volume (`0.70`), surface gain (`-10.0 dB`), underwater softening + low-pass (`-12.5 dB`), pause ducking (`-18.5 dB`), pickup chime ducking (`-16.5 dB`), surface recovery (`-10.0 dB`), zero exit warnings, and inspected screenshots (`04_at_bracelet.png`, `08_encounter_complete.png`).
+- Human check remaining: listen on Ubuntu speakers across title, swim, dive, pause, chimes, loop wrap, and **Music volume** slider to confirm pleasant musical balance.
+**Deviations from the spec**: none.

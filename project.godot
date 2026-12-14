@@ -25,6 +25,7 @@ InputActions="*res://scripts/input_actions.gd"
 GameSettings="*res://scripts/game_settings.gd"
 SaveGame="*res://scripts/save_game.gd"
 UiSounds="*res://scripts/ui_sounds.gd"
+PoolMusic="*res://scripts/pool_music.gd"
 
 [display]
 
