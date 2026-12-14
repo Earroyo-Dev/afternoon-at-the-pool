@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-013
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #12 — *Pool Journal & Fourth Swimmer*
 **Verified against**: commit 66ef679
 
@@ -38,6 +38,6 @@ With three swimmers already around the pool and a fourth planned, players have n
 
 ## 3. Acceptance criteria
 
-- [ ] `StarfishCharm` and `StarfishOwner` integrate cleanly into `Main`, `SaveGame`, `PoolAtmosphere`, and `EncounterComplete` (`Returned: 0 / 4` → `4 / 4`).
-- [ ] `JournalOverlay` opens via `Tab` / Gamepad `Y` during play or via **Journal** in `PauseMenu`, displays accurate live status and hints for all 4 swimmers with zero clipping at 1280×720, and closes cleanly back to play or Pause.
-- [ ] `godot --headless --path . --import` and full 4-encounter `--autotest` (including Journal open/verify/close) pass cleanly with zero warnings.
+- [x] `StarfishCharm` and `StarfishOwner` integrate cleanly into `Main`, `SaveGame`, `PoolAtmosphere`, and `EncounterComplete` (`Returned: 0 / 4` → `4 / 4`).
+- [x] `JournalOverlay` opens via `Tab` / Gamepad `Y` during play or via **Journal** in `PauseMenu`, displays accurate live status and hints for all 4 swimmers with zero clipping at 1280×720, and closes cleanly back to play or Pause.
+- [x] `godot --headless --path . --import` and full 4-encounter `--autotest` (including Journal open/verify/close) pass cleanly with zero warnings.
