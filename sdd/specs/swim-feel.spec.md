@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-009
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #8 — *Swim Feel*
 **Verified against**: commit 7da521d
 
@@ -38,6 +38,6 @@ The player's swimmer currently glides through the water with rigid arms and legs
 
 ## 3. Acceptance criteria
 
-- [ ] Swimmer arms, legs, and subtle torso roll animate smoothly across idle, surface swim, and underwater dive without breaking collision or orientation.
-- [ ] Underwater bubbles, surface wake droplets, and dive/resurface splash bursts trigger accurately and freeze when paused.
-- [ ] `godot --headless --path . --import` and full 2-encounter `--autotest` pass at ~60 FPS on Intel Iris 540 with zero errors or exit warnings; screenshots inspected.
+- [x] Swimmer arms, legs, and subtle torso roll animate smoothly across idle, surface swim, and underwater dive without breaking collision or orientation.
+- [x] Underwater bubbles, surface wake droplets, and dive/resurface splash bursts trigger accurately and freeze when paused.
+- [x] `godot --headless --path . --import` and full 2-encounter `--autotest` pass at ~60 FPS on Intel Iris 540 with zero errors or exit warnings; screenshots inspected.
