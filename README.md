@@ -9,6 +9,7 @@ Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something 
 | Diving to the bracelet | Returning it at the surface |
 | --- | --- |
 | ![Inspecting the lost fish bracelet underwater](docs/screenshots/underwater-bracelet.png) | ![The bracelet returned to its owner by the diving board](docs/screenshots/bracelet-returned.png) |
+| ![Spotting the lost red goggles in the east lane](docs/screenshots/red-goggles.png) | ![Returning the red goggles to the swimmer by the east deck](docs/screenshots/goggles-returned.png) |
 
 ## Development status
 

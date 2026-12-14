@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-007
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #6 — *More Swimmers*
 **Verified against**: commit 61da93c
 
@@ -165,13 +165,13 @@ Unchanged.
 
 ## 5. Acceptance criteria
 
-- [ ] `LostItem` and `PoolsideOwner` provide a clean, reusable multi-encounter architecture with zero regressions to `fish_bracelet`.
-- [ ] A second lost treasure (`red_goggles`, coral-red swimming goggles) rests flush on the east pool floor `(3.8, -3.5, 1.8)` with glint and positional `GlintAudio`.
-- [ ] A second poolside swimmer (`GogglesOwner`) stands on the east deck `(6.35, 0.3, 3.2)` with eye-shading idle animation, authored English `EncounterDialogue` (`.tres`), and goggles-on-forehead returned animation.
-- [ ] Both encounters can be completed in any order (including carrying both items simultaneously); `ProgressLabel` tracks `"Returned: X / 2"`; `EncounterComplete` opens only after all treasures are returned.
-- [ ] `SaveGame` persists and silently restores any combination of `fish_bracelet` and `red_goggles` states across relaunches, and `TitleScreen` reflects every returned swimmer's item.
-- [ ] `godot --headless --path . --import`, graphical save/reload probe, source `--autotest`, and exported Linux binary `--autotest` all pass on Ubuntu at ~60 FPS on Intel Iris 540 with zero exit warnings.
-- [ ] `README.md` documents both lost treasures, both swimmers, and Milestone #6 (*More Swimmers*).
+- [x] `LostItem` and `PoolsideOwner` provide a clean, reusable multi-encounter architecture with zero regressions to `fish_bracelet`.
+- [x] A second lost treasure (`red_goggles`, coral-red swimming goggles) rests flush on the east pool floor `(3.8, -3.5, 1.8)` with glint and positional `GlintAudio`.
+- [x] A second poolside swimmer (`GogglesOwner`) stands on the east deck `(6.35, 0.3, 3.2)` with eye-shading idle animation, authored English `EncounterDialogue` (`.tres`), and goggles-on-forehead returned animation.
+- [x] Both encounters can be completed in any order (including carrying both items simultaneously); `ProgressLabel` tracks `"Returned: X / 2"`; `EncounterComplete` opens only after all treasures are returned.
+- [x] `SaveGame` persists and silently restores any combination of `fish_bracelet` and `red_goggles` states across relaunches, and `TitleScreen` reflects every returned swimmer's item.
+- [x] `godot --headless --path . --import`, graphical save/reload probe, source `--autotest`, and exported Linux binary `--autotest` all pass on Ubuntu at ~60 FPS on Intel Iris 540 with zero exit warnings.
+- [x] `README.md` documents both lost treasures, both swimmers, and Milestone #6 (*More Swimmers*).
 
 ---
 
@@ -223,3 +223,4 @@ Unchanged.
 | Version | Date | Author | Change |
 | --- | --- | --- | --- |
 | 1.0 | 2026-12-14 | Emmanuel Arroyo | Approved spec under autonomous milestone authorization: Milestone #6 (*More Swimmers*), reusable `LostItem`/`PoolsideOwner` multi-encounter core, coral-red swimming goggles, east-deck goggles owner, partial/full save restoration, and 2-encounter autotest. |
+| 1.1 | 2026-12-14 | Emmanuel Arroyo | Shipped via PR #42 (`TASK-020`) and PR #43 (`TASK-021`). |

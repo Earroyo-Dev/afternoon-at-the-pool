@@ -12,6 +12,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-004` | Pool audio (ambience, muffling, swimmer & encounter cues, volume) | [`sdd/specs/pool-audio.spec.md`](specs/pool-audio.spec.md) | [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3) | `shipped` |
 | `FEAT-005` | Save progress (`user://save.cfg`, Continue / New swim, silent restore) | [`sdd/specs/save-progress.spec.md`](specs/save-progress.spec.md) | [Save Progress](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/4) | `shipped` |
 | `FEAT-006` | Pool music (`Music` bus, `Music volume`, seamless CC0 loop) | [`sdd/specs/pool-music.spec.md`](specs/pool-music.spec.md) | [Pool Music](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/5) | `shipped` |
+| `FEAT-007` | Second lost item and swimmer (red goggles, east-edge swimmer, multi-encounter loop) | [`sdd/specs/second-swimmer-and-goggles.spec.md`](specs/second-swimmer-and-goggles.spec.md) | [More Swimmers](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/6) | `shipped` |
 
 ## When to use SDD
 
