@@ -476,8 +476,20 @@ func _run() -> void:
 		return
 	await _wait(1.05)
 	await _shot("06b_board_walk")
-	await _wait(1.2)
+	var wait_air := 0.0
+	while not _swimmer.is_airborne_from_board() and wait_air < 1.5:
+		await get_tree().physics_frame
+		wait_air += get_physics_process_delta_time()
+	if not _swimmer.is_airborne_from_board() or not _swimmer.trigger_board_flip():
+		push_error("Expected swimmer to become airborne off the diving board and trigger a mid-air flip.")
+		_ambience.quit_game(1)
+		return
+	await _wait(0.24)
 	await _shot("06c_diving_board_arc")
+	if not _swimmer.has_board_flipped():
+		push_error("Expected mid-air flip state to remain recorded during the diving board jump.")
+		_ambience.quit_game(1)
+		return
 	var wait_board := 0.0
 	while _swimmer.is_diving_from_board() and wait_board < 3.0:
 		await get_tree().physics_frame
@@ -584,8 +596,13 @@ func _run() -> void:
 		return
 	Locale.set_test_override("en")
 	print("AUTOTEST locale es_ok=true text_scale=%.2f" % GameSettings.text_scale)
-	print("AUTOTEST atmosphere progress=%.2f target=%.2f float_pos=%s" % [
-		_atmosphere.get_progress(), _atmosphere.get_target_progress(), _pool_float.position,
+	var fairy_lights := _main.get_node("PoolEnvironment/PoolsideProps/FairyLights")
+	if fairy_lights.get_evening_intensity() < 0.8:
+		push_error("Expected sunset fairy lights to illuminate at golden hour, got %.2f" % fairy_lights.get_evening_intensity())
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST atmosphere progress=%.2f target=%.2f fairy_lights=%.2f float_pos=%s" % [
+		_atmosphere.get_progress(), _atmosphere.get_target_progress(), fairy_lights.get_evening_intensity(), _pool_float.position,
 	])
 	# Verify Photo Mode hides HUD and restores it cleanly when exiting.
 	await _tap_action("pause")

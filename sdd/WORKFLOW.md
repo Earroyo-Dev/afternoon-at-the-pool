@@ -25,6 +25,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-017` | Fifth mystery and in-game Credits (painted seashell cross-pool clue, 5-row Journal, EN/ES Credits card) | [`sdd/specs/fifth-mystery-and-credits.spec.md`](specs/fifth-mystery-and-credits.spec.md) | [Fifth Mystery & In-Game Credits](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/16) | `shipped` |
 | `FEAT-018` | Glint Assist (optional relaxed treasure shimmer & glint audio range boost in Settings) | [`sdd/specs/glint-assist.spec.md`](specs/glint-assist.spec.md) | [Glint Assist](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/17) | `shipped` |
 | `FEAT-019` | Playable pool ladders, deck walking, and lounger resting | [`sdd/specs/deck-walking-and-ladders.spec.md`](specs/deck-walking-and-ladders.spec.md) | [Deck Walking & Pool Ladders](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/19) | `shipped` |
+| `FEAT-020` | Evening magic, living swimmers, and acrobatic dive (head look-at, sunset fairy lights, clouds, board flip) | [`sdd/specs/evening-magic-and-flip.spec.md`](specs/evening-magic-and-flip.spec.md) | [Evening Magic & Acrobatic Dive](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/20) | `shipped` |
 
 ## When to use SDD
 

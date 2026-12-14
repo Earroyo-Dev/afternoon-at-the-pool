@@ -16,6 +16,7 @@ const DIVING_BOARD_PROMPT := "Press E / X to climb the diving board"
 const LADDER_PROMPT := "Press E / X to climb out of the pool"
 const LOUNGER_PROMPT := "Press E / X to rest on the lounger"
 const STAND_UP_PROMPT := "Move or press E / Space to stand up"
+const FLIP_PROMPT := "Press Space / A to flip!"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -354,6 +355,10 @@ func _refresh_active_hud() -> void:
 			_discovery_label.text = Locale.t(item.description)
 			_prompt_label.text = Locale.t(PICKUP_PROMPT)
 			return
+	if _swimmer.is_airborne_from_board() and not _swimmer.has_board_flipped():
+		_discovery_label.text = ""
+		_prompt_label.text = Locale.t(FLIP_PROMPT)
+		return
 	if _swimmer.is_resting_on_lounger():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(STAND_UP_PROMPT)
@@ -408,6 +413,8 @@ func _nearby_lounger() -> Dictionary:
 
 
 func _current_deck_prompt_key() -> String:
+	if _swimmer.is_airborne_from_board() and not _swimmer.has_board_flipped():
+		return FLIP_PROMPT
 	if _swimmer.is_resting_on_lounger():
 		return STAND_UP_PROMPT
 	if _can_use_diving_board():

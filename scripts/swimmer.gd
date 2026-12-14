@@ -34,6 +34,7 @@ const LADDER_CLIMB_DURATION := 0.62
 const BOARD_CLIMB_DURATION := 0.65
 const BOARD_WALK_DURATION := 0.75
 const BOARD_CROUCH_DURATION := 0.42
+const BOARD_FLIP_DURATION := 0.48
 const BOARD_PLUNGE_DURATION := 0.50
 
 enum Locomotion {
@@ -81,6 +82,9 @@ var _jump_plunge_time := 0.0
 var _board_phase: BoardPhase = BoardPhase.NONE
 var _board_phase_time := 0.0
 var _board_vel := Vector3.ZERO
+var _board_flipping := false
+var _board_flip_time := 0.0
+var _board_flipped := false
 var _diving_board_mesh: Node3D
 var _board_rest_y := 1.04
 
@@ -126,6 +130,23 @@ func is_resting_on_lounger() -> bool:
 
 func is_diving_from_board() -> bool:
 	return _locomotion == Locomotion.DIVING_BOARD
+
+
+func is_airborne_from_board() -> bool:
+	return _locomotion == Locomotion.DIVING_BOARD and _board_phase == BoardPhase.AIRBORNE
+
+
+func has_board_flipped() -> bool:
+	return _board_flipped
+
+
+func trigger_board_flip() -> bool:
+	if not is_airborne_from_board() or _board_flipped:
+		return false
+	_board_flipped = true
+	_board_flipping = true
+	_board_flip_time = 0.0
+	return true
 
 
 func is_busy_in_transition() -> bool:
@@ -194,6 +215,9 @@ func start_diving_board_jump() -> void:
 	_locomotion = Locomotion.DIVING_BOARD
 	_board_phase = BoardPhase.CLIMB
 	_board_phase_time = 0.0
+	_board_flipping = false
+	_board_flip_time = 0.0
+	_board_flipped = false
 	_start_pos = global_position
 	_start_rot = _model.rotation_degrees
 	_board_vel = Vector3.ZERO
@@ -428,17 +452,34 @@ func _step_diving_board(delta: float) -> void:
 				_board_vel = Vector3(0.0, 3.85, 3.7)
 
 		BoardPhase.AIRBORNE:
+			if controls_enabled and not _board_flipped and Input.is_action_just_pressed("rise"):
+				trigger_board_flip()
 			_board_vel.y -= BOARD_GRAVITY * delta
 			global_position += _board_vel * delta
 			var target_pitch := clampf(rad_to_deg(atan2(_board_vel.y, _board_vel.z)), -68.0, 68.0)
-			_model.rotation_degrees.x = lerpf(_model.rotation_degrees.x, target_pitch, 1.0 - exp(-9.0 * delta))
+			if _board_flipping:
+				_board_flip_time += delta
+				var ft := clampf(_board_flip_time / BOARD_FLIP_DURATION, 0.0, 1.0)
+				var flip_deg := smoothstep(0.0, 1.0, ft) * 360.0
+				var tuck := sin(ft * PI)
+				_model.rotation_degrees.x = target_pitch - flip_deg
+				_left_shoulder.rotation_degrees = Vector3(lerpf(-4.0, -78.0, tuck), 12.0, 0.0)
+				_right_shoulder.rotation_degrees = Vector3(lerpf(-4.0, -78.0, tuck), -12.0, 0.0)
+				_left_hip.rotation_degrees.x = lerpf(-4.0, 44.0, tuck)
+				_right_hip.rotation_degrees.x = lerpf(-4.0, 44.0, tuck)
+				if ft >= 1.0:
+					_board_flipping = false
+					_model.rotation_degrees.x = target_pitch
+			else:
+				_model.rotation_degrees.x = lerpf(_model.rotation_degrees.x, target_pitch, 1.0 - exp(-9.0 * delta))
+				_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-4.0, 8.0, 0.0), 1.0 - exp(-10.0 * delta))
+				_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-4.0, -8.0, 0.0), 1.0 - exp(-10.0 * delta))
+				_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, -4.0, 1.0 - exp(-10.0 * delta))
+				_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -4.0, 1.0 - exp(-10.0 * delta))
 			_model.rotation_degrees.y = 180.0
 			_model.rotation_degrees.z = 0.0
-			_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-4.0, 8.0, 0.0), 1.0 - exp(-10.0 * delta))
-			_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-4.0, -8.0, 0.0), 1.0 - exp(-10.0 * delta))
-			_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, -4.0, 1.0 - exp(-10.0 * delta))
-			_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -4.0, 1.0 - exp(-10.0 * delta))
 			if global_position.y <= Water.LEVEL:
+				_board_flipping = false
 				diving_board_splashed.emit()
 				_board_phase = BoardPhase.PLUNGE
 				_board_phase_time = 0.0

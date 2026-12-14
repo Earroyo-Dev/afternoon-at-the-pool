@@ -14,11 +14,20 @@ var _engaged_at_surface := false
 var _item_returned := false
 var _anim_time := 0.0
 var _celebrate_time := 0.0
+var _look_blend := 0.0
+var _base_head_rot := Vector3.ZERO
+var _model_node: Node3D = null
+var _look_head: Node3D = null
+var _player_ref: Node3D = null
 
 @onready var _talk_area: Area3D = $TalkArea
 
 
 func _ready() -> void:
+	_model_node = get_node_or_null("Model") as Node3D
+	_look_head = get_node_or_null("Model/Head") as Node3D
+	if _look_head:
+		_base_head_rot = _look_head.rotation_degrees
 	_set_returned_prop_visible(false)
 	_talk_area.body_entered.connect(_on_body_entered)
 	_talk_area.body_exited.connect(_on_body_exited)
@@ -26,11 +35,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
+	if _look_head:
+		_look_head.rotation_degrees = _base_head_rot
 	if _item_returned:
 		_celebrate_time += delta
 		_apply_returned_pose()
 	else:
 		_apply_waiting_pose()
+	_apply_head_look_at(delta)
 
 
 func _physics_process(_delta: float) -> void:
@@ -86,6 +98,30 @@ func _apply_waiting_pose() -> void:
 
 func _apply_returned_pose() -> void:
 	pass
+
+
+func _apply_head_look_at(delta: float) -> void:
+	if _look_head == null or _model_node == null:
+		return
+	if _player_ref == null or not is_instance_valid(_player_ref):
+		var scene := get_tree().current_scene
+		if scene:
+			_player_ref = scene.get_node_or_null("Swimmer") as Node3D
+	var target_weight := 0.0
+	if _player_ref != null and is_instance_valid(_player_ref):
+		var dist := global_position.distance_to(_player_ref.global_position)
+		if dist <= 6.2 and _player_ref.global_position.y > -1.0:
+			target_weight = 1.0
+	_look_blend = move_toward(_look_blend, target_weight, delta * 3.5)
+	if _look_blend <= 0.001 or _player_ref == null or not is_instance_valid(_player_ref):
+		return
+	var local_target := _model_node.to_local(_player_ref.global_position)
+	var delta_local := local_target - _look_head.position
+	var look_yaw := clampf(rad_to_deg(atan2(delta_local.x, maxf(delta_local.z, 0.25))), -48.0, 48.0)
+	var horiz := maxf(Vector2(delta_local.x, delta_local.z).length(), 0.25)
+	var look_pitch := clampf(-rad_to_deg(atan2(delta_local.y, horiz)), -14.0, 22.0)
+	_look_head.rotation_degrees.y = lerpf(_look_head.rotation_degrees.y, look_yaw, _look_blend * 0.85)
+	_look_head.rotation_degrees.x = lerpf(_look_head.rotation_degrees.x, look_pitch, _look_blend * 0.7)
 
 
 func _on_body_entered(body: Node3D) -> void:

@@ -31,6 +31,8 @@ func _ready() -> void:
 	_build_pool_float()
 	_build_beach_ball()
 	_build_courtyard_fence()
+	_build_fairy_lights()
+	_build_sky_clouds()
 	_build_hedges_and_trees()
 	_build_garden_life()
 
@@ -292,6 +294,20 @@ func _build_garden_life() -> void:
 	garden.name = "GardenLife"
 	garden.set_script(load("res://scripts/garden_life.gd"))
 	add_child(garden)
+
+
+func _build_fairy_lights() -> void:
+	var lights := Node3D.new()
+	lights.name = "FairyLights"
+	lights.set_script(load("res://scripts/fairy_lights.gd"))
+	add_child(lights)
+
+
+func _build_sky_clouds() -> void:
+	var clouds := Node3D.new()
+	clouds.name = "SkyClouds"
+	clouds.set_script(load("res://scripts/sky_clouds.gd"))
+	add_child(clouds)
 
 
 func _build_courtyard_fence() -> void:
