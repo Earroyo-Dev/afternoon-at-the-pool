@@ -8,6 +8,7 @@ const WATER_DRAG := 2.2
 const WALL_X := 4.95
 const WALL_Z := 11.3
 const WALL_BOUNCE := 0.45
+const BOUNCE_AUDIO_COOLDOWN := 0.48
 
 @export var bob_amplitude := 0.035
 @export var bob_speed := 1.45
@@ -17,16 +18,31 @@ var _time := 0.0
 var _base_y := 0.0
 var _velocity_xz := Vector2.ZERO
 var _wobble_tilt := Vector2.ZERO
+var _audio_cooldown := 0.0
 var _swimmer: CharacterBody3D
+var _bounce_audio: AudioStreamPlayer3D
 
 
 func _ready() -> void:
 	_base_y = Water.LEVEL + 0.04
 	_swimmer = get_tree().current_scene.get_node_or_null("Swimmer") as CharacterBody3D if get_tree().current_scene else null
+	_bounce_audio = AudioStreamPlayer3D.new()
+	_bounce_audio.name = "ToyBounce"
+	_bounce_audio.stream = load("res://assets/audio/toy_bounce.wav")
+	_bounce_audio.unit_size = 4.0
+	_bounce_audio.max_distance = 14.0
+	_bounce_audio.volume_db = -3.0
+	_bounce_audio.bus = &"Effects"
+	add_child(_bounce_audio)
+	_bounce_audio.tree_exiting.connect(_bounce_audio.stop)
+	var ambience := get_node_or_null("../../PoolAmbience")
+	if ambience and ambience.has_signal("preparing_to_quit"):
+		ambience.preparing_to_quit.connect(_bounce_audio.stop)
 
 
 func _process(delta: float) -> void:
 	_time += delta
+	_audio_cooldown = maxf(0.0, _audio_cooldown - delta)
 	_handle_swimmer_contact(delta)
 
 	if _velocity_xz.length_squared() > 0.0001:
@@ -48,6 +64,10 @@ func _process(delta: float) -> void:
 func apply_nudge(impulse_xz: Vector2) -> void:
 	_velocity_xz = (_velocity_xz + impulse_xz).limit_length(MAX_SPEED)
 	_wobble_tilt = (_wobble_tilt + impulse_xz * 0.45).limit_length(1.4)
+	if _audio_cooldown <= 0.0 and _bounce_audio and impulse_xz.length() > 0.14:
+		_audio_cooldown = BOUNCE_AUDIO_COOLDOWN
+		_bounce_audio.pitch_scale = 0.80 + 0.10 * absf(sin(_time * 2.9))
+		_bounce_audio.play()
 
 
 func _handle_swimmer_contact(delta: float) -> void:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministically synthesizes the four original bracelet encounter WAV cues.
+"""Deterministically synthesizes original encounter and tactile pool WAV cues.
 
 Outputs 16-bit mono PCM WAV files at 44.1 kHz into assets/audio/ using only
 the Python 3 standard library. Running this script repeatedly produces
@@ -134,11 +134,98 @@ def generate_encounter_complete() -> list[float]:
     return samples
 
 
+def generate_board_spring() -> list[float]:
+    """Warm springy wooden/fiberglass diving board thrum on launch."""
+    duration = 0.68
+    count = int(round(duration * SAMPLE_RATE))
+    samples = [0.0] * count
+    phase = 0.0
+    phase2 = 0.0
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        attack = min(1.0, t / 0.010)
+        attack = 0.5 - 0.5 * math.cos(math.pi * attack)
+        remaining = (count - 1 - i) / SAMPLE_RATE
+        tail = min(1.0, remaining / 0.03)
+        tail = 0.5 - 0.5 * math.cos(math.pi * tail)
+        # Spring flex pitch rises quickly from crouched tension then vibrates at 15 Hz.
+        base_freq = 92.0 + 46.0 * (1.0 - math.exp(-t * 14.0))
+        flutter = 14.0 * math.sin(2.0 * math.pi * 15.0 * t) * math.exp(-t * 3.8)
+        freq = max(60.0, base_freq + flutter)
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        phase2 += 2.0 * math.pi * (freq * 2.15) / SAMPLE_RATE
+        body = (
+            0.78 * math.sin(phase) * math.exp(-t * 4.2)
+            + 0.28 * math.sin(phase2) * math.exp(-t * 6.8)
+            + 0.16 * math.sin(2.0 * math.pi * 245.0 * t) * math.exp(-t * 18.0)
+        )
+        samples[i] = body * attack * tail
+    return samples
+
+
+def generate_toy_bounce() -> list[float]:
+    """Soft hollow inflatable vinyl plop when bumping the beach ball or float."""
+    duration = 0.28
+    count = int(round(duration * SAMPLE_RATE))
+    samples = [0.0] * count
+    phase = 0.0
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        attack = min(1.0, t / 0.006)
+        attack = 0.5 - 0.5 * math.cos(math.pi * attack)
+        remaining = (count - 1 - i) / SAMPLE_RATE
+        tail = min(1.0, remaining / 0.025)
+        tail = 0.5 - 0.5 * math.cos(math.pi * tail)
+        # Resonant air-chamber pop that lifts slightly then settles.
+        freq = 220.0 + 175.0 * math.sin(min(1.0, t / 0.08) * math.pi) * math.exp(-t * 10.0)
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        env = math.exp(-t * 15.5)
+        samples[i] = (0.82 * math.sin(phase) + 0.22 * math.sin(phase * 1.98) * math.exp(-t * 22.0)) * env * attack * tail
+    return samples
+
+
+def generate_evening_crickets() -> list[float]:
+    """Seamless 4.0 s gentle twilight summer cricket chorus for golden hour."""
+    duration = 4.0
+    count = int(round(duration * SAMPLE_RATE))
+    samples = [0.0] * count
+
+    # Three asynchronous gentle cricket voices with integer-cycle carriers across 4.0 s.
+    voices = (
+        # (carrier_hz, pulse_hz, chirp_windows_sec, gain)
+        (round(3960.0 * duration) / duration, 36.0, ((0.20, 0.58), (1.35, 1.72), (2.55, 2.94)), 0.48),
+        (round(4340.0 * duration) / duration, 40.0, ((0.72, 1.12), (2.05, 2.42), (3.22, 3.64)), 0.36),
+        (round(4680.0 * duration) / duration, 34.0, ((0.44, 0.74), (1.78, 2.12), (2.98, 3.30)), 0.24),
+    )
+
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        sample = 0.0
+        for carrier, pulse_hz, windows, gain in voices:
+            env = 0.0
+            for start_s, end_s in windows:
+                if start_s <= t <= end_s:
+                    u = (t - start_s) / (end_s - start_s)
+                    # Smooth chirp envelope with soft raised-cosine ends.
+                    window = math.sin(math.pi * u) ** 1.3
+                    # Stridulation pulses inside each chirp.
+                    pulses = 0.5 - 0.5 * math.cos(2.0 * math.pi * pulse_hz * (t - start_s))
+                    env += window * (pulses ** 1.8)
+            if env > 0.0:
+                tone = 0.85 * math.sin(2.0 * math.pi * carrier * t) + 0.15 * math.sin(2.0 * math.pi * (carrier * 2.0) * t)
+                sample += gain * env * tone
+        samples[i] = sample
+    return samples
+
+
 def main() -> None:
     write_mono_wav(AUDIO_DIR / "glint_twinkle.wav", generate_glint_twinkle(), target_peak=0.45)
     write_mono_wav(AUDIO_DIR / "pickup_chime.wav", generate_pickup_chime())
     write_mono_wav(AUDIO_DIR / "return_chime.wav", generate_return_chime())
     write_mono_wav(AUDIO_DIR / "encounter_complete.wav", generate_encounter_complete())
+    write_mono_wav(AUDIO_DIR / "board_spring.wav", generate_board_spring(), target_peak=0.62)
+    write_mono_wav(AUDIO_DIR / "toy_bounce.wav", generate_toy_bounce(), target_peak=0.52)
+    write_mono_wav(AUDIO_DIR / "evening_crickets.wav", generate_evening_crickets(), target_peak=0.30)
 
 
 if __name__ == "__main__":

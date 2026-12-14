@@ -601,8 +601,16 @@ func _run() -> void:
 		push_error("Expected sunset fairy lights to illuminate at golden hour, got %.2f" % fairy_lights.get_evening_intensity())
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST atmosphere progress=%.2f target=%.2f fairy_lights=%.2f float_pos=%s" % [
-		_atmosphere.get_progress(), _atmosphere.get_target_progress(), fairy_lights.get_evening_intensity(), _pool_float.position,
+	if _ambience.get_crickets_db() < -32.0:
+		push_error("Expected evening crickets to fade in at golden hour, got %.1f dB" % _ambience.get_crickets_db())
+		_ambience.quit_game(1)
+		return
+	if _swim_cues.count(&"board_spring") < 1:
+		push_error("Expected diving board launch to play board_spring audio cue.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST atmosphere progress=%.2f target=%.2f fairy_lights=%.2f crickets_db=%.1f float_pos=%s" % [
+		_atmosphere.get_progress(), _atmosphere.get_target_progress(), fairy_lights.get_evening_intensity(), _ambience.get_crickets_db(), _pool_float.position,
 	])
 	# Verify Photo Mode hides HUD and restores it cleanly when exiting.
 	await _tap_action("pause")
@@ -642,9 +650,10 @@ func _run() -> void:
 		_encounter_cues.count(&"return"),
 		_encounter_cues.count(&"complete"),
 	])
-	print("AUTOTEST swimmer_audio strokes=%d dive=%d bubbles=%d resurface=%d" % [
+	print("AUTOTEST swimmer_audio strokes=%d dive=%d bubbles=%d resurface=%d board_spring=%d" % [
 		_swim_cues.count(&"stroke"), _swim_cues.count(&"dive"),
 		_swim_cues.count(&"bubbles"), _swim_cues.count(&"resurface"),
+		_swim_cues.count(&"board_spring"),
 	])
 	print("AUTOTEST goggles=%s key=%s shell=%s starfish=%s bracelet=%s progress='%s' encounter_complete=%s fps=%d" % [
 		_goggles_owner.has_item_returned(),
