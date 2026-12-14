@@ -23,6 +23,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-015` | Photo Mode and Debian `.deb` packaging (free paused camera orbit/zoom + PNG capture, `build-deb.sh`) | [`sdd/specs/photo-mode-and-deb.spec.md`](specs/photo-mode-and-deb.spec.md) | [Photo Mode & Debian Packaging](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/14) | `shipped` |
 | `FEAT-016` | Diving board and pool toys (playable diving board arc, `Shift`/`LT` swim dash, beach ball, dragonflies) | [`sdd/specs/diving-board-and-toys.spec.md`](specs/diving-board-and-toys.spec.md) | [Diving Board & Pool Toys](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/15) | `shipped` |
 | `FEAT-017` | Fifth mystery and in-game Credits (painted seashell cross-pool clue, 5-row Journal, EN/ES Credits card) | [`sdd/specs/fifth-mystery-and-credits.spec.md`](specs/fifth-mystery-and-credits.spec.md) | [Fifth Mystery & In-Game Credits](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/16) | `shipped` |
+| `FEAT-018` | Glint Assist (optional relaxed treasure shimmer & glint audio range boost in Settings) | [`sdd/specs/glint-assist.spec.md`](specs/glint-assist.spec.md) | [Glint Assist](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/17) | `shipped` |
 
 ## When to use SDD
 

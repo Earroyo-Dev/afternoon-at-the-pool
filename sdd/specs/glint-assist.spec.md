@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-018
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #17 — *Glint Assist*
 **Verified against**: commit 8cd4164
 
@@ -34,7 +34,7 @@ Players who want a maximally relaxed swim without scanning the pool floor closel
 
 ## 3. Acceptance criteria
 
-- [ ] `GameSettings.glint_assist` validates cleanly and persists in `user://settings.cfg`.
-- [ ] `LostItem` updates glint scale, light range, and glint audio range live when `glint_assist` toggles.
-- [ ] `SettingsMenu` renders cleanly with zero clipping at 1280×720 in both English and Spanish.
-- [ ] Full 5-encounter `--autotest` verifies `LostItem.apply_glint_assist(true)` and restoration cleanly.
+- [x] `GameSettings.glint_assist` validates cleanly and persists in `user://settings.cfg`.
+- [x] `LostItem` updates glint scale, light range, and glint audio range live when `glint_assist` toggles.
+- [x] `SettingsMenu` renders cleanly with zero clipping at 1280×720 in both English and Spanish.
+- [x] Full 5-encounter `--autotest` verifies `LostItem.apply_glint_assist(true)` and restoration cleanly.

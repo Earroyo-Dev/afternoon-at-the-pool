@@ -26,6 +26,7 @@ const DEFAULTS := {
 	"field_of_view": 70.0,
 	"fullscreen": false,
 	"shadows": true,
+	"glint_assist": false,
 	"master_volume": 0.8,
 	"music_volume": 0.7,
 	"ambience_volume": 0.8,
@@ -48,6 +49,8 @@ var fullscreen: bool:
 	get: return _values.fullscreen
 var shadows: bool:
 	get: return _values.shadows
+var glint_assist: bool:
+	get: return _values.glint_assist
 var master_volume: float:
 	get: return _values.master_volume
 var music_volume: float:

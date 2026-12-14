@@ -11,8 +11,15 @@ signal swimmer_left
 @export var description := ""
 @export var handover_prompt := "Press E / X to give the item"
 
-var _collected := false
+const BASE_OMNI_RANGE := 2.0
+const ASSIST_OMNI_RANGE := 3.6
+const BASE_AUDIO_DISTANCE := 9.0
+const ASSIST_AUDIO_DISTANCE := 18.0
 
+var _collected := false
+var _energy_multiplier := 1.0
+
+@onready var _glint: Node3D = $Glint
 @onready var _light: OmniLight3D = $GlintLight
 @onready var _glint_audio: AudioStreamPlayer3D = $GlintAudio
 @onready var _inspect_area: Area3D = $InspectArea
@@ -20,6 +27,8 @@ var _collected := false
 
 func _ready() -> void:
 	_glint_audio.tree_exiting.connect(_glint_audio.stop)
+	GameSettings.changed.connect(_on_settings_changed)
+	apply_glint_assist(GameSettings.glint_assist)
 	_inspect_area.body_entered.connect(func(_body: Node3D) -> void:
 		if not _collected:
 			swimmer_approached.emit()
@@ -56,8 +65,20 @@ func restore_collected() -> void:
 	collect()
 
 
+func apply_glint_assist(enabled: bool) -> void:
+	_energy_multiplier = 1.45 if enabled else 1.0
+	if _glint:
+		_glint.scale = Vector3.ONE * (1.75 if enabled else 1.0)
+	_light.omni_range = ASSIST_OMNI_RANGE if enabled else BASE_OMNI_RANGE
+	_glint_audio.max_distance = ASSIST_AUDIO_DISTANCE if enabled else BASE_AUDIO_DISTANCE
+
+
+func _on_settings_changed() -> void:
+	apply_glint_assist(GameSettings.glint_assist)
+
+
 func _process(_delta: float) -> void:
 	# Matches the twinkle in glint.gdshader.
 	var t := Time.get_ticks_msec() / 1000.0
 	var twinkle := 0.25 + 0.75 * pow(0.5 + 0.5 * sin(t * 2.7), 3.0)
-	_light.light_energy = 0.4 + 1.6 * twinkle
+	_light.light_energy = (0.4 + 1.6 * twinkle) * _energy_multiplier

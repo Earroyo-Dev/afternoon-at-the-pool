@@ -35,6 +35,7 @@ func _ready() -> void:
 	%InvertLook.toggled.connect(func(value: bool): GameSettings.set_preference("invert_look", value))
 	%Fullscreen.toggled.connect(func(value: bool): GameSettings.set_preference("fullscreen", value))
 	%Shadows.toggled.connect(func(value: bool): GameSettings.set_preference("shadows", value))
+	%GlintAssist.toggled.connect(func(value: bool): GameSettings.set_preference("glint_assist", value))
 	%BackButton.pressed.connect(_close)
 	GameSettings.changed.connect(_refresh)
 	_refresh()
@@ -79,6 +80,7 @@ func _refresh() -> void:
 	%InvertLook.set_pressed_no_signal(GameSettings.invert_look)
 	%Fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	%Shadows.set_pressed_no_signal(GameSettings.shadows)
+	%GlintAssist.set_pressed_no_signal(GameSettings.glint_assist)
 	_refresh_locale()
 
 
@@ -91,6 +93,7 @@ func _refresh_locale() -> void:
 	%InvertLook.text = Locale.t("Invert vertical look")
 	%Fullscreen.text = Locale.t("Fullscreen")
 	%Shadows.text = Locale.t("Shadows")
+	%GlintAssist.text = Locale.t("Glint assist")
 
 	$Center/Panel/Options/Columns/AudioColumn/AudioHeading.text = Locale.t("Audio & Language")
 	$Center/Panel/Options/Columns/AudioColumn/MasterVolumeRow/Label.text = Locale.t("Master volume")
