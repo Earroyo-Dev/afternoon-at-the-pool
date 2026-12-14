@@ -64,6 +64,7 @@ const ES := {
 	"Invert vertical look": "Invertir eje vertical",
 	"Fullscreen": "Pantalla completa",
 	"Shadows": "Sombras",
+	"Glint assist": "Asistencia de destello",
 	"Audio & Language": "Audio e idioma",
 	"Audio": "Audio",
 	"Master volume": "Volumen general",

@@ -74,6 +74,14 @@ func _run() -> void:
 		push_error("Expected initial ProgressLabel 'Returned: 0 / 5', got '%s'." % _progress_label.text)
 		_ambience.quit_game(1)
 		return
+	# Verify Glint Assist updates range and audio reach cleanly without mutating saved settings.
+	_bracelet.apply_glint_assist(true)
+	if not is_equal_approx(_bracelet_glint_audio.max_distance, LostItem.ASSIST_AUDIO_DISTANCE) or not is_equal_approx(_bracelet.get_node("GlintLight").omni_range, LostItem.ASSIST_OMNI_RANGE):
+		push_error("Glint Assist did not expand audio distance and omni light range.")
+		_ambience.quit_game(1)
+		return
+	_bracelet.apply_glint_assist(GameSettings.glint_assist)
+
 	var float_before := _pool_float.position
 	_pool_float.apply_nudge(Vector2(1.4, -0.8))
 	var ball_before := _beach_ball.position
