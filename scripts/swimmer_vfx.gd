@@ -18,6 +18,8 @@ func _ready() -> void:
 	var audio := _swimmer.get_node_or_null("SwimmerAudio")
 	if audio and audio.has_signal("cue_played"):
 		audio.cue_played.connect(_on_audio_cue)
+	if _swimmer and _swimmer.has_signal("diving_board_splashed"):
+		_swimmer.diving_board_splashed.connect(_on_diving_board_splashed)
 
 
 func _physics_process(_delta: float) -> void:
@@ -31,9 +33,19 @@ func _physics_process(_delta: float) -> void:
 
 func _on_audio_cue(cue: StringName) -> void:
 	if cue == &"dive" or cue == &"resurface":
-		_splash.global_position = Vector3(_swimmer.global_position.x, Water.LEVEL + 0.04, _swimmer.global_position.z)
-		_splash.restart()
-		_splash.emitting = true
+		_trigger_splash(1.0)
+
+
+func _on_diving_board_splashed() -> void:
+	_trigger_splash(1.55)
+
+
+func _trigger_splash(intensity: float) -> void:
+	_splash.global_position = Vector3(_swimmer.global_position.x, Water.LEVEL + 0.04, _swimmer.global_position.z)
+	_splash.initial_velocity_min = 1.9 * intensity
+	_splash.initial_velocity_max = 3.3 * intensity
+	_splash.restart()
+	_splash.emitting = true
 
 
 func _build_emitters() -> void:

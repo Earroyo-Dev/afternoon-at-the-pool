@@ -10,8 +10,9 @@ enum State {
 	RETURNED,
 }
 
-const CONTROLS_HINT := "WASD / arrows: swim    Mouse: look around\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause"
+const CONTROLS_HINT := "WASD / arrows: swim    Shift / LT: fast    Mouse: look\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause"
 const PICKUP_PROMPT := "Press E / X to pick up"
+const DIVING_BOARD_PROMPT := "Press E / X to climb the diving board"
 const COMPLETION_DELAY := 1.8
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
 const SWIMMER_LABELS := {
@@ -24,9 +25,12 @@ const SWIMMER_LABELS := {
 var _encounters: Array[Dictionary] = []
 var _completion_pending := false
 var _completion_elapsed := 0.0
+var _near_diving_board := false
+var _was_at_board_surface := false
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
+@onready var _diving_board_zone: Area3D = $DivingBoardZone
 @onready var _swimmer: CharacterBody3D = $Swimmer
 @onready var _camera_rig: Node3D = $CameraRig
 @onready var _environment: Environment = $PoolEnvironment/WorldEnvironment.environment
@@ -51,6 +55,8 @@ func _ready() -> void:
 	for player in [_pickup_audio, _return_audio, _complete_audio]:
 		player.tree_exiting.connect(player.stop)
 	_register_encounters()
+	_diving_board_zone.body_entered.connect(_on_diving_board_entered)
+	_diving_board_zone.body_exited.connect(_on_diving_board_exited)
 	_encounter_complete.return_to_title_requested.connect(_on_return_to_title_requested)
 	_encounter_complete.keep_swimming_requested.connect(_on_keep_swimming_requested)
 	_pause_menu.resumed.connect(_on_pause_resumed)
@@ -75,6 +81,11 @@ func _process(delta: float) -> void:
 	var underwater: bool = _camera_rig.camera.global_position.y < Water.LEVEL
 	_environment.fog_enabled = underwater
 	_underwater_tint.visible = underwater
+	if _near_diving_board:
+		var at_board_surface: bool = _swimmer.is_at_surface() and not _swimmer.is_diving_from_board()
+		if at_board_surface != _was_at_board_surface:
+			_was_at_board_surface = at_board_surface
+			_refresh_active_hud()
 	if _completion_pending:
 		_completion_elapsed += delta
 		if _completion_elapsed >= COMPLETION_DELAY:
@@ -98,6 +109,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				_return_item(enc)
 				get_viewport().set_input_as_handled()
 				return
+		if _can_use_diving_board():
+			_swimmer.start_diving_board_jump()
+			_was_at_board_surface = false
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 
 
 func get_encounter_state(encounter_id: StringName) -> State:
@@ -302,8 +319,30 @@ func _refresh_active_hud() -> void:
 			_discovery_label.text = Locale.t(item.description)
 			_prompt_label.text = Locale.t(PICKUP_PROMPT)
 			return
+	if _can_use_diving_board():
+		_discovery_label.text = ""
+		_prompt_label.text = Locale.t(DIVING_BOARD_PROMPT)
+		return
 	_discovery_label.text = ""
 	_prompt_label.text = ""
+
+
+func _can_use_diving_board() -> bool:
+	return _near_diving_board and _swimmer.is_at_surface() and not _swimmer.is_diving_from_board()
+
+
+func _on_diving_board_entered(body: Node3D) -> void:
+	if body == _swimmer:
+		_near_diving_board = true
+		_was_at_board_surface = _can_use_diving_board()
+		_refresh_active_hud()
+
+
+func _on_diving_board_exited(body: Node3D) -> void:
+	if body == _swimmer:
+		_near_diving_board = false
+		_was_at_board_surface = false
+		_refresh_active_hud()
 
 
 func _on_keep_swimming_requested() -> void:

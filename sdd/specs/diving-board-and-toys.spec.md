@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-016
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #15 — *Diving Board & Pool Toys*
 **Verified against**: commit 6b26071
 
@@ -39,8 +39,8 @@ The north-end diving board is purely decorative, swimming across the 25-meter ba
 
 ## 3. Acceptance criteria
 
-- [ ] Surfacing near the diving board displays the localized prompt and pressing `E` / `X` completes a smooth climb → spring → dive arc into the pool with splash VFX and audio before returning full player control.
-- [ ] Holding `Shift` / `LT` increases swim speed and stroke cadence smoothly above and below water.
-- [ ] `BeachBall` drifts, spins, hops subtly when bumped, and stays inside pool basin walls.
-- [ ] Four lightweight dragonflies flutter cleanly over the hedges with negligible GPU overhead.
-- [ ] Full `--autotest` verifies the diving board jump, swim dash, and beach ball impulse cleanly with zero errors or exit warnings.
+- [x] Surfacing near the diving board displays the localized prompt and pressing `E` / `X` completes a smooth climb → spring → dive arc into the pool with splash VFX and audio before returning full player control.
+- [x] Holding `Shift` / `LT` increases swim speed and stroke cadence smoothly above and below water.
+- [x] `BeachBall` drifts, spins, hops subtly when bumped, and stays inside pool basin walls.
+- [x] Four lightweight dragonflies flutter cleanly over the hedges with negligible GPU overhead.
+- [x] Full `--autotest` verifies the diving board jump, swim dash, and beach ball impulse cleanly with zero errors or exit warnings.

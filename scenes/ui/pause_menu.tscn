@@ -146,6 +146,18 @@ text = "WASD or arrow keys"
 layout_mode = 2
 text = "Left stick"
 
+[node name="R1bA" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Swim fast"
+
+[node name="R1bK" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Shift"
+
+[node name="R1bG" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
+layout_mode = 2
+text = "Left trigger"
+
 [node name="R2A" type="Label" parent="ControlsOverlay/Center/Card/Content/Grid"]
 layout_mode = 2
 text = "Look around"

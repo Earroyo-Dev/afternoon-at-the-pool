@@ -8,6 +8,7 @@ const KEY_BINDINGS := {
 	"move_right": [KEY_D, KEY_RIGHT],
 	"rise": [KEY_SPACE],
 	"dive": [KEY_CTRL, KEY_C],
+	"sprint": [KEY_SHIFT],
 	"interact": [KEY_E],
 	"journal": [KEY_TAB],
 	"pause": [KEY_ESCAPE],
@@ -23,6 +24,7 @@ const JOY_AXIS_BINDINGS := {
 	"camera_left": [JOY_AXIS_RIGHT_X, -1.0],
 	"camera_right": [JOY_AXIS_RIGHT_X, 1.0],
 	"dive": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+	"sprint": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 }
 
 const JOY_BUTTON_BINDINGS := {
