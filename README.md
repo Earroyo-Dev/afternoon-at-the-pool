@@ -8,13 +8,14 @@ Afternoon at the Pool is an exploration game for Ubuntu. As you swim, something 
 
 | Diving for lost treasures | Returning them at the surface |
 | --- | --- |
-| ![Inspecting the lost fish bracelet underwater](docs/screenshots/underwater-bracelet.png) | ![The bracelet returned to its owner by the diving board](docs/screenshots/bracelet-returned.png) |
+| ![Inspecting the lost fish bracelet underwater](docs/screenshots/underwater-bracelet.png) | ![The bracelet returned to its owner at golden hour](docs/screenshots/bracelet-returned.png) |
 | ![Spotting the lost red goggles in the east lane](docs/screenshots/red-goggles.png) | ![Returning the red goggles to the swimmer by the east deck](docs/screenshots/goggles-returned.png) |
 | ![Spotting the brass locker key near the southwest ladder](docs/screenshots/locker-key.png) | ![Returning the locker key to the seated swimmer on the west edge](docs/screenshots/key-returned.png) |
+| ![Spotting the silver starfish charm by the northeast ladder](docs/screenshots/starfish-charm.png) | ![Returning the starfish charm to the swimmer on the northeast deck](docs/screenshots/starfish-returned.png) |
 
 ## Development status
 
-The Ubuntu prototype opens on a live sunlit view of a backyard pool—framed by chrome pool ladders, wooden loungers, angled beach umbrellas, a gently bobbing inflatable float, white courtyard fencing, and summer trees—where three swimmers wait along the deck: a girl near the diving board rubbing her bare wrist, a swimmer along the east edge shading his eyes from the glare, and a seated swimmer dangling his feet over the west edge. Select **Play** to swim in third person with animated freestyle and underwater breaststroke strokes, rising bubble trails, surface wakes, and dive/resurface splashes. Dive for all three lost treasures (the blue fish bracelet under the diving board, the bright red swimming goggles in the east lane, and the brass locker key on a green wrist coil near the southwest ladder) in any order and return them at the surface. Progress saves automatically to `user://save.cfg` as you find and return each treasure—when saved progress exists, the title screen offers **Continue** (re-entering calmly at the south end with your progress restored) and **New swim** (with an inline confirmation that keeps your settings). Poolside ambience and a warm looping music theme soften below the waterline, paired with swimming splashes, bubbles, positional treasure twinkles, encounter chimes, and quiet menu feedback. Press **Esc** or **Start** to pause, inspect the full **Controls** reference, adjust camera (**Mouse sensitivity**, **Gamepad sensitivity**, **Field of view**, **Invert vertical look**), display, and audio (**Master**, **Music**, **Ambience**, and **Effects**) settings, or return to the title. The [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1), [Ubuntu Launcher](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2), [Pool Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3), [Save Progress](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/4), [Pool Music](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/5), [More Swimmers](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/6), [Poolside World](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/7), [Swim Feel](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/8), [Third Swimmer](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/9), and [Polish & CI](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/10) milestones track this build.
+The Ubuntu prototype opens on a live sunlit view of a backyard pool—framed by chrome pool ladders, wooden loungers, angled beach umbrellas, a gently bobbing inflatable float you can push across the water, white courtyard fencing, and summer trees—where four swimmers wait along the deck: a girl near the diving board rubbing her bare wrist, a swimmer along the east edge shading his eyes from the glare, a seated swimmer kicking his feet over the west edge with water ripples below, and a swimmer in a straw sunhat by the northeast ladder. Select **Play** to swim in third person with animated freestyle and underwater breaststroke strokes, rising bubble trails, surface wakes, dive/resurface splashes, and animated underwater caustics across the pool tiles. Dive for all four lost treasures (the blue fish bracelet under the diving board, the bright red swimming goggles in the east lane, the brass locker key on a green wrist coil near the southwest ladder, and the silver starfish charm near the northeast ladder) in any order—as you return each treasure, the afternoon sunlight gradually warms from bright mid-afternoon into golden hour. Open the **Pool Journal** anytime with **Tab** / **Y** (or from Pause) to review everyone you have met and their hints. Progress saves automatically to `user://save.cfg`—when saved progress exists, the title screen offers **Continue** and **New swim** (with inline confirmation that keeps your settings). Poolside ambience and a warm looping music theme soften below the waterline, paired with swimming splashes, bubbles, positional treasure twinkles, encounter chimes, and quiet menu feedback. Press **Esc** or **Start** to pause, enter **Photo mode** (free paused camera orbit, zoom, and clean HUD-free PNG captures saved to `~/Pictures/Afternoon at the Pool/`), view **Controls**, or adjust camera (**Mouse sensitivity**, **Gamepad sensitivity**, **Field of view**, **Invert vertical look**), display, audio (**Master**, **Music**, **Ambience**, **Effects**), **Text size** (`85%–135%`), and **Language** (**English** / **Español**) settings. Milestones [First Playable](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) through [Photo Mode & Debian Packaging](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/14) track this build.
 
 ## A possible first swim
 
@@ -51,11 +52,20 @@ You can also open `project.godot` in the Godot editor and press F5.
 | Dive | Ctrl or C | B or right trigger |
 | Rise | Space | A |
 | Interact | E | X |
+| Pool Journal | Tab | Y |
 | Pause or resume | Esc | Start |
 
 ## Installing on Ubuntu
 
-### From a release archive
+### From a `.deb` package
+
+Download the latest `afternoon-at-the-pool_*_amd64.deb` from [Releases](https://github.com/Emmanuel-man/afternoon-at-the-pool/releases) and install it with:
+
+```bash
+sudo apt install ./afternoon-at-the-pool_*_amd64.deb
+```
+
+### From a `.tar.gz` archive (no `sudo` required)
 
 Download the latest `afternoon-at-the-pool-v*-ubuntu-x86_64.tar.gz` bundle from [Releases](https://github.com/Emmanuel-man/afternoon-at-the-pool/releases), extract it, and run `./tools/install-desktop.sh` (no Godot installation or `sudo` required). Then open **Afternoon at the Pool** from the Ubuntu applications menu (`Super` key).
 
