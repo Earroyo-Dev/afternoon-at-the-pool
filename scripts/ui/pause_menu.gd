@@ -17,6 +17,8 @@ func _ready() -> void:
 	%SettingsMenu.closed.connect(_return_from_settings)
 	%QuitToTitleButton.pressed.connect(_quit_to_title)
 	%QuitButton.pressed.connect(func() -> void: quit_requested.emit())
+	GameSettings.changed.connect(_refresh_locale)
+	_refresh_locale()
 
 
 func _input(event: InputEvent) -> void:
@@ -131,3 +133,35 @@ func _return_from_settings() -> void:
 func _quit_to_title() -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/title_screen.tscn")
+
+
+func _refresh_locale() -> void:
+	$Overlay/Center/Card/Buttons/Heading.text = Locale.t("Paused")
+	%ResumeButton.text = Locale.t("Resume")
+	%JournalButton.text = Locale.t("Journal")
+	%ControlsButton.text = Locale.t("Controls")
+	%SettingsButton.text = Locale.t("Settings")
+	%QuitToTitleButton.text = Locale.t("Quit to title")
+	%QuitButton.text = Locale.t("Quit game")
+
+	$ControlsOverlay/Center/Card/Content/Heading.text = Locale.t("Controls")
+	var grid := $ControlsOverlay/Center/Card/Content/Grid
+	grid.get_node("ColAction").text = Locale.t("Action")
+	grid.get_node("ColKeyboard").text = Locale.t("Keyboard & mouse")
+	grid.get_node("ColGamepad").text = Locale.t("Gamepad")
+	grid.get_node("R1A").text = Locale.t("Swim")
+	grid.get_node("R1K").text = Locale.t("WASD or arrow keys")
+	grid.get_node("R1G").text = Locale.t("Left stick")
+	grid.get_node("R2A").text = Locale.t("Look around")
+	grid.get_node("R2K").text = Locale.t("Mouse")
+	grid.get_node("R2G").text = Locale.t("Right stick")
+	grid.get_node("R3A").text = Locale.t("Dive")
+	grid.get_node("R3K").text = Locale.t("Ctrl or C")
+	grid.get_node("R3G").text = Locale.t("B or right trigger")
+	grid.get_node("R4A").text = Locale.t("Rise")
+	grid.get_node("R4K").text = Locale.t("Space")
+	grid.get_node("R4G").text = Locale.t("A")
+	grid.get_node("R5A").text = Locale.t("Interact")
+	grid.get_node("R6A").text = Locale.t("Journal")
+	grid.get_node("R7A").text = Locale.t("Pause / resume")
+	%ControlsBackButton.text = Locale.t("Back")

@@ -10,6 +10,7 @@ enum State {
 	RETURNED,
 }
 
+const CONTROLS_HINT := "WASD / arrows: swim    Mouse: look around\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause"
 const PICKUP_PROMPT := "Press E / X to pick up"
 const COMPLETION_DELAY := 1.8
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
@@ -57,8 +58,10 @@ func _ready() -> void:
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
+	GameSettings.changed.connect(_apply_hud_preferences)
 	_restore_saved_state()
 	_update_atmosphere(true)
+	_apply_hud_preferences()
 	_refresh_carrying_label()
 	_refresh_progress_label()
 	if "--autotest" in OS.get_cmdline_user_args():
@@ -209,7 +212,7 @@ func _return_item(enc: Dictionary) -> void:
 	_refresh_progress_label()
 	_update_atmosphere(false)
 	_prompt_label.text = ""
-	_discovery_label.text = DialogueReader.line_for_handover(owner.dialogue)
+	_discovery_label.text = Locale.t(DialogueReader.line_for_handover(owner.dialogue))
 	owner.show_item_returned()
 	_play_encounter_cue(_return_audio, &"return")
 	if get_returned_count() == _encounters.size():
@@ -248,11 +251,11 @@ func _refresh_carrying_label() -> void:
 	for enc in _encounters:
 		if enc["state"] == State.CARRYING:
 			var item: LostItem = enc["item"]
-			carried.append(item.item_name)
+			carried.append(Locale.t(item.item_name))
 	if carried.is_empty():
 		_carrying_label.visible = false
 	else:
-		_carrying_label.text = "Carrying: %s" % ", ".join(carried)
+		_carrying_label.text = Locale.fmt("Carrying: %s", [", ".join(carried)])
 		_carrying_label.visible = true
 
 
@@ -260,8 +263,21 @@ func _refresh_progress_label() -> void:
 	if _encounters.size() <= 1:
 		_progress_label.visible = false
 		return
-	_progress_label.text = "Returned: %d / %d" % [get_returned_count(), _encounters.size()]
+	_progress_label.text = Locale.fmt("Returned: %d / %d", [get_returned_count(), _encounters.size()])
 	_progress_label.visible = true
+
+
+func _apply_hud_preferences() -> void:
+	var s := GameSettings.text_scale
+	_discovery_label.add_theme_font_size_override("font_size", roundi(26.0 * s))
+	_prompt_label.add_theme_font_size_override("font_size", roundi(20.0 * s))
+	_progress_label.add_theme_font_size_override("font_size", roundi(20.0 * s))
+	_carrying_label.add_theme_font_size_override("font_size", roundi(20.0 * s))
+	_controls_label.add_theme_font_size_override("font_size", roundi(16.0 * s))
+	_controls_label.text = Locale.t(CONTROLS_HINT)
+	_refresh_carrying_label()
+	_refresh_progress_label()
+	_refresh_active_hud()
 
 
 func _update_atmosphere(immediate: bool) -> void:
@@ -276,14 +292,14 @@ func _refresh_active_hud() -> void:
 		var owner: PoolsideOwner = enc["owner"]
 		if owner.is_swimmer_engaged_at_surface():
 			var item: LostItem = enc["item"]
-			_discovery_label.text = DialogueReader.line_for_surface_approach(owner.dialogue, int(enc["state"]))
-			_prompt_label.text = item.handover_prompt if enc["state"] == State.CARRYING else ""
+			_discovery_label.text = Locale.t(DialogueReader.line_for_surface_approach(owner.dialogue, int(enc["state"])))
+			_prompt_label.text = Locale.t(item.handover_prompt) if enc["state"] == State.CARRYING else ""
 			return
 	for enc in _encounters:
 		var item: LostItem = enc["item"]
 		if enc["near_item"] and enc["state"] == State.LOOKING and not item.is_collected():
-			_discovery_label.text = item.description
-			_prompt_label.text = PICKUP_PROMPT
+			_discovery_label.text = Locale.t(item.description)
+			_prompt_label.text = Locale.t(PICKUP_PROMPT)
 			return
 	_discovery_label.text = ""
 	_prompt_label.text = ""

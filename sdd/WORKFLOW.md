@@ -19,6 +19,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-011` | Controls polish and CI (gamepad sensitivity, 2-column Settings, Pause Controls, GitHub Actions) | [`sdd/specs/polish-and-ci.spec.md`](specs/polish-and-ci.spec.md) | [Polish & CI](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/10) | `shipped` |
 | `FEAT-012` | Living afternoon (golden-hour progression, underwater caustics, interactive pool float, foot ripples) | [`sdd/specs/living-afternoon.spec.md`](specs/living-afternoon.spec.md) | [Living Afternoon](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/11) | `shipped` |
 | `FEAT-013` | Pool Journal and fourth swimmer (`Tab`/`Y` journal overlay, silver starfish charm, northeast swimmer) | [`sdd/specs/pool-journal-and-fourth-swimmer.spec.md`](specs/pool-journal-and-fourth-swimmer.spec.md) | [Pool Journal & Fourth Swimmer](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/12) | `shipped` |
+| `FEAT-014` | Localization and accessibility (live English / Spanish switcher, HUD text size scaling) | [`sdd/specs/localization-and-accessibility.spec.md`](specs/localization-and-accessibility.spec.md) | [Localization & Accessibility](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/13) | `shipped` |
 
 ## When to use SDD
 
