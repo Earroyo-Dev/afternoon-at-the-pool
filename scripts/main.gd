@@ -54,6 +54,7 @@ func _ready() -> void:
 	_encounter_complete.return_to_title_requested.connect(_on_return_to_title_requested)
 	_encounter_complete.keep_swimming_requested.connect(_on_keep_swimming_requested)
 	_pause_menu.resumed.connect(_on_pause_resumed)
+	_pause_menu.photo_mode_changed.connect(_on_photo_mode_changed)
 	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
@@ -321,6 +322,11 @@ func _on_return_to_title_requested() -> void:
 func _on_pause_resumed() -> void:
 	if _encounter_complete.visible:
 		_encounter_complete.restore_focus()
+
+
+func _on_photo_mode_changed(active: bool) -> void:
+	$HUD.visible = not active
+	_camera_rig.set_photo_mode(active)
 
 
 func _on_item_approached(enc: Dictionary) -> void:
