@@ -3,7 +3,7 @@
 **Feature**: FEAT-007 — Second lost item and swimmer
 **Spec**: `sdd/specs/second-swimmer-and-goggles.spec.md`
 **Issue**: #41
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: TASK-020
@@ -68,12 +68,12 @@ Implements Module 2 of `FEAT-007` (`sdd/specs/second-swimmer-and-goggles.spec.md
 
 ## Acceptance criteria
 
-- [ ] Red swimming goggles sit flush on the east pool floor `(3.8, -3.5, 1.8)` with visible glint and positional `GlintAudio`.
-- [ ] East-edge swimmer stands at `(6.35, 0.3, 3.2)` facing the pool, shades his eyes while waiting, engages at the surface with valid `.tres` dialogue, and wears the red goggles on his forehead happily once returned.
-- [ ] Both encounters can be completed in any order (including carrying both items at once); `ProgressLabel` updates `0 / 2` → `1 / 2` → `2 / 2`; `EncounterComplete` opens with `"All treasures returned"` only after the final handover.
-- [ ] Partial (`1 / 2`) and full (`2 / 2`) saves restore silently on **Continue** at `(0, -0.1, 9)`, `TitleScreen` reflects both returned owners, and **New swim** resets both cleanly while preserving `user://settings.cfg`.
-- [ ] `godot --headless --path . --import`, graphical multi-encounter save probe, source `--autotest`, and exported Linux binary `--autotest` all pass at ~60 FPS on Intel Iris 540 with zero warnings.
-- [ ] `README.md` documents both treasures, both swimmers, and Milestone #6 (*More Swimmers*).
+- [x] Red swimming goggles sit flush on the east pool floor `(3.8, -3.5, 1.8)` with visible glint and positional `GlintAudio`.
+- [x] East-edge swimmer stands at `(6.35, 0.3, 3.2)` facing the pool, shades his eyes while waiting, engages at the surface with valid `.tres` dialogue, and wears the red goggles on his forehead happily once returned.
+- [x] Both encounters can be completed in any order (including carrying both items at once); `ProgressLabel` updates `0 / 2` → `1 / 2` → `2 / 2`; `EncounterComplete` opens with `"All treasures returned"` only after the final handover.
+- [x] Partial (`1 / 2`) and full (`2 / 2`) saves restore silently on **Continue** at `(0, -0.1, 9)`, `TitleScreen` reflects both returned owners, and **New swim** resets both cleanly while preserving `user://settings.cfg`.
+- [x] `godot --headless --path . --import`, graphical multi-encounter save probe, source `--autotest`, and exported Linux binary `--autotest` all pass at ~60 FPS on Intel Iris 540 with zero warnings.
+- [x] `README.md` documents both treasures, both swimmers, and Milestone #6 (*More Swimmers*).
 
 ---
 
@@ -87,10 +87,11 @@ Implements Module 2 of `FEAT-007` (`sdd/specs/second-swimmer-and-goggles.spec.md
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
+**Completed by**: antigravity
+**Date**: 2026-12-14
+**Commits**: see PR for `feat/TASK-021-add-red-goggles-and-owner`
 **Playtest results**:
-**Deviations from the spec**:
+- `godot --headless --path . --import` exited `0` with zero errors or dialogue validation warnings.
+- Graphical multi-encounter save probe (`Vulkan 1.4 Forward+`, Intel Iris 540, **60 FPS**, screenshots inspected) verified dual-item carrying (`"Carrying: Fish bracelet, Red goggles"`), partial `1 / 2` restore, full `2 / 2` restore (both owners reflected on `TitleScreen` and in `Main` without reopening `EncounterComplete`), and **New swim** full reset.
+- Full 2-encounter `--autotest` passed at **60 FPS** from both source and exported Linux binary (`build/linux/afternoon-at-the-pool.x86_64`), completing `red_goggles` (`Returned: 1 / 2`, no premature completion card) then `fish_bracelet` (`Returned: 2 / 2`, `"All treasures returned"` card, `pickup=2 return=2 complete=1`, `strokes=26 dive=2 bubbles=2 resurface=2`), zero exit warnings, no leftover autotest save file, and screenshots visually inspected (`02_goggles_owner_hint.png`, `03_at_goggles.png`, `05_goggles_returned.png`, `09_all_treasures_returned.png`).
+**Deviations from the spec**: none.

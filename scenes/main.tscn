@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://smgxaxhgqvwu" path="res://scripts/camera_rig.gd" id="2_camera"]
 [ext_resource type="PackedScene" path="res://scenes/swimmer.tscn" id="3_swimmer"]
 [ext_resource type="PackedScene" path="res://scenes/bracelet.tscn" id="4_bracelet"]
+[ext_resource type="PackedScene" path="res://scenes/goggles.tscn" id="11_goggles"]
 [ext_resource type="PackedScene" path="res://scenes/pool_environment.tscn" id="5_pool"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
@@ -19,6 +20,9 @@ script = ExtResource("1_main")
 
 [node name="Bracelet" parent="." unique_id=634098728 instance=ExtResource("4_bracelet")]
 transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90630776, 0.3, -3.5, -10.4)
+
+[node name="Goggles" parent="." instance=ExtResource("11_goggles")]
+transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 3.8, -3.5, 1.8)
 
 [node name="Swimmer" parent="." unique_id=1629377797 node_paths=PackedStringArray("camera_rig") instance=ExtResource("3_swimmer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 9)
