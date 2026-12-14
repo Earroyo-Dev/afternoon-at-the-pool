@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/dive_splash.wav" id="4_dive"]
 [ext_resource type="AudioStream" path="res://assets/audio/surface_splash.wav" id="5_surface"]
 [ext_resource type="AudioStream" path="res://assets/audio/bubbles.wav" id="6_bubbles"]
+[ext_resource type="Script" path="res://scripts/swimmer_vfx.gd" id="7_vfx"]
 
 [sub_resource type="SphereShape3D" id="body_shape"]
 radius = 0.4
@@ -61,23 +62,35 @@ mesh = SubResource("torso")
 position = Vector3(0, 0.03, -0.55)
 mesh = SubResource("head")
 
-[node name="LeftLeg" type="MeshInstance3D" parent="Model"]
-position = Vector3(-0.1, 0, 0.7)
+[node name="LeftHip" type="Node3D" parent="Model"]
+position = Vector3(-0.1, 0, 0.35)
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model/LeftHip"]
+position = Vector3(0, 0, 0.35)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leg")
 
-[node name="RightLeg" type="MeshInstance3D" parent="Model"]
-position = Vector3(0.1, 0, 0.7)
+[node name="RightHip" type="Node3D" parent="Model"]
+position = Vector3(0.1, 0, 0.35)
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model/RightHip"]
+position = Vector3(0, 0, 0.35)
 rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("leg")
 
-[node name="LeftArm" type="MeshInstance3D" parent="Model"]
-position = Vector3(-0.28, 0, -0.3)
+[node name="LeftShoulder" type="Node3D" parent="Model"]
+position = Vector3(-0.2, 0, -0.22)
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model/LeftShoulder"]
+position = Vector3(-0.08, 0, -0.08)
 rotation_degrees = Vector3(90, 20, 0)
 mesh = SubResource("arm")
 
-[node name="RightArm" type="MeshInstance3D" parent="Model"]
-position = Vector3(0.28, 0, -0.3)
+[node name="RightShoulder" type="Node3D" parent="Model"]
+position = Vector3(0.2, 0, -0.22)
+
+[node name="RightArm" type="MeshInstance3D" parent="Model/RightShoulder"]
+position = Vector3(0.08, 0, -0.08)
 rotation_degrees = Vector3(90, -20, 0)
 mesh = SubResource("arm")
 
@@ -103,3 +116,7 @@ stream = ExtResource("6_bubbles")
 unit_size = 4.0
 max_distance = 14.0
 bus = &"Effects"
+
+[node name="SwimmerVfx" type="Node3D" parent="."]
+process_mode = 1
+script = ExtResource("7_vfx")
