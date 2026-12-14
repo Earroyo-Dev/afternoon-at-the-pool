@@ -4,6 +4,7 @@ extends Control
 signal closed
 
 @onready var sensitivity: HSlider = %MouseSensitivity
+@onready var gamepad_sensitivity: HSlider = %GamepadSensitivity
 @onready var fov: HSlider = %FieldOfView
 
 
@@ -11,10 +12,14 @@ func _ready() -> void:
 	sensitivity.min_value = GameSettings.MIN_SENSITIVITY
 	sensitivity.max_value = GameSettings.MAX_SENSITIVITY
 	sensitivity.step = 0.0005
+	gamepad_sensitivity.min_value = GameSettings.MIN_GAMEPAD_SENSITIVITY
+	gamepad_sensitivity.max_value = GameSettings.MAX_GAMEPAD_SENSITIVITY
+	gamepad_sensitivity.step = 0.25
 	fov.min_value = GameSettings.MIN_FOV
 	fov.max_value = GameSettings.MAX_FOV
 	fov.step = 1.0
 	sensitivity.value_changed.connect(func(value: float): GameSettings.set_preference("mouse_sensitivity", value))
+	gamepad_sensitivity.value_changed.connect(func(value: float): GameSettings.set_preference("gamepad_sensitivity", value))
 	fov.value_changed.connect(func(value: float): GameSettings.set_preference("field_of_view", value))
 	%MasterVolume.value_changed.connect(func(value: float): GameSettings.set_preference("master_volume", value / 100.0))
 	%MusicVolume.value_changed.connect(func(value: float): GameSettings.set_preference("music_volume", value / 100.0))
@@ -49,8 +54,10 @@ func _close() -> void:
 
 func _refresh() -> void:
 	sensitivity.set_value_no_signal(GameSettings.mouse_sensitivity)
+	gamepad_sensitivity.set_value_no_signal(GameSettings.gamepad_sensitivity)
 	fov.set_value_no_signal(GameSettings.field_of_view)
 	%MouseSensitivityValue.text = "%.1f" % (GameSettings.mouse_sensitivity * 1000.0)
+	%GamepadSensitivityValue.text = "%.2f" % GameSettings.gamepad_sensitivity
 	%FieldOfViewValue.text = "%d°" % roundi(GameSettings.field_of_view)
 	_refresh_volume(%MasterVolume, %MasterVolumeValue, GameSettings.master_volume)
 	_refresh_volume(%MusicVolume, %MusicVolumeValue, GameSettings.music_volume)
