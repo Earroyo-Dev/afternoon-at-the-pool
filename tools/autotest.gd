@@ -25,6 +25,8 @@ var _encounter_cues: Array[StringName] = []
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
 @onready var _ambience: Node = _main.get_node("PoolEnvironment/PoolAmbience")
+@onready var _atmosphere: Node = _main.get_node("PoolEnvironment/PoolAtmosphere")
+@onready var _pool_float: Node3D = _main.get_node("PoolEnvironment/PoolsideProps/PoolFloat")
 @onready var _ambience_surface: AudioStreamPlayer = _ambience.get_node("Surface")
 @onready var _ambience_underwater: AudioStreamPlayer = _ambience.get_node("Underwater")
 @onready var _discovery_label: Label = _main.get_node("HUD/DiscoveryLabel")
@@ -61,7 +63,17 @@ func _run() -> void:
 		push_error("Expected initial ProgressLabel 'Returned: 0 / 3', got '%s'." % _progress_label.text)
 		_ambience.quit_game(1)
 		return
+	var float_before := _pool_float.position
+	_pool_float.apply_nudge(Vector2(1.4, -0.8))
 	await _wait(1.0)
+	if _pool_float.position.distance_to(float_before) < 0.15 or absf(_pool_float.position.x) > 5.0 or absf(_pool_float.position.z) > 11.4:
+		push_error("PoolFloat did not drift smoothly inside basin bounds.")
+		_ambience.quit_game(1)
+		return
+	if _atmosphere.get_progress() > 0.01:
+		push_error("Expected PoolAtmosphere to start at 0.0, got %.2f." % _atmosphere.get_progress())
+		_ambience.quit_game(1)
+		return
 	if not _check_ambience("01_start_surface", false):
 		_ambience.quit_game(1)
 		return
@@ -326,6 +338,15 @@ func _run() -> void:
 		push_error("Expected completion flourish once when EncounterComplete opened, got %d" % _encounter_cues.count(&"complete"))
 		_ambience.quit_game(1)
 		return
+	if not is_equal_approx(_atmosphere.get_target_progress(), 1.0) or _atmosphere.get_progress() < 0.7:
+		push_error("Expected PoolAtmosphere to warm toward golden hour (1.0), got %.2f (target %.2f)." % [
+			_atmosphere.get_progress(), _atmosphere.get_target_progress(),
+		])
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST atmosphere progress=%.2f target=%.2f float_pos=%s" % [
+		_atmosphere.get_progress(), _atmosphere.get_target_progress(), _pool_float.position,
+	])
 	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [
 		_encounter_cues.count(&"pickup"),
 		_encounter_cues.count(&"return"),
