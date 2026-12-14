@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-006
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #5 — *Pool Music*
 **Verified against**: commit 7a752ff
 
@@ -158,12 +158,12 @@ Unchanged.
 
 ## 5. Acceptance criteria
 
-- [ ] `default_bus_layout.tres` includes a `Music` bus routed to `Master` with an underwater low-pass filter at index 0.
-- [ ] `GameSettings` and `SettingsMenu` provide a persisted **Music volume** slider (0–100%, default 70%, mutes at 0%), and `SettingsMenu` fits cleanly at 1280×720 with keyboard, mouse, and gamepad navigation.
-- [ ] Owner-approved CC0 1.0 music loop plays seamlessly without clicks and is credited with exact creator, URL, and license in `CREDITS.md`.
-- [ ] `PoolMusic` plays continuously across `TitleScreen` and `Main`, softens underwater, ducks while paused and during encounter chimes, and drains cleanly on quit with zero Godot warnings.
-- [ ] `godot --headless --path . --import`, source `--autotest`, and exported Linux binary `--autotest` all pass on Ubuntu at ~60 FPS on Intel Iris 540.
-- [ ] `README.md` documents **Music volume**, music credits, and Milestone #5 (*Pool Music*).
+- [x] `default_bus_layout.tres` includes a `Music` bus routed to `Master` with an underwater low-pass filter at index 0.
+- [x] `GameSettings` and `SettingsMenu` provide a persisted **Music volume** slider (0–100%, default 70%, mutes at 0%), and `SettingsMenu` fits cleanly at 1280×720 with keyboard, mouse, and gamepad navigation.
+- [x] Owner-approved CC0 1.0 music loop plays seamlessly without clicks and is credited with exact creator, URL, and license in `CREDITS.md`.
+- [x] `PoolMusic` plays continuously across `TitleScreen` and `Main`, softens underwater, ducks while paused and during encounter chimes, and drains cleanly on quit with zero Godot warnings.
+- [x] `godot --headless --path . --import`, source `--autotest`, and exported Linux binary `--autotest` all pass on Ubuntu at ~60 FPS on Intel Iris 540.
+- [x] `README.md` documents **Music volume**, music credits, and Milestone #5 (*Pool Music*).
 
 ---
 
@@ -269,3 +269,4 @@ Selected **CC0 1.0** track (approved by Emmanuel on 2026-12-07):
 | --- | --- | --- | --- |
 | 0.1 | 2026-12-07 | Emmanuel Arroyo | First draft covering `Music` bus, `Music volume` setting, `PoolMusic` autoload, and open source/track-count choices. |
 | 0.2 | 2026-12-07 | Emmanuel Arroyo | Approved spec: linked Milestone #5 (*Pool Music*), settled single cohesive CC0 1.0 afternoon loop, and listed verified OpenGameArt CC0 1.0 candidates for owner selection. |
+| 1.0 | 2026-12-14 | Emmanuel Arroyo | Shipped via PR #38 (`TASK-018`) and PR #39 (`TASK-019`) using *Chill Lofi Inspired* (CC0 1.0). |
