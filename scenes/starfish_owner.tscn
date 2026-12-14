@@ -1,0 +1,179 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/starfish_owner.gd" id="1_owner"]
+[ext_resource type="Resource" path="res://resources/dialogue/starfish_owner.tres" id="2_dialogue"]
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.88, 0.72, 0.58, 1)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="suit"]
+albedo_color = Color(0.24, 0.74, 0.64, 1)
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="hair"]
+albedo_color = Color(0.58, 0.3, 0.16, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="hat"]
+albedo_color = Color(0.95, 0.85, 0.62, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="hat_band"]
+albedo_color = Color(0.92, 0.42, 0.38, 1)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="silver"]
+albedo_color = Color(0.88, 0.92, 0.98, 1)
+metallic = 0.92
+roughness = 0.16
+emission_enabled = true
+emission = Color(0.72, 0.84, 0.98, 1)
+emission_energy_multiplier = 0.25
+
+[sub_resource type="CapsuleMesh" id="leg_mesh"]
+material = SubResource("skin")
+radius = 0.072
+height = 0.76
+
+[sub_resource type="CapsuleMesh" id="torso_mesh"]
+material = SubResource("suit")
+radius = 0.175
+height = 0.66
+
+[sub_resource type="SphereMesh" id="head_mesh"]
+material = SubResource("skin")
+radius = 0.138
+height = 0.276
+
+[sub_resource type="SphereMesh" id="hair_mesh"]
+material = SubResource("hair")
+radius = 0.145
+height = 0.24
+
+[sub_resource type="CylinderMesh" id="hat_brim"]
+material = SubResource("hat")
+top_radius = 0.25
+bottom_radius = 0.27
+height = 0.024
+
+[sub_resource type="CylinderMesh" id="hat_crown"]
+material = SubResource("hat")
+top_radius = 0.13
+bottom_radius = 0.15
+height = 0.11
+
+[sub_resource type="CylinderMesh" id="hat_ribbon"]
+material = SubResource("hat_band")
+top_radius = 0.152
+bottom_radius = 0.154
+height = 0.026
+
+[sub_resource type="CapsuleMesh" id="arm_mesh"]
+material = SubResource("skin")
+radius = 0.052
+height = 0.54
+
+[sub_resource type="CapsuleMesh" id="mini_arm"]
+material = SubResource("silver")
+radius = 0.018
+height = 0.11
+
+[sub_resource type="SphereShape3D" id="talk_shape"]
+radius = 2.1
+
+[node name="StarfishOwner" type="Node3D"]
+script = ExtResource("1_owner")
+dialogue = ExtResource("2_dialogue")
+
+[node name="Model" type="Node3D" parent="."]
+
+[node name="LeftLeg" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.098, 0.38, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="RightLeg" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.098, 0.38, 0)
+mesh = SubResource("leg_mesh")
+
+[node name="Torso" type="MeshInstance3D" parent="Model"]
+position = Vector3(0, 0.98, 0)
+rotation_degrees = Vector3(6, 0, 0)
+mesh = SubResource("torso_mesh")
+
+[node name="Head" type="Node3D" parent="Model"]
+position = Vector3(0, 1.42, 0.03)
+
+[node name="Skull" type="MeshInstance3D" parent="Model/Head"]
+mesh = SubResource("head_mesh")
+
+[node name="Hair" type="MeshInstance3D" parent="Model/Head"]
+position = Vector3(0, 0.02, -0.03)
+mesh = SubResource("hair_mesh")
+
+[node name="HatBrim" type="MeshInstance3D" parent="Model/Head"]
+position = Vector3(0, 0.105, -0.01)
+rotation_degrees = Vector3(-8, 0, 0)
+mesh = SubResource("hat_brim")
+
+[node name="HatCrown" type="MeshInstance3D" parent="Model/Head"]
+position = Vector3(0, 0.16, -0.015)
+rotation_degrees = Vector3(-8, 0, 0)
+mesh = SubResource("hat_crown")
+
+[node name="HatRibbon" type="MeshInstance3D" parent="Model/Head"]
+position = Vector3(0, 0.125, -0.012)
+rotation_degrees = Vector3(-8, 0, 0)
+mesh = SubResource("hat_ribbon")
+
+[node name="LeftShoulder" type="Node3D" parent="Model"]
+position = Vector3(0.21, 1.2, 0.02)
+rotation_degrees = Vector3(-10, -6, -14)
+
+[node name="LeftArm" type="MeshInstance3D" parent="Model/LeftShoulder"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="RightShoulder" type="Node3D" parent="Model"]
+position = Vector3(-0.21, 1.2, 0.02)
+rotation_degrees = Vector3(-92, 30, 38)
+
+[node name="RightArm" type="MeshInstance3D" parent="Model/RightShoulder"]
+position = Vector3(0, -0.22, 0)
+mesh = SubResource("arm_mesh")
+
+[node name="ReturnedCharm" type="Node3D" parent="Model/RightShoulder"]
+visible = false
+position = Vector3(0, -0.49, 0.02)
+
+[node name="A0" type="MeshInstance3D" parent="Model/RightShoulder/ReturnedCharm"]
+position = Vector3(0, 0.04, 0)
+mesh = SubResource("mini_arm")
+
+[node name="A1" type="MeshInstance3D" parent="Model/RightShoulder/ReturnedCharm"]
+position = Vector3(0.038, 0.012, 0)
+rotation_degrees = Vector3(0, 0, -72)
+mesh = SubResource("mini_arm")
+
+[node name="A2" type="MeshInstance3D" parent="Model/RightShoulder/ReturnedCharm"]
+position = Vector3(0.024, -0.032, 0)
+rotation_degrees = Vector3(0, 0, -144)
+mesh = SubResource("mini_arm")
+
+[node name="A3" type="MeshInstance3D" parent="Model/RightShoulder/ReturnedCharm"]
+position = Vector3(-0.024, -0.032, 0)
+rotation_degrees = Vector3(0, 0, 144)
+mesh = SubResource("mini_arm")
+
+[node name="A4" type="MeshInstance3D" parent="Model/RightShoulder/ReturnedCharm"]
+position = Vector3(-0.038, 0.012, 0)
+rotation_degrees = Vector3(0, 0, 72)
+mesh = SubResource("mini_arm")
+
+[node name="TalkArea" type="Area3D" parent="."]
+position = Vector3(0, -0.4, 0.7)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TalkArea"]
+shape = SubResource("talk_shape")

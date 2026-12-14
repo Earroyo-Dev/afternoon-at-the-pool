@@ -13,6 +13,12 @@ enum State {
 const PICKUP_PROMPT := "Press E / X to pick up"
 const COMPLETION_DELAY := 1.8
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
+const SWIMMER_LABELS := {
+	&"fish_bracelet": "Girl by the diving board",
+	&"red_goggles": "Swimmer on the east deck",
+	&"brass_key": "Swimmer on the west edge",
+	&"starfish_charm": "Swimmer by the northeast ladder",
+}
 
 var _encounters: Array[Dictionary] = []
 var _completion_pending := false
@@ -109,6 +115,28 @@ func get_total_encounters() -> int:
 	return _encounters.size()
 
 
+func get_journal_entries() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for enc in _encounters:
+		var id: StringName = enc["id"]
+		var item: LostItem = enc["item"]
+		var owner: PoolsideOwner = enc["owner"]
+		var state_name := "looking"
+		if enc["state"] == State.CARRYING:
+			state_name = "carrying"
+		elif enc["state"] == State.RETURNED:
+			state_name = "returned"
+		entries.append({
+			"id": id,
+			"swimmer_label": SWIMMER_LABELS.get(id, "Poolside swimmer"),
+			"item_name": item.item_name,
+			"state": state_name,
+			"met": bool(enc["met"]),
+			"hint": owner.dialogue.hint_line if owner.dialogue else "",
+		})
+	return entries
+
+
 func is_carrying_bracelet() -> bool:
 	return get_encounter_state(&"fish_bracelet") == State.CARRYING
 
@@ -133,6 +161,7 @@ func _register_encounters() -> void:
 				"owner": owner,
 				"state": State.LOOKING,
 				"near_item": false,
+				"met": false,
 			}
 			_encounters.append(enc)
 			child.swimmer_approached.connect(_on_item_approached.bind(enc))
@@ -150,9 +179,11 @@ func _restore_saved_state() -> void:
 		match SaveGame.get_encounter_state(enc["id"]):
 			"carrying":
 				enc["state"] = State.CARRYING
+				enc["met"] = true
 				item.restore_collected()
 			"returned":
 				enc["state"] = State.RETURNED
+				enc["met"] = true
 				item.restore_collected()
 				owner.restore_returned()
 
@@ -289,7 +320,8 @@ func _on_item_left(enc: Dictionary) -> void:
 	_refresh_active_hud()
 
 
-func _on_owner_engaged_at_surface(_enc: Dictionary) -> void:
+func _on_owner_engaged_at_surface(enc: Dictionary) -> void:
+	enc["met"] = true
 	_refresh_active_hud()
 
 

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EncounterDialogue" format=3]
+
+[ext_resource type="Script" path="res://scripts/dialogue/encounter_dialogue.gd" id="1_dialogue"]
+
+[resource]
+script = ExtResource("1_dialogue")
+speaker_name = "Swimmer"
+hint_line = "My silver starfish charm slipped off my chain by the northeast ladder."
+carrying_line = "Wait—is that my silver starfish?"
+returned_line = "My silver starfish! Thank you—I wore it all summer."
+after_return_line = "I'll keep the clasp checked before my next dive."

@@ -9,6 +9,7 @@ var _shots_dir := "user://autotest"
 var _bracelet_approached := false
 var _goggles_approached := false
 var _key_approached := false
+var _starfish_approached := false
 var _swim_cues: Array[StringName] = []
 var _encounter_cues: Array[StringName] = []
 
@@ -19,9 +20,12 @@ var _encounter_cues: Array[StringName] = []
 @onready var _goggles_glint_audio: AudioStreamPlayer3D = _goggles.get_node("GlintAudio")
 @onready var _locker_key: LostItem = _main.get_node("LockerKey")
 @onready var _key_glint_audio: AudioStreamPlayer3D = _locker_key.get_node("GlintAudio")
+@onready var _starfish: LostItem = _main.get_node("StarfishCharm")
+@onready var _starfish_glint_audio: AudioStreamPlayer3D = _starfish.get_node("GlintAudio")
 @onready var _bracelet_owner: PoolsideOwner = _main.get_node("PoolEnvironment/BraceletOwner")
 @onready var _goggles_owner: PoolsideOwner = _main.get_node("PoolEnvironment/GogglesOwner")
 @onready var _key_owner: PoolsideOwner = _main.get_node("PoolEnvironment/KeyOwner")
+@onready var _starfish_owner: PoolsideOwner = _main.get_node("PoolEnvironment/StarfishOwner")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
 @onready var _ambience: Node = _main.get_node("PoolEnvironment/PoolAmbience")
@@ -46,6 +50,7 @@ func _ready() -> void:
 	_bracelet.swimmer_approached.connect(func() -> void: _bracelet_approached = true)
 	_goggles.swimmer_approached.connect(func() -> void: _goggles_approached = true)
 	_locker_key.swimmer_approached.connect(func() -> void: _key_approached = true)
+	_starfish.swimmer_approached.connect(func() -> void: _starfish_approached = true)
 	_swimmer.get_node("SwimmerAudio").cue_played.connect(func(cue: StringName) -> void: _swim_cues.append(cue))
 	_main.encounter_cue_played.connect(func(cue: StringName) -> void: _encounter_cues.append(cue))
 	_run.call_deferred()
@@ -55,12 +60,12 @@ func _run() -> void:
 	if not _check_audio_settings():
 		_ambience.quit_game(1)
 		return
-	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking" or SaveGame.get_encounter_state(&"red_goggles") != "looking" or SaveGame.get_encounter_state(&"brass_key") != "looking":
+	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking" or SaveGame.get_encounter_state(&"red_goggles") != "looking" or SaveGame.get_encounter_state(&"brass_key") != "looking" or SaveGame.get_encounter_state(&"starfish_charm") != "looking":
 		push_error("Expected autotest to start with no saved progress.")
 		_ambience.quit_game(1)
 		return
-	if not _progress_label.visible or _progress_label.text != "Returned: 0 / 3":
-		push_error("Expected initial ProgressLabel 'Returned: 0 / 3', got '%s'." % _progress_label.text)
+	if not _progress_label.visible or _progress_label.text != "Returned: 0 / 4":
+		push_error("Expected initial ProgressLabel 'Returned: 0 / 4', got '%s'." % _progress_label.text)
 		_ambience.quit_game(1)
 		return
 	var float_before := _pool_float.position
@@ -174,7 +179,7 @@ func _run() -> void:
 	await _tap_action("interact")
 	await _wait(0.35)
 	await _shot("05_goggles_returned")
-	if not _goggles_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 1 / 3" or _encounter_complete.visible:
+	if not _goggles_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 1 / 4" or _encounter_complete.visible:
 		push_error("Goggles handover did not update owner/HUD cleanly or opened EncounterComplete early.")
 		_ambience.quit_game(1)
 		return
@@ -238,11 +243,88 @@ func _run() -> void:
 	await _tap_action("interact")
 	await _wait(0.35)
 	await _shot("05d_key_returned")
-	if not _key_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 2 / 3" or _encounter_complete.visible:
+	if not _key_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 2 / 4" or _encounter_complete.visible:
 		push_error("Key handover did not update owner/HUD cleanly or opened EncounterComplete early.")
 		_ambience.quit_game(1)
 		return
 	if not _check_saved_state(&"brass_key", "returned"):
+		_ambience.quit_game(1)
+		return
+
+	# 2c. Open Pool Journal directly via Tab/Y shortcut, inspect 4 entries, and close.
+	await _tap_action("journal")
+	var journal := _main.get_node("PauseMenu/JournalOverlay")
+	if not get_tree().paused or not journal.visible or journal.get_entry_count() != 4:
+		push_error("Pool Journal did not open cleanly with 4 entries.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05e_journal")
+	await _tap_action("journal")
+	if get_tree().paused or journal.visible:
+		push_error("Pool Journal did not close cleanly on second journal press.")
+		_ambience.quit_game(1)
+		return
+
+	# 2d. Swim to the northeast deck swimmer for the silver starfish hint, dive, and return it.
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(5.2, -4.6):
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = -PI * 0.48
+	await _wait(0.35)
+	if not _starfish_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "My silver starfish charm slipped off my chain by the northeast ladder.":
+		push_error("Expected northeast swimmer hint at surface, got: '%s'" % _discovery_label.text)
+		_ambience.quit_game(1)
+		return
+
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(4.1, -6.5):
+		_ambience.quit_game(1)
+		return
+	if not await _dive_to_y(-3.0):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.3)
+	if not _starfish_glint_audio.playing or not _starfish_approached or _prompt_label.text == "":
+		push_error("Expected starfish recognition prompt and glint audio before pickup.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05f_at_starfish")
+
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.2)
+	if not _starfish.is_collected() or _starfish.visible or _starfish_glint_audio.playing or _carrying_label.text != "Carrying: Silver starfish":
+		push_error("Starfish pickup did not update floor and HUD cleanly.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state(&"starfish_charm", "carrying"):
+		_ambience.quit_game(1)
+		return
+
+	_rig.pitch = -0.3
+	if not await _rise_to_surface():
+		_ambience.quit_game(1)
+		return
+	if not await _swim_to_xz(5.2, -4.6):
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = -PI * 0.48
+	await _wait(0.35)
+	if not _starfish_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Wait—is that my silver starfish?" or _prompt_label.text == "":
+		push_error("Expected starfish carrying dialogue and prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
+		_ambience.quit_game(1)
+		return
+
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.35)
+	await _shot("05g_starfish_returned")
+	if not _starfish_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 3 / 4" or _encounter_complete.visible:
+		push_error("Starfish handover did not update owner/HUD cleanly or opened EncounterComplete early.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state(&"starfish_charm", "returned"):
 		_ambience.quit_game(1)
 		return
 
@@ -301,12 +383,12 @@ func _run() -> void:
 	await _tap_action("interact")
 	await _wait(0.35)
 	await _shot("08_bracelet_returned")
-	if not _bracelet_owner.has_bracelet_returned() or _carrying_label.visible or _progress_label.text != "Returned: 3 / 3":
+	if not _bracelet_owner.has_bracelet_returned() or _carrying_label.visible or _progress_label.text != "Returned: 4 / 4":
 		push_error("Bracelet handover did not update owner and progress HUD cleanly.")
 		_ambience.quit_game(1)
 		return
-	if _encounter_cues.count(&"return") != 3 or _encounter_cues.count(&"complete") != 0:
-		push_error("Expected three return chimes and no completion flourish yet.")
+	if _encounter_cues.count(&"return") != 4 or _encounter_cues.count(&"complete") != 0:
+		push_error("Expected four return chimes and no completion flourish yet.")
 		_ambience.quit_game(1)
 		return
 	if not _check_saved_state(&"fish_bracelet", "returned"):
@@ -356,9 +438,10 @@ func _run() -> void:
 		_swim_cues.count(&"stroke"), _swim_cues.count(&"dive"),
 		_swim_cues.count(&"bubbles"), _swim_cues.count(&"resurface"),
 	])
-	print("AUTOTEST goggles=%s key=%s bracelet=%s progress='%s' encounter_complete=%s fps=%d" % [
+	print("AUTOTEST goggles=%s key=%s starfish=%s bracelet=%s progress='%s' encounter_complete=%s fps=%d" % [
 		_goggles_owner.has_item_returned(),
 		_key_owner.has_item_returned(),
+		_starfish_owner.has_item_returned(),
 		_bracelet_owner.has_bracelet_returned(),
 		_progress_label.text,
 		_encounter_complete.visible,
