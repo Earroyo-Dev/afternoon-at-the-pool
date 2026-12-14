@@ -92,12 +92,25 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="ProgressLabel" type="Label" parent="HUD"]
+visible = false
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 260.0
+offset_bottom = 56.0
+theme_override_colors/font_color = Color(1, 0.95, 0.82, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 20
+text = "Returned: 0 / 2"
+vertical_alignment = 1
+
 [node name="CarryingLabel" type="Label" parent="HUD"]
 visible = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -340.0
+offset_left = -480.0
 offset_top = 20.0
 offset_right = -24.0
 offset_bottom = 56.0

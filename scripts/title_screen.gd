@@ -3,7 +3,6 @@ extends Node3D
 
 const POOL_SCENE := "res://scenes/main.tscn"
 const LOOP_SECONDS := 60.0
-const FISH_BRACELET_ID := &"fish_bracelet"
 
 var _phase := 0.0
 
@@ -49,8 +48,10 @@ func _refresh_save_ui() -> void:
 	var has_save := SaveGame.has_save()
 	%ContinueButton.visible = has_save
 	%PlayButton.text = "New swim" if has_save else "Play"
-	if SaveGame.get_encounter_state(FISH_BRACELET_ID) == "returned":
-		$PoolEnvironment/BraceletOwner.restore_returned()
+	for child in $PoolEnvironment.get_children():
+		if child is PoolsideOwner and child.encounter_id != &"":
+			if SaveGame.get_encounter_state(child.encounter_id) == "returned":
+				child.restore_returned()
 	if has_save:
 		%ContinueButton.grab_focus()
 	else:

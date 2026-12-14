@@ -10,6 +10,11 @@ func _ready() -> void:
 	%KeepSwimmingButton.pressed.connect(func() -> void: keep_swimming_requested.emit())
 
 
+func configure(heading_text: String, summary_text: String) -> void:
+	$Card/Content/Heading.text = heading_text
+	$Card/Content/SummaryLabel.text = summary_text
+
+
 func open() -> void:
 	show()
 	restore_focus()
