@@ -3,7 +3,7 @@
 **Feature**: FEAT-007 — Second lost item and swimmer
 **Spec**: `sdd/specs/second-swimmer-and-goggles.spec.md`
 **Issue**: #40
-**Status**: pending
+**Status**: done
 **Priority**: high
 **Effort**: M (2–4h)
 **Depends-on**: none
@@ -69,10 +69,10 @@ Implements Module 1 of `FEAT-007` (`sdd/specs/second-swimmer-and-goggles.spec.md
 
 ## Acceptance criteria
 
-- [ ] `LostItem` and `PoolsideOwner` cleanly factor out shared treasure and NPC behavior with zero regressions to `Bracelet` or `BraceletOwner`.
-- [ ] `Main` manages an arbitrary list of encounters keyed by `encounter_id`, supports carrying multiple items, persists/restores each encounter via `SaveGame`, and triggers `EncounterComplete` when all encounters reach `RETURNED`.
-- [ ] `TitleScreen` restores every `PoolsideOwner` whose encounter is saved as `"returned"`.
-- [ ] `godot --headless --path . --import` and existing graphical `--autotest` pass on Ubuntu at ~60 FPS on Intel Iris 540 with zero exit warnings.
+- [x] `LostItem` and `PoolsideOwner` cleanly factor out shared treasure and NPC behavior with zero regressions to `Bracelet` or `BraceletOwner`.
+- [x] `Main` manages an arbitrary list of encounters keyed by `encounter_id`, supports carrying multiple items, persists/restores each encounter via `SaveGame`, and triggers `EncounterComplete` when all encounters reach `RETURNED`.
+- [x] `TitleScreen` restores every `PoolsideOwner` whose encounter is saved as `"returned"`.
+- [x] `godot --headless --path . --import` and existing graphical `--autotest` pass on Ubuntu at ~60 FPS on Intel Iris 540 with zero exit warnings.
 
 ---
 
@@ -85,10 +85,10 @@ Implements Module 1 of `FEAT-007` (`sdd/specs/second-swimmer-and-goggles.spec.md
 
 ## Completion note
 
-*(Fill in when finished.)*
-
-**Completed by**:
-**Date**: YYYY-MM-DD
-**Commits**:
+**Completed by**: antigravity
+**Date**: 2026-12-14
+**Commits**: see PR for `feat/TASK-020-generalize-pool-encounters`
 **Playtest results**:
-**Deviations from the spec**:
+- `godot --headless --path . --import` registered `LostItem` and `PoolsideOwner` globally with exit code `0` and zero errors.
+- Graphical `--autotest` on Ubuntu (`Vulkan 1.4 Forward+`, Intel Iris 540) completed the full fish bracelet encounter at **60 FPS** with zero regressions and zero exit warnings.
+**Deviations from the spec**: none.

@@ -1,6 +1,6 @@
 extends Node3D
-## Runs the pool encounter, switches between above-water and underwater views,
-## and updates the HUD as the player finds and carries the bracelet.
+## Runs the pool encounters, switches between above-water and underwater views,
+## and updates the HUD as the player finds and returns lost treasures.
 
 signal encounter_cue_played(cue: StringName)
 
@@ -10,21 +10,15 @@ enum State {
 	RETURNED,
 }
 
-const ENCOUNTER_ID := &"fish_bracelet"
-const BRACELET_DESCRIPTION := "A bracelet with a tiny blue fish bead."
 const PICKUP_PROMPT := "Press E / X to pick up"
-const HANDOVER_PROMPT := "Press E / X to give the bracelet"
-const CARRYING_TEXT := "Carrying: Fish bracelet"
 const COMPLETION_DELAY := 1.8
 const TITLE_SCENE := "res://scenes/title_screen.tscn"
 
-var _state: State = State.LOOKING
-var _near_bracelet := false
+var _encounters: Array[Dictionary] = []
 var _completion_pending := false
 var _completion_elapsed := 0.0
 
-@onready var _bracelet: Node3D = $Bracelet
-@onready var _owner: Node3D = $PoolEnvironment/BraceletOwner
+@onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _swimmer: CharacterBody3D = $Swimmer
 @onready var _camera_rig: Node3D = $CameraRig
 @onready var _environment: Environment = $PoolEnvironment/WorldEnvironment.environment
@@ -32,6 +26,7 @@ var _completion_elapsed := 0.0
 @onready var _controls_label: Label = $HUD/ControlsLabel
 @onready var _discovery_label: Label = $HUD/DiscoveryLabel
 @onready var _prompt_label: Label = $HUD/PromptLabel
+@onready var _progress_label: Label = $HUD/ProgressLabel
 @onready var _carrying_label: Label = $HUD/CarryingLabel
 @onready var _encounter_complete: Control = $HUD/EncounterComplete
 @onready var _pickup_audio: AudioStreamPlayer = $EncounterAudio/Pickup
@@ -43,16 +38,11 @@ var _completion_elapsed := 0.0
 func _ready() -> void:
 	_discovery_label.text = ""
 	_prompt_label.text = ""
-	_carrying_label.text = CARRYING_TEXT
 	_carrying_label.visible = false
 	_encounter_complete.visible = false
-	DialogueReader.validate(_owner.dialogue, _owner.name)
 	for player in [_pickup_audio, _return_audio, _complete_audio]:
 		player.tree_exiting.connect(player.stop)
-	_bracelet.swimmer_approached.connect(_on_bracelet_approached)
-	_bracelet.swimmer_left.connect(_on_bracelet_left)
-	_owner.swimmer_engaged_at_surface.connect(_on_owner_engaged_at_surface)
-	_owner.swimmer_disengaged.connect(_on_owner_disengaged)
+	_register_encounters()
 	_encounter_complete.return_to_title_requested.connect(_on_return_to_title_requested)
 	_encounter_complete.keep_swimming_requested.connect(_on_keep_swimming_requested)
 	_pause_menu.resumed.connect(_on_pause_resumed)
@@ -61,6 +51,8 @@ func _ready() -> void:
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
 	_restore_saved_state()
+	_refresh_carrying_label()
+	_refresh_progress_label()
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:
@@ -82,59 +74,118 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _encounter_complete.visible:
 		return
 	if event.is_action_pressed("interact", false):
-		if _state == State.LOOKING and _near_bracelet and not _bracelet.is_collected():
-			_pick_up_bracelet()
-			get_viewport().set_input_as_handled()
-		elif _state == State.CARRYING and _owner.is_swimmer_engaged_at_surface():
-			_return_bracelet()
-			get_viewport().set_input_as_handled()
+		for enc in _encounters:
+			var item: LostItem = enc["item"]
+			if enc["state"] == State.LOOKING and enc["near_item"] and not item.is_collected():
+				_pick_up_item(enc)
+				get_viewport().set_input_as_handled()
+				return
+		for enc in _encounters:
+			var owner: PoolsideOwner = enc["owner"]
+			if enc["state"] == State.CARRYING and owner.is_swimmer_engaged_at_surface():
+				_return_item(enc)
+				get_viewport().set_input_as_handled()
+				return
+
+
+func get_encounter_state(encounter_id: StringName) -> State:
+	for enc in _encounters:
+		if enc["id"] == encounter_id:
+			return enc["state"]
+	return State.LOOKING
+
+
+func get_returned_count() -> int:
+	var count := 0
+	for enc in _encounters:
+		if enc["state"] == State.RETURNED:
+			count += 1
+	return count
+
+
+func get_total_encounters() -> int:
+	return _encounters.size()
 
 
 func is_carrying_bracelet() -> bool:
-	return _state == State.CARRYING
+	return get_encounter_state(&"fish_bracelet") == State.CARRYING
 
 
 func is_bracelet_returned() -> bool:
-	return _state == State.RETURNED
+	return get_encounter_state(&"fish_bracelet") == State.RETURNED
+
+
+func _register_encounters() -> void:
+	var owners_by_id: Dictionary[StringName, PoolsideOwner] = {}
+	for child in _pool_environment.get_children():
+		if child is PoolsideOwner and child.encounter_id != &"":
+			owners_by_id[child.encounter_id] = child
+			DialogueReader.validate(child.dialogue, child.name)
+
+	for child in get_children():
+		if child is LostItem and child.encounter_id != &"" and owners_by_id.has(child.encounter_id):
+			var owner: PoolsideOwner = owners_by_id[child.encounter_id]
+			var enc := {
+				"id": child.encounter_id,
+				"item": child,
+				"owner": owner,
+				"state": State.LOOKING,
+				"near_item": false,
+			}
+			_encounters.append(enc)
+			child.swimmer_approached.connect(_on_item_approached.bind(enc))
+			child.swimmer_left.connect(_on_item_left.bind(enc))
+			owner.swimmer_engaged_at_surface.connect(_on_owner_engaged_at_surface.bind(enc))
+			owner.swimmer_disengaged.connect(_on_owner_disengaged.bind(enc))
 
 
 func _restore_saved_state() -> void:
 	if SaveGame.consume_load_mode() != SaveGame.LoadMode.CONTINUE:
 		return
-	match SaveGame.get_encounter_state(ENCOUNTER_ID):
-		"carrying":
-			_state = State.CARRYING
-			_bracelet.restore_collected()
-			_carrying_label.visible = true
-		"returned":
-			_state = State.RETURNED
-			_bracelet.restore_collected()
-			_owner.restore_returned()
+	for enc in _encounters:
+		var item: LostItem = enc["item"]
+		var owner: PoolsideOwner = enc["owner"]
+		match SaveGame.get_encounter_state(enc["id"]):
+			"carrying":
+				enc["state"] = State.CARRYING
+				item.restore_collected()
+			"returned":
+				enc["state"] = State.RETURNED
+				item.restore_collected()
+				owner.restore_returned()
 
 
-func _pick_up_bracelet() -> void:
-	_state = State.CARRYING
-	_near_bracelet = false
-	_bracelet.collect()
-	SaveGame.set_encounter_state(ENCOUNTER_ID, "carrying")
-	_discovery_label.text = ""
-	_prompt_label.text = ""
-	_carrying_label.visible = true
+func _pick_up_item(enc: Dictionary) -> void:
+	var item: LostItem = enc["item"]
+	enc["state"] = State.CARRYING
+	enc["near_item"] = false
+	item.collect()
+	SaveGame.set_encounter_state(enc["id"], "carrying")
+	_refresh_carrying_label()
+	_refresh_active_hud()
 	_play_encounter_cue(_pickup_audio, &"pickup")
 
 
-func _return_bracelet() -> void:
-	if _state != State.CARRYING:
+func _return_item(enc: Dictionary) -> void:
+	if enc["state"] != State.CARRYING:
 		return
-	_state = State.RETURNED
-	SaveGame.set_encounter_state(ENCOUNTER_ID, "returned")
-	_carrying_label.visible = false
+	var owner: PoolsideOwner = enc["owner"]
+	enc["state"] = State.RETURNED
+	SaveGame.set_encounter_state(enc["id"], "returned")
+	_refresh_carrying_label()
+	_refresh_progress_label()
 	_prompt_label.text = ""
-	_discovery_label.text = DialogueReader.line_for_handover(_owner.dialogue)
-	_owner.show_bracelet_returned()
+	_discovery_label.text = DialogueReader.line_for_handover(owner.dialogue)
+	owner.show_item_returned()
 	_play_encounter_cue(_return_audio, &"return")
-	_completion_pending = true
-	_completion_elapsed = 0.0
+	if get_returned_count() == _encounters.size():
+		if _encounters.size() > 1:
+			_encounter_complete.configure(
+				"All treasures returned",
+				"You returned all lost treasures to the swimmers by the pool."
+			)
+		_completion_pending = true
+		_completion_elapsed = 0.0
 
 
 func _open_encounter_complete() -> void:
@@ -150,10 +201,51 @@ func _play_encounter_cue(player: AudioStreamPlayer, cue: StringName) -> void:
 
 
 func _stop_encounter_audio() -> void:
-	_bracelet.stop_cues()
+	for enc in _encounters:
+		var item: LostItem = enc["item"]
+		item.stop_cues()
 	_pickup_audio.stop()
 	_return_audio.stop()
 	_complete_audio.stop()
+
+
+func _refresh_carrying_label() -> void:
+	var carried: PackedStringArray = []
+	for enc in _encounters:
+		if enc["state"] == State.CARRYING:
+			var item: LostItem = enc["item"]
+			carried.append(item.item_name)
+	if carried.is_empty():
+		_carrying_label.visible = false
+	else:
+		_carrying_label.text = "Carrying: %s" % ", ".join(carried)
+		_carrying_label.visible = true
+
+
+func _refresh_progress_label() -> void:
+	if _encounters.size() <= 1:
+		_progress_label.visible = false
+		return
+	_progress_label.text = "Returned: %d / %d" % [get_returned_count(), _encounters.size()]
+	_progress_label.visible = true
+
+
+func _refresh_active_hud() -> void:
+	for enc in _encounters:
+		var owner: PoolsideOwner = enc["owner"]
+		if owner.is_swimmer_engaged_at_surface():
+			var item: LostItem = enc["item"]
+			_discovery_label.text = DialogueReader.line_for_surface_approach(owner.dialogue, int(enc["state"]))
+			_prompt_label.text = item.handover_prompt if enc["state"] == State.CARRYING else ""
+			return
+	for enc in _encounters:
+		var item: LostItem = enc["item"]
+		if enc["near_item"] and enc["state"] == State.LOOKING and not item.is_collected():
+			_discovery_label.text = item.description
+			_prompt_label.text = PICKUP_PROMPT
+			return
+	_discovery_label.text = ""
+	_prompt_label.text = ""
 
 
 func _on_keep_swimming_requested() -> void:
@@ -161,8 +253,7 @@ func _on_keep_swimming_requested() -> void:
 	_controls_label.visible = true
 	_swimmer.controls_enabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if _owner.is_swimmer_engaged_at_surface():
-		_discovery_label.text = DialogueReader.line_for_surface_approach(_owner.dialogue, int(_state))
+	_refresh_active_hud()
 
 
 func _on_return_to_title_requested() -> void:
@@ -175,30 +266,22 @@ func _on_pause_resumed() -> void:
 		_encounter_complete.restore_focus()
 
 
-func _on_bracelet_approached() -> void:
-	if _state != State.LOOKING or _bracelet.is_collected():
+func _on_item_approached(enc: Dictionary) -> void:
+	var item: LostItem = enc["item"]
+	if enc["state"] != State.LOOKING or item.is_collected():
 		return
-	_near_bracelet = true
-	_discovery_label.text = BRACELET_DESCRIPTION
-	_prompt_label.text = PICKUP_PROMPT
+	enc["near_item"] = true
+	_refresh_active_hud()
 
 
-func _on_bracelet_left() -> void:
-	_near_bracelet = false
-	if _state == State.LOOKING and not _owner.is_swimmer_engaged_at_surface():
-		_discovery_label.text = ""
-		_prompt_label.text = ""
+func _on_item_left(enc: Dictionary) -> void:
+	enc["near_item"] = false
+	_refresh_active_hud()
 
 
-func _on_owner_engaged_at_surface() -> void:
-	_discovery_label.text = DialogueReader.line_for_surface_approach(_owner.dialogue, int(_state))
-	_prompt_label.text = HANDOVER_PROMPT if _state == State.CARRYING else ""
+func _on_owner_engaged_at_surface(_enc: Dictionary) -> void:
+	_refresh_active_hud()
 
 
-func _on_owner_disengaged() -> void:
-	if _near_bracelet and _state == State.LOOKING and not _bracelet.is_collected():
-		_discovery_label.text = BRACELET_DESCRIPTION
-		_prompt_label.text = PICKUP_PROMPT
-	else:
-		_discovery_label.text = ""
-		_prompt_label.text = ""
+func _on_owner_disengaged(_enc: Dictionary) -> void:
+	_refresh_active_hud()
