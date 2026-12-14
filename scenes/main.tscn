@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/swimmer.tscn" id="3_swimmer"]
 [ext_resource type="PackedScene" path="res://scenes/bracelet.tscn" id="4_bracelet"]
 [ext_resource type="PackedScene" path="res://scenes/goggles.tscn" id="11_goggles"]
+[ext_resource type="PackedScene" path="res://scenes/locker_key.tscn" id="12_locker_key"]
 [ext_resource type="PackedScene" path="res://scenes/pool_environment.tscn" id="5_pool"]
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
@@ -23,6 +24,9 @@ transform = Transform3D(0.90630776, 0, 0.42261827, 0, 1, 0, -0.42261827, 0, 0.90
 
 [node name="Goggles" parent="." instance=ExtResource("11_goggles")]
 transform = Transform3D(0.90630776, 0, -0.42261827, 0, 1, 0, 0.42261827, 0, 0.90630776, 3.8, -3.5, 1.8)
+
+[node name="LockerKey" parent="." instance=ExtResource("12_locker_key")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -3.9, -3.5, 4.6)
 
 [node name="Swimmer" parent="." unique_id=1629377797 node_paths=PackedStringArray("camera_rig") instance=ExtResource("3_swimmer")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 9)
@@ -114,7 +118,7 @@ visible = false
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -480.0
+offset_left = -560.0
 offset_top = 20.0
 offset_right = -24.0
 offset_bottom = 56.0

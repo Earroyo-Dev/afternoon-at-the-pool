@@ -8,6 +8,7 @@ extends Node
 var _shots_dir := "user://autotest"
 var _bracelet_approached := false
 var _goggles_approached := false
+var _key_approached := false
 var _swim_cues: Array[StringName] = []
 var _encounter_cues: Array[StringName] = []
 
@@ -16,8 +17,11 @@ var _encounter_cues: Array[StringName] = []
 @onready var _bracelet_glint_audio: AudioStreamPlayer3D = _bracelet.get_node("GlintAudio")
 @onready var _goggles: LostItem = _main.get_node("Goggles")
 @onready var _goggles_glint_audio: AudioStreamPlayer3D = _goggles.get_node("GlintAudio")
+@onready var _locker_key: LostItem = _main.get_node("LockerKey")
+@onready var _key_glint_audio: AudioStreamPlayer3D = _locker_key.get_node("GlintAudio")
 @onready var _bracelet_owner: PoolsideOwner = _main.get_node("PoolEnvironment/BraceletOwner")
 @onready var _goggles_owner: PoolsideOwner = _main.get_node("PoolEnvironment/GogglesOwner")
+@onready var _key_owner: PoolsideOwner = _main.get_node("PoolEnvironment/KeyOwner")
 @onready var _swimmer: CharacterBody3D = _main.get_node("Swimmer")
 @onready var _rig: Node3D = _main.get_node("CameraRig")
 @onready var _ambience: Node = _main.get_node("PoolEnvironment/PoolAmbience")
@@ -39,6 +43,7 @@ func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(_shots_dir)
 	_bracelet.swimmer_approached.connect(func() -> void: _bracelet_approached = true)
 	_goggles.swimmer_approached.connect(func() -> void: _goggles_approached = true)
+	_locker_key.swimmer_approached.connect(func() -> void: _key_approached = true)
 	_swimmer.get_node("SwimmerAudio").cue_played.connect(func(cue: StringName) -> void: _swim_cues.append(cue))
 	_main.encounter_cue_played.connect(func(cue: StringName) -> void: _encounter_cues.append(cue))
 	_run.call_deferred()
@@ -48,12 +53,12 @@ func _run() -> void:
 	if not _check_audio_settings():
 		_ambience.quit_game(1)
 		return
-	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking" or SaveGame.get_encounter_state(&"red_goggles") != "looking":
+	if SaveGame.has_save() or SaveGame.get_encounter_state(&"fish_bracelet") != "looking" or SaveGame.get_encounter_state(&"red_goggles") != "looking" or SaveGame.get_encounter_state(&"brass_key") != "looking":
 		push_error("Expected autotest to start with no saved progress.")
 		_ambience.quit_game(1)
 		return
-	if not _progress_label.visible or _progress_label.text != "Returned: 0 / 2":
-		push_error("Expected initial ProgressLabel 'Returned: 0 / 2', got '%s'." % _progress_label.text)
+	if not _progress_label.visible or _progress_label.text != "Returned: 0 / 3":
+		push_error("Expected initial ProgressLabel 'Returned: 0 / 3', got '%s'." % _progress_label.text)
 		_ambience.quit_game(1)
 		return
 	await _wait(1.0)
@@ -157,11 +162,75 @@ func _run() -> void:
 	await _tap_action("interact")
 	await _wait(0.35)
 	await _shot("05_goggles_returned")
-	if not _goggles_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 1 / 2" or _encounter_complete.visible:
+	if not _goggles_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 1 / 3" or _encounter_complete.visible:
 		push_error("Goggles handover did not update owner/HUD cleanly or opened EncounterComplete early.")
 		_ambience.quit_game(1)
 		return
 	if not _check_saved_state(&"red_goggles", "returned"):
+		_ambience.quit_game(1)
+		return
+
+	# 2b. Swim to the seated west-edge swimmer for the locker key hint, dive for key, and return it.
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(-5.1, -2.5):
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = PI * 0.48
+	await _wait(0.35)
+	await _shot("05b_key_owner_hint")
+	if not _key_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "My locker key slipped off my wrist by the southwest ladder.":
+		push_error("Expected west swimmer hint at surface, got: '%s'" % _discovery_label.text)
+		_ambience.quit_game(1)
+		return
+
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(-3.9, 4.6):
+		_ambience.quit_game(1)
+		return
+	if not await _dive_to_y(-3.0):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.3)
+	if not _key_glint_audio.playing or not _key_approached or _prompt_label.text == "":
+		push_error("Expected locker key recognition prompt and glint audio before pickup.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05c_at_locker_key")
+
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.2)
+	if not _locker_key.is_collected() or _locker_key.visible or _key_glint_audio.playing or _carrying_label.text != "Carrying: Locker key":
+		push_error("Locker key pickup did not update floor and HUD cleanly.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state(&"brass_key", "carrying"):
+		_ambience.quit_game(1)
+		return
+
+	_rig.pitch = -0.3
+	if not await _rise_to_surface():
+		_ambience.quit_game(1)
+		return
+	if not await _swim_to_xz(-5.1, -2.5):
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = PI * 0.48
+	await _wait(0.35)
+	if not _key_owner.is_swimmer_engaged_at_surface() or _discovery_label.text != "Hey—is that my green wrist coil?" or _prompt_label.text == "":
+		push_error("Expected key carrying dialogue and prompt, got: '%s' / '%s'" % [_discovery_label.text, _prompt_label.text])
+		_ambience.quit_game(1)
+		return
+
+	await _tap_action("interact")
+	await _tap_action("interact")
+	await _wait(0.35)
+	await _shot("05d_key_returned")
+	if not _key_owner.has_item_returned() or _carrying_label.visible or _progress_label.text != "Returned: 2 / 3" or _encounter_complete.visible:
+		push_error("Key handover did not update owner/HUD cleanly or opened EncounterComplete early.")
+		_ambience.quit_game(1)
+		return
+	if not _check_saved_state(&"brass_key", "returned"):
 		_ambience.quit_game(1)
 		return
 
@@ -220,12 +289,12 @@ func _run() -> void:
 	await _tap_action("interact")
 	await _wait(0.35)
 	await _shot("08_bracelet_returned")
-	if not _bracelet_owner.has_bracelet_returned() or _carrying_label.visible or _progress_label.text != "Returned: 2 / 2":
+	if not _bracelet_owner.has_bracelet_returned() or _carrying_label.visible or _progress_label.text != "Returned: 3 / 3":
 		push_error("Bracelet handover did not update owner and progress HUD cleanly.")
 		_ambience.quit_game(1)
 		return
-	if _encounter_cues.count(&"return") != 2 or _encounter_cues.count(&"complete") != 0:
-		push_error("Expected two return chimes and no completion flourish yet.")
+	if _encounter_cues.count(&"return") != 3 or _encounter_cues.count(&"complete") != 0:
+		push_error("Expected three return chimes and no completion flourish yet.")
 		_ambience.quit_game(1)
 		return
 	if not _check_saved_state(&"fish_bracelet", "returned"):
@@ -266,8 +335,9 @@ func _run() -> void:
 		_swim_cues.count(&"stroke"), _swim_cues.count(&"dive"),
 		_swim_cues.count(&"bubbles"), _swim_cues.count(&"resurface"),
 	])
-	print("AUTOTEST goggles_returned=%s bracelet_returned=%s progress='%s' encounter_complete=%s fps=%d" % [
+	print("AUTOTEST goggles=%s key=%s bracelet=%s progress='%s' encounter_complete=%s fps=%d" % [
 		_goggles_owner.has_item_returned(),
+		_key_owner.has_item_returned(),
 		_bracelet_owner.has_bracelet_returned(),
 		_progress_label.text,
 		_encounter_complete.visible,

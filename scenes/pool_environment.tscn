@@ -4,6 +4,7 @@
 [ext_resource type="Shader" uid="uid://s01jnemvubxw" path="res://shaders/water.gdshader" id="6_water"]
 [ext_resource type="PackedScene" path="res://scenes/bracelet_owner.tscn" id="7_owner"]
 [ext_resource type="PackedScene" path="res://scenes/goggles_owner.tscn" id="11_goggles_owner"]
+[ext_resource type="PackedScene" path="res://scenes/key_owner.tscn" id="13_key_owner"]
 [ext_resource type="PackedScene" path="res://scenes/props/poolside_props.tscn" id="12_props"]
 [ext_resource type="Script" path="res://scripts/audio/pool_ambience.gd" id="8_ambience"]
 [ext_resource type="AudioStream" path="res://assets/audio/ambience_surface.wav" id="9_surface"]
@@ -123,6 +124,9 @@ transform = Transform3D(0.9781476, 0, 0.2079117, 0, 1, 0, -0.2079117, 0, 0.97814
 
 [node name="GogglesOwner" parent="." instance=ExtResource("11_goggles_owner")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 6.35, 0.3, 3.2)
+
+[node name="KeyOwner" parent="." instance=ExtResource("13_key_owner")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.15, 0.3, -2.5)
 
 [node name="PoolsideProps" parent="." instance=ExtResource("12_props")]
 
