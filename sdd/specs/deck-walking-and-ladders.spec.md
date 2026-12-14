@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-019
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #19 — *Deck Walking & Pool Ladders*
 **Verified against**: commit 694510e
 

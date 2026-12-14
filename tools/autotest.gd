@@ -271,6 +271,42 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 
+	# 2b1. Climb out via the southwest chrome ladder, rest on the west lounger, and leap back in.
+	_rig.yaw = 0.0
+	if not await _swim_to_xz(-5.25, 5.8):
+		_ambience.quit_game(1)
+		return
+	await _wait(0.2)
+	if _prompt_label.text != "Press E / X to climb out of the pool":
+		push_error("Expected ladder climb-out prompt near southwest ladder, got: '%s'" % _prompt_label.text)
+		_ambience.quit_game(1)
+		return
+	await _tap_action("interact")
+	await _wait(0.85)
+	if not _swimmer.is_walking_on_deck():
+		push_error("Expected swimmer to be walking upright on the deck after ladder climb.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b1_deck_walk")
+	_swimmer.start_lounger_rest(Vector3(-7.95, 0.78, -6.2), PI * 0.5, Vector3(-6.85, 1.38, -6.2))
+	_rig.yaw = -PI * 0.35
+	await _wait(0.35)
+	if not _swimmer.is_resting_on_lounger():
+		push_error("Expected swimmer to rest on the deck lounger.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b2_lounger_rest")
+	_swimmer.stand_up_from_lounger()
+	_swimmer.jump_into_pool(Vector2(1.0, 0.2))
+	await _wait(1.45)
+	if _swimmer.is_walking_on_deck() or _swimmer.is_busy_in_transition():
+		push_error("Expected swimmer to return cleanly to swimming after leaping from deck.")
+		_ambience.quit_game(1)
+		return
+	if not await _rise_to_surface():
+		_ambience.quit_game(1)
+		return
+
 	# 2b2. Meet the southeast umbrella swimmer for the painted seashell, dive near the orange float, and return it.
 	_rig.yaw = 0.0
 	if not await _swim_to_xz(5.2, 9.6):
