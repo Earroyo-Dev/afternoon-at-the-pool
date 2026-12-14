@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-010
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #9 — *Third Swimmer*
 **Verified against**: commit a276451
 
@@ -37,6 +37,6 @@ The north and east edges of the pool each have a swimmer and lost treasure, leav
 
 ## 3. Acceptance criteria
 
-- [ ] `LockerKey` (`brass_key`) rests flush near the southwest ladder `(-3.9, -3.5, 4.6)` with glint and positional `GlintAudio`.
-- [ ] `KeyOwner` sits on the west deck edge `(-6.15, 0.3, -2.5)` kicking feet calmly, speaks authored `.tres` dialogue at the surface, and holds up the returned key happily.
-- [ ] All 3 encounters work in any order, persist cleanly to `user://save.cfg`, restore silently on **Continue**, and pass full 3-encounter `--autotest` at ~60 FPS on Intel Iris 540.
+- [x] `LockerKey` (`brass_key`) rests flush near the southwest ladder `(-3.9, -3.5, 4.6)` with glint and positional `GlintAudio`.
+- [x] `KeyOwner` sits on the west deck edge `(-6.15, 0.3, -2.5)` kicking feet calmly, speaks authored `.tres` dialogue at the surface, and holds up the returned key happily.
+- [x] All 3 encounters work in any order, persist cleanly to `user://save.cfg`, restore silently on **Continue**, and pass full 3-encounter `--autotest` at ~60 FPS on Intel Iris 540.
