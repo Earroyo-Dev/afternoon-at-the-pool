@@ -436,6 +436,23 @@ func _run() -> void:
 	print("AUTOTEST atmosphere progress=%.2f target=%.2f float_pos=%s" % [
 		_atmosphere.get_progress(), _atmosphere.get_target_progress(), _pool_float.position,
 	])
+	# Verify Photo Mode hides HUD and restores it cleanly when exiting.
+	await _tap_action("pause")
+	var pause_menu := _main.get_node("PauseMenu")
+	pause_menu.enter_photo_mode()
+	await _wait(0.15)
+	if not pause_menu.is_in_photo_mode() or _main.get_node("HUD").visible:
+		push_error("Photo Mode did not hide HUD cleanly.")
+		_ambience.quit_game(1)
+		return
+	await _shot("09b_photo_mode")
+	pause_menu.exit_photo_mode()
+	await _tap_action("pause")
+	if pause_menu.is_in_photo_mode() or not _main.get_node("HUD").visible or get_tree().paused:
+		push_error("Photo Mode did not restore HUD and resume cleanly.")
+		_ambience.quit_game(1)
+		return
+
 	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [
 		_encounter_cues.count(&"pickup"),
 		_encounter_cues.count(&"return"),

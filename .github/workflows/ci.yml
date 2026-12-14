@@ -19,6 +19,7 @@ jobs:
       - name: Validate shell and Python tools
         run: |
           bash -n tools/install-desktop.sh
+          bash -n tools/build-deb.sh
           python3 -m py_compile tools/generate_sounds.py
 
       - name: Check project resource references and .gdignore hygiene

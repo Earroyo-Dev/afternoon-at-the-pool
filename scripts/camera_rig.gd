@@ -13,6 +13,9 @@ const WATERLINE_BAND := 0.15
 ## Space kept between the camera and walls it would otherwise pass through.
 const WALL_MARGIN := 0.3
 const FOLLOW_SPEED := 10.0
+const MIN_PHOTO_DISTANCE := 2.2
+const MAX_PHOTO_DISTANCE := 7.5
+const PHOTO_ZOOM_STEP := 0.45
 
 @export var target: Node3D
 @export var distance := 4.5
@@ -22,15 +25,31 @@ var yaw := 0.0
 var pitch := -0.3
 
 var _pivot := Vector3.ZERO
+var _photo_mode := false
+var _saved_distance := 4.5
 
 @onready var camera: Camera3D = $Camera3D
 
 
 func _ready() -> void:
 	top_level = true
+	process_mode = PROCESS_MODE_PAUSABLE
 	GameSettings.changed.connect(_apply_settings)
 	_apply_settings()
 	snap_to_target()
+
+
+func set_photo_mode(enabled: bool) -> void:
+	if _photo_mode == enabled:
+		return
+	_photo_mode = enabled
+	if enabled:
+		_saved_distance = distance
+		process_mode = PROCESS_MODE_ALWAYS
+	else:
+		distance = _saved_distance
+		process_mode = PROCESS_MODE_PAUSABLE
+		_place_camera()
 
 
 func _apply_settings() -> void:
@@ -53,6 +72,20 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= event.relative.x * GameSettings.mouse_sensitivity
 		pitch = clampf(pitch - _vertical_delta(event.relative.y) * GameSettings.mouse_sensitivity, MIN_PITCH, MAX_PITCH)
+	elif _photo_mode and event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			distance = maxf(MIN_PHOTO_DISTANCE, distance - PHOTO_ZOOM_STEP)
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			distance = minf(MAX_PHOTO_DISTANCE, distance + PHOTO_ZOOM_STEP)
+
+
+func _process(delta: float) -> void:
+	if not _photo_mode or not target:
+		return
+	var look := Input.get_vector("camera_left", "camera_right", "camera_up", "camera_down")
+	yaw -= look.x * stick_speed * delta
+	pitch = clampf(pitch - _vertical_delta(look.y) * stick_speed * delta, MIN_PITCH, MAX_PITCH)
+	_place_camera()
 
 
 func _physics_process(delta: float) -> void:

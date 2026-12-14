@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-015
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #14 — *Photo Mode & Debian Packaging*
 **Verified against**: commit 8069380
 
@@ -37,7 +37,7 @@ Players who want to admire or capture clean screenshots of the sunlit or golden-
 
 ## 3. Acceptance criteria
 
-- [ ] **Photo mode** hides Pause and HUD, orbits & zooms smoothly around the frozen pool, hides its own hint bar during capture (`H` or capture frame), saves a valid PNG photo, and restores HUD & Pause cleanly on exit.
-- [ ] All Photo Mode strings localize cleanly between English and Spanish via `Locale`.
-- [ ] `tools/build-deb.sh` produces a valid `.deb` verified with `dpkg-deb --info`, `dpkg-deb --contents`, and `desktop-file-validate`, and passes `bash -n`.
-- [ ] Full 4-encounter `--autotest` verifies Photo Mode entry, HUD hiding, and clean exit with zero warnings.
+- [x] **Photo mode** hides Pause and HUD, orbits & zooms smoothly around the frozen pool, hides its own hint bar during capture (`H` or capture frame), saves a valid PNG photo, and restores HUD & Pause cleanly on exit.
+- [x] All Photo Mode strings localize cleanly between English and Spanish via `Locale`.
+- [x] `tools/build-deb.sh` produces a valid `.deb` verified with `dpkg-deb --info`, `dpkg-deb --contents`, and `desktop-file-validate`, and passes `bash -n`.
+- [x] Full 4-encounter `--autotest` verifies Photo Mode entry, HUD hiding, and clean exit with zero warnings.

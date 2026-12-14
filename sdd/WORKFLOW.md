@@ -20,6 +20,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-012` | Living afternoon (golden-hour progression, underwater caustics, interactive pool float, foot ripples) | [`sdd/specs/living-afternoon.spec.md`](specs/living-afternoon.spec.md) | [Living Afternoon](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/11) | `shipped` |
 | `FEAT-013` | Pool Journal and fourth swimmer (`Tab`/`Y` journal overlay, silver starfish charm, northeast swimmer) | [`sdd/specs/pool-journal-and-fourth-swimmer.spec.md`](specs/pool-journal-and-fourth-swimmer.spec.md) | [Pool Journal & Fourth Swimmer](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/12) | `shipped` |
 | `FEAT-014` | Localization and accessibility (live English / Spanish switcher, HUD text size scaling) | [`sdd/specs/localization-and-accessibility.spec.md`](specs/localization-and-accessibility.spec.md) | [Localization & Accessibility](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/13) | `shipped` |
+| `FEAT-015` | Photo Mode and Debian `.deb` packaging (free paused camera orbit/zoom + PNG capture, `build-deb.sh`) | [`sdd/specs/photo-mode-and-deb.spec.md`](specs/photo-mode-and-deb.spec.md) | [Photo Mode & Debian Packaging](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/14) | `shipped` |
 
 ## When to use SDD
 
