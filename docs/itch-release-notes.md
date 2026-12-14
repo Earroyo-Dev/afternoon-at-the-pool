@@ -1,0 +1,60 @@
+# itch.io Store Page & Launch Kit — Afternoon at the Pool `v1.0.0`
+
+Use this file to publish **Afternoon at the Pool** on itch.io with zero extra formatting work.
+
+---
+
+## Listing Metadata
+
+- **Title:** Afternoon at the Pool
+- **Short description / tagline (EN):** A cozy third-person summer pool exploration game for Linux — dive for five lost treasures, stroll the sunlit deck, flip off the diving board, and watch the afternoon melt into golden hour.
+- **Descripción corta (ES):** Un juego acogedor de exploración en tercera persona para Linux — bucea en busca de cinco tesoros perdidos, pasea por el borde soleado, haz volteretas desde el trampolín y disfruta del atardecer junto a la piscina.
+- **Genre:** Adventure / Exploration / Cozy
+- **Tags:** `cozy`, `relaxing`, `exploration`, `swimming`, `summer`, `short`, `3d`, `godot`, `linux`, `ubuntu`, `bilingual`
+- **Languages:** English, Español (live switcher in Settings)
+- **Accessibility:** Adjustable HUD text size (`85%–135%`), optional **Glint Assist** for stronger underwater treasure shimmer and longer audio cues, full keyboard+mouse and gamepad support, separate Master / Music / Ambience / Effects volume sliders.
+- **License:** Free / Name your own price (code MIT, original creative assets All Rights Reserved; CC0 audio credited in `CREDITS.md`).
+
+---
+
+## Store Page Body (English)
+
+Spend a slow, sunlit afternoon in a backyard swimming pool.
+
+As you float across the water, something glints on the tiled floor below. Dive down, swim between floating pool toys and animated underwater caustics, and chat with the five swimmers lounging around the edge to find out what they lost.
+
+### Highlights
+- **Five treasures, zero rush:** Recover a blue fish bracelet, red swimming goggles, a brass locker key, a silver starfish, and a painted seashell (with a cross-pool clue) in any order.
+- **Poolside freedom:** Climb out via either chrome pool ladder to walk or jog around the tile deck, rest on a poolside lounger, leap back into the water from any edge, or climb the diving board and press **Space / A** mid-air for a 360° flip.
+- **From bright midday to golden hour:** Every treasure returned warms the summer sky, drifting clouds, water caustics, courtyard fairy lights, and soft twilight crickets.
+- **Pool Journal & Photo Mode:** Check hints anytime with **Tab / Y**, or pause into **Photo Mode** to frame clean HUD-free sunset shots saved directly to `~/Pictures/Afternoon at the Pool/`.
+- **Cozy soundscape:** Underwater muffling, looping lo-fi pool music, splashes, bubbles, springy diving board thrums, vinyl pool toy bounces, and evening crickets.
+- **Built for Linux:** Native `x86_64` Vulkan/Forward+ build tested on Ubuntu with integrated Intel graphics, keyboard + mouse, and gamepad.
+
+### Controls
+- **WASD / Arrows / Left stick:** Swim or walk on deck
+- **Shift / Left trigger:** Swim fast / jog
+- **Mouse / Right stick:** Look around
+- **Ctrl or C / B or RT:** Dive
+- **Space / A:** Rise / leap in / mid-air diving board flip
+- **E / X:** Interact (pick up, give, ladder, lounger, diving board)
+- **Tab / Y:** Pool Journal
+- **Esc / Start:** Pause, Settings, Controls, Photo Mode
+
+---
+
+## Upload Assets Checklist
+
+Attach these files from the `v1.0.0` GitHub Release:
+1. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v1.0.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
+2. **Optional Ubuntu package:** `afternoon-at-the-pool_1.0.0_amd64.deb` (native `.deb` installer).
+3. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/title-screen.png`.
+4. **Screenshots & GIF (from `docs/screenshots/`):**
+   - `gameplay-preview.gif` (featured animated banner)
+   - `title-screen.png`
+   - `deck-walk.png`
+   - `lounger-rest.png`
+   - `diving-board.png`
+   - `bracelet-returned.png`
+   - `underwater-bracelet.png`
+   - `pool-journal.png`
