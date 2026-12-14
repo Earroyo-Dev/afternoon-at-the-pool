@@ -59,6 +59,7 @@ func _ready() -> void:
 	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
+	encounter_cue_played.connect(PoolMusic.duck_for_cue)
 	_restore_saved_state()
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())

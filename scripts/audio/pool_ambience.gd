@@ -45,6 +45,7 @@ func quit_game(exit_code: int = 0) -> void:
 	tree.root.gui_disable_input = true
 	preparing_to_quit.emit()
 	UiSounds.stop_cues()
+	PoolMusic.stop_music()
 	_surface.stop()
 	_underwater.stop()
 	# The mixer runs on wall time, independent of the current frame's delta.

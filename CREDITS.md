@@ -27,3 +27,11 @@ The four mono PCM cues were edited from the approved recordings’ public high-q
 | `assets/audio/dive_splash.wav` | [Water Splash recorded by Sara Lana, published by Félix Blume](https://freesound.org/people/felix.blume/sounds/434978/) | 0:00–0:00.98 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
 | `assets/audio/surface_splash.wav` | [POOL SWIMMING R-L by tbsounddesigns](https://freesound.org/people/tbsounddesigns/sounds/530158/) | 0:05.30–0:06.00 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
 | `assets/audio/bubbles.wav` | [Aquatic sound of some bubble in a swimming pool by Félix Blume](https://freesound.org/people/felix.blume/sounds/208816/) | 0:02.48–0:02.96 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
+
+## Pool music
+
+The afternoon background loop was trimmed to remove leading/trailing silence (1.90 s–122.40 s), given gentle boundary fades for seamless looping, and encoded to stereo Ogg Vorbis at 44.1 kHz (~112 kbps).
+
+| Game file | Source file | Creator | Source | License | Attribution |
+| --- | --- | --- | --- | --- | --- |
+| `assets/audio/music_afternoon.ogg` | `ChillLofi.ogg` | omfgdude | [Chill Lofi Inspired (OpenGameArt)](https://opengameart.org/content/chill-lofi-inspired) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Optional |
