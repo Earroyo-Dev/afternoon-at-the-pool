@@ -10,6 +10,9 @@ const MIN_GAMEPAD_SENSITIVITY := 1.0
 const MAX_GAMEPAD_SENSITIVITY := 5.0
 const MIN_FOV := 55.0
 const MAX_FOV := 100.0
+const MIN_TEXT_SCALE := 0.85
+const MAX_TEXT_SCALE := 1.35
+const SUPPORTED_LANGUAGES: PackedStringArray = ["en", "es"]
 const VOLUME_BUSES := {
 	"master_volume": &"Master",
 	"music_volume": &"Music",
@@ -27,6 +30,8 @@ const DEFAULTS := {
 	"music_volume": 0.7,
 	"ambience_volume": 0.8,
 	"effects_volume": 0.8,
+	"language": "en",
+	"text_scale": 1.0,
 }
 
 var _values := DEFAULTS.duplicate()
@@ -51,6 +56,10 @@ var ambience_volume: float:
 	get: return _values.ambience_volume
 var effects_volume: float:
 	get: return _values.effects_volume
+var language: String:
+	get: return _values.language
+var text_scale: float:
+	get: return _values.text_scale
 
 
 func _ready() -> void:
@@ -98,6 +107,10 @@ func save_settings() -> void:
 func _validated(key: String, value: Variant) -> Variant:
 	if DEFAULTS[key] is bool:
 		return value if value is bool else DEFAULTS[key]
+	if DEFAULTS[key] is String:
+		if value is String and SUPPORTED_LANGUAGES.has(value):
+			return value
+		return DEFAULTS[key]
 	if value is not float and value is not int:
 		return DEFAULTS[key]
 	var number := float(value)
@@ -109,6 +122,8 @@ func _validated(key: String, value: Variant) -> Variant:
 			bounds = Vector2(MIN_GAMEPAD_SENSITIVITY, MAX_GAMEPAD_SENSITIVITY)
 		"field_of_view":
 			bounds = Vector2(MIN_FOV, MAX_FOV)
+		"text_scale":
+			bounds = Vector2(MIN_TEXT_SCALE, MAX_TEXT_SCALE)
 		_:
 			bounds = Vector2(0.0, 1.0)
 	if not is_finite(number) or number < bounds.x or number > bounds.y:

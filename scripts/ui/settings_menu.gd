@@ -1,11 +1,12 @@
 extends Control
-## Reusable camera, display, and audio preferences. The opening menu owns navigation.
+## Reusable camera, display, audio, and language preferences.
 
 signal closed
 
 @onready var sensitivity: HSlider = %MouseSensitivity
 @onready var gamepad_sensitivity: HSlider = %GamepadSensitivity
 @onready var fov: HSlider = %FieldOfView
+@onready var text_size: HSlider = %TextSize
 
 
 func _ready() -> void:
@@ -18,6 +19,10 @@ func _ready() -> void:
 	fov.min_value = GameSettings.MIN_FOV
 	fov.max_value = GameSettings.MAX_FOV
 	fov.step = 1.0
+	text_size.min_value = GameSettings.MIN_TEXT_SCALE * 100.0
+	text_size.max_value = GameSettings.MAX_TEXT_SCALE * 100.0
+	text_size.step = 5.0
+
 	sensitivity.value_changed.connect(func(value: float): GameSettings.set_preference("mouse_sensitivity", value))
 	gamepad_sensitivity.value_changed.connect(func(value: float): GameSettings.set_preference("gamepad_sensitivity", value))
 	fov.value_changed.connect(func(value: float): GameSettings.set_preference("field_of_view", value))
@@ -25,6 +30,8 @@ func _ready() -> void:
 	%MusicVolume.value_changed.connect(func(value: float): GameSettings.set_preference("music_volume", value / 100.0))
 	%AmbienceVolume.value_changed.connect(func(value: float): GameSettings.set_preference("ambience_volume", value / 100.0))
 	%EffectsVolume.value_changed.connect(func(value: float): GameSettings.set_preference("effects_volume", value / 100.0))
+	text_size.value_changed.connect(func(value: float): GameSettings.set_preference("text_scale", value / 100.0))
+	%LanguageButton.pressed.connect(_toggle_language)
 	%InvertLook.toggled.connect(func(value: bool): GameSettings.set_preference("invert_look", value))
 	%Fullscreen.toggled.connect(func(value: bool): GameSettings.set_preference("fullscreen", value))
 	%Shadows.toggled.connect(func(value: bool): GameSettings.set_preference("shadows", value))
@@ -47,6 +54,11 @@ func _input(event: InputEvent) -> void:
 		_close()
 
 
+func _toggle_language() -> void:
+	var next_lang := "es" if GameSettings.language == "en" else "en"
+	GameSettings.set_preference("language", next_lang)
+
+
 func _close() -> void:
 	hide()
 	closed.emit()
@@ -63,9 +75,32 @@ func _refresh() -> void:
 	_refresh_volume(%MusicVolume, %MusicVolumeValue, GameSettings.music_volume)
 	_refresh_volume(%AmbienceVolume, %AmbienceVolumeValue, GameSettings.ambience_volume)
 	_refresh_volume(%EffectsVolume, %EffectsVolumeValue, GameSettings.effects_volume)
+	_refresh_volume(text_size, %TextSizeValue, GameSettings.text_scale)
 	%InvertLook.set_pressed_no_signal(GameSettings.invert_look)
 	%Fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	%Shadows.set_pressed_no_signal(GameSettings.shadows)
+	_refresh_locale()
+
+
+func _refresh_locale() -> void:
+	%Heading.text = Locale.t("Settings")
+	$Center/Panel/Options/Columns/ControlsColumn/ControlsHeading.text = Locale.t("Camera & Display")
+	$Center/Panel/Options/Columns/ControlsColumn/MouseSensitivityRow/Label.text = Locale.t("Mouse sensitivity")
+	$Center/Panel/Options/Columns/ControlsColumn/GamepadSensitivityRow/Label.text = Locale.t("Gamepad sensitivity")
+	$Center/Panel/Options/Columns/ControlsColumn/FieldOfViewRow/Label.text = Locale.t("Field of view")
+	%InvertLook.text = Locale.t("Invert vertical look")
+	%Fullscreen.text = Locale.t("Fullscreen")
+	%Shadows.text = Locale.t("Shadows")
+
+	$Center/Panel/Options/Columns/AudioColumn/AudioHeading.text = Locale.t("Audio & Language")
+	$Center/Panel/Options/Columns/AudioColumn/MasterVolumeRow/Label.text = Locale.t("Master volume")
+	$Center/Panel/Options/Columns/AudioColumn/MusicVolumeRow/Label.text = Locale.t("Music volume")
+	$Center/Panel/Options/Columns/AudioColumn/AmbienceVolumeRow/Label.text = Locale.t("Ambience volume")
+	$Center/Panel/Options/Columns/AudioColumn/EffectsVolumeRow/Label.text = Locale.t("Effects volume")
+	$Center/Panel/Options/Columns/AudioColumn/TextSizeRow/Label.text = Locale.t("Text size")
+	$Center/Panel/Options/Columns/AudioColumn/LanguageRow/Label.text = Locale.t("Language")
+	%LanguageButton.text = Locale.language_display_name(Locale.current_language())
+	%BackButton.text = Locale.t("Back")
 
 
 func _refresh_volume(slider: HSlider, label: Label, volume: float) -> void:

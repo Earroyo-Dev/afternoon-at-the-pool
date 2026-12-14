@@ -426,6 +426,13 @@ func _run() -> void:
 		])
 		_ambience.quit_game(1)
 		return
+	Locale.set_test_override("es")
+	if Locale.t("Pool Journal") != "Diario de la piscina" or Locale.t("Did you find my fish?") != "¿Encontraste mi pececito?":
+		push_error("Expected Spanish Locale translations to resolve cleanly.")
+		_ambience.quit_game(1)
+		return
+	Locale.set_test_override("en")
+	print("AUTOTEST locale es_ok=true text_scale=%.2f" % GameSettings.text_scale)
 	print("AUTOTEST atmosphere progress=%.2f target=%.2f float_pos=%s" % [
 		_atmosphere.get_progress(), _atmosphere.get_target_progress(), _pool_float.position,
 	])

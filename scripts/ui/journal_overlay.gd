@@ -26,9 +26,9 @@ func open(entries: Array[Dictionary], returned_count: int, total_count: int) -> 
 
 
 func populate(entries: Array[Dictionary], returned_count: int, total_count: int) -> void:
-	_heading.text = "Pool Journal"
-	_summary.text = "Returned: %d / %d" % [returned_count, total_count]
-	_back_button.text = "Back"
+	_heading.text = Locale.t("Pool Journal")
+	_summary.text = Locale.fmt("Returned: %d / %d", [returned_count, total_count])
+	_back_button.text = Locale.t("Back")
 
 	for child in _entries_box.get_children():
 		child.queue_free()
@@ -54,7 +54,7 @@ func populate(entries: Array[Dictionary], returned_count: int, total_count: int)
 		row_box.add_child(top_row)
 
 		var title := Label.new()
-		title.text = String(entry.get("swimmer_label", "Swimmer"))
+		title.text = Locale.t(String(entry.get("swimmer_label", "Swimmer")))
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.add_theme_font_size_override("font_size", 18)
 		top_row.add_child(title)
@@ -85,29 +85,29 @@ func _status_text_and_color(entry: Dictionary) -> Dictionary:
 	var met: bool = bool(entry.get("met", false))
 	match state:
 		"returned":
-			return {"text": "Returned", "color": COLOR_RETURNED}
+			return {"text": Locale.t("Returned"), "color": COLOR_RETURNED}
 		"carrying":
-			return {"text": "Carrying", "color": COLOR_CARRYING}
+			return {"text": Locale.t("Carrying"), "color": COLOR_CARRYING}
 		_:
 			if met:
-				return {"text": "Looking", "color": COLOR_LOOKING}
-			return {"text": "Not met yet", "color": COLOR_NOT_MET}
+				return {"text": Locale.t("Looking"), "color": COLOR_LOOKING}
+			return {"text": Locale.t("Not met yet"), "color": COLOR_NOT_MET}
 
 
 func _note_text(entry: Dictionary) -> String:
 	var state: String = String(entry.get("state", "looking"))
 	var met: bool = bool(entry.get("met", false))
-	var item_name: String = String(entry.get("item_name", "Treasure"))
+	var item_name: String = Locale.t(String(entry.get("item_name", "Treasure")))
 	var hint: String = String(entry.get("hint", ""))
 	match state:
 		"returned":
-			return "Returned %s." % item_name
+			return Locale.fmt("Returned %s.", [item_name])
 		"carrying":
-			return "Carrying %s — return it at the surface." % item_name
+			return Locale.fmt("Carrying %s — return it at the surface.", [item_name])
 		_:
 			if met and not hint.is_empty():
-				return "“%s”" % hint
-			return "Swim along the pool edges to meet this swimmer."
+				return "“%s”" % Locale.t(hint)
+			return Locale.t("Swim along the pool edges to meet this swimmer.")
 
 
 func _close() -> void:

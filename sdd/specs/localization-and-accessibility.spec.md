@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-014
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped (2026-12-14)
 **GitHub**: Milestone #13 — *Localization & Accessibility*
 **Verified against**: commit 8899f58
 
@@ -36,7 +36,7 @@ All menus, HUD labels, Pool Journal entries, item descriptions, and swimmer dial
 
 ## 3. Acceptance criteria
 
-- [ ] `GameSettings.language` (`"en"` / `"es"`) and `GameSettings.text_scale` (`0.85..1.35`) validate cleanly and persist in `user://settings.cfg`.
-- [ ] Switching between **English** and **Español** updates `TitleScreen`, `SettingsMenu`, `PauseMenu`, `ControlsOverlay`, `JournalOverlay`, `EncounterComplete`, HUD, item prompts, and all 4 swimmers' dialogues live with zero clipping at 1280×720.
-- [ ] Adjusting **Text size** scales HUD label font sizes live without overlapping or clipping.
-- [ ] Full 4-encounter `--autotest` passes in English and verifies live `Locale` Spanish translation and `text_scale` application without mutating user settings.
+- [x] `GameSettings.language` (`"en"` / `"es"`) and `GameSettings.text_scale` (`0.85..1.35`) validate cleanly and persist in `user://settings.cfg`.
+- [x] Switching between **English** and **Español** updates `TitleScreen`, `SettingsMenu`, `PauseMenu`, `ControlsOverlay`, `JournalOverlay`, `EncounterComplete`, HUD, item prompts, and all 4 swimmers' dialogues live with zero clipping at 1280×720.
+- [x] Adjusting **Text size** scales HUD label font sizes live without overlapping or clipping.
+- [x] Full 4-encounter `--autotest` passes in English and verifies live `Locale` Spanish translation and `text_scale` application without mutating user settings.

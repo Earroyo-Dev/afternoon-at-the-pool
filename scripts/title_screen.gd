@@ -21,7 +21,9 @@ func _ready() -> void:
 	%SettingsButton.pressed.connect(_open_settings)
 	%QuitButton.pressed.connect($PoolEnvironment/PoolAmbience.quit_game)
 	%SettingsMenu.closed.connect(_return_from_settings)
+	GameSettings.changed.connect(_refresh_locale)
 	_refresh_save_ui()
+	_refresh_locale()
 
 
 func _process(delta: float) -> void:
@@ -47,7 +49,7 @@ func _position_camera() -> void:
 func _refresh_save_ui() -> void:
 	var has_save := SaveGame.has_save()
 	%ContinueButton.visible = has_save
-	%PlayButton.text = "New swim" if has_save else "Play"
+	%PlayButton.text = Locale.t("New swim") if has_save else Locale.t("Play")
 	for child in $PoolEnvironment.get_children():
 		if child is PoolsideOwner and child.encounter_id != &"":
 			if SaveGame.get_encounter_state(child.encounter_id) == "returned":
@@ -56,6 +58,18 @@ func _refresh_save_ui() -> void:
 		%ContinueButton.grab_focus()
 	else:
 		%PlayButton.grab_focus()
+
+
+func _refresh_locale() -> void:
+	var has_save := SaveGame.has_save()
+	%ContinueButton.text = Locale.t("Continue")
+	%PlayButton.text = Locale.t("New swim") if has_save else Locale.t("Play")
+	%SettingsButton.text = Locale.t("Settings")
+	%QuitButton.text = Locale.t("Quit")
+	$Menu/ConfirmNewSwimCard/Content/Heading.text = Locale.t("Start a new swim?")
+	$Menu/ConfirmNewSwimCard/Content/Body.text = Locale.t("This clears your saved progress. Settings are kept.")
+	%ConfirmNewSwimButton.text = Locale.t("Start new swim")
+	%CancelNewSwimButton.text = Locale.t("Cancel")
 
 
 func _open_settings() -> void:
