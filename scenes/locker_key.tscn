@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/lost_item.gd" id="1_script"]
+[ext_resource type="Shader" path="res://shaders/glint.gdshader" id="2_glint"]
+[ext_resource type="AudioStream" path="res://assets/audio/glint_twinkle.wav" id="3_glint_audio"]
+
+[sub_resource type="StandardMaterial3D" id="coil"]
+albedo_color = Color(0.18, 0.84, 0.36, 1)
+roughness = 0.38
+emission_enabled = true
+emission = Color(0.12, 0.55, 0.22, 1)
+emission_energy_multiplier = 0.2
+
+[sub_resource type="StandardMaterial3D" id="brass"]
+albedo_color = Color(0.95, 0.78, 0.24, 1)
+metallic = 0.85
+roughness = 0.22
+emission_enabled = true
+emission = Color(0.85, 0.68, 0.18, 1)
+emission_energy_multiplier = 0.28
+
+[sub_resource type="TorusMesh" id="coil_ring"]
+material = SubResource("coil")
+inner_radius = 0.13
+outer_radius = 0.175
+
+[sub_resource type="TorusMesh" id="key_bow"]
+material = SubResource("brass")
+inner_radius = 0.042
+outer_radius = 0.078
+
+[sub_resource type="BoxMesh" id="key_shaft"]
+material = SubResource("brass")
+size = Vector3(0.24, 0.022, 0.036)
+
+[sub_resource type="BoxMesh" id="key_tooth"]
+material = SubResource("brass")
+size = Vector3(0.036, 0.022, 0.048)
+
+[sub_resource type="ShaderMaterial" id="glint_material"]
+render_priority = 1
+shader = ExtResource("2_glint")
+
+[sub_resource type="QuadMesh" id="glint_quad"]
+material = SubResource("glint_material")
+size = Vector2(1.2, 1.2)
+
+[sub_resource type="SphereShape3D" id="inspect_shape"]
+radius = 2.0
+
+[node name="LockerKey" type="Node3D"]
+script = ExtResource("1_script")
+encounter_id = &"brass_key"
+item_name = "Locker key"
+description = "A brass locker key on a bright green wrist coil."
+handover_prompt = "Press E / X to give the key"
+
+[node name="Model" type="Node3D" parent="."]
+scale = Vector3(1.5, 1.5, 1.5)
+
+[node name="WristCoil" type="MeshInstance3D" parent="Model"]
+position = Vector3(-0.08, 0.026, 0)
+mesh = SubResource("coil_ring")
+
+[node name="KeyBow" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.14, 0.024, 0)
+mesh = SubResource("key_bow")
+
+[node name="KeyShaft" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.31, 0.024, 0)
+mesh = SubResource("key_shaft")
+
+[node name="Tooth1" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.34, 0.024, 0.038)
+mesh = SubResource("key_tooth")
+
+[node name="Tooth2" type="MeshInstance3D" parent="Model"]
+position = Vector3(0.4, 0.024, 0.034)
+mesh = SubResource("key_tooth")
+
+[node name="Glint" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, 0)
+cast_shadow = 0
+mesh = SubResource("glint_quad")
+
+[node name="GlintLight" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.4, 0)
+light_color = Color(1, 0.92, 0.62, 1)
+omni_range = 2.0
+
+[node name="GlintAudio" type="AudioStreamPlayer3D" parent="."]
+process_mode = 1
+position = Vector3(0, 0.35, 0)
+stream = ExtResource("3_glint_audio")
+volume_db = -14.0
+unit_size = 2.5
+max_distance = 9.0
+autoplay = true
+bus = &"Effects"
+
+[node name="InspectArea" type="Area3D" parent="."]
+position = Vector3(0, 0.5, 0)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InspectArea"]
+shape = SubResource("inspect_shape")
