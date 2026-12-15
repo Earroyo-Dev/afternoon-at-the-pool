@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-025
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #25 — *Cross-Platform & Web Showcase*
 **Verified against**: commit dbf39ce
 

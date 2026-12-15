@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Afternoon at the Pool — Cozy Summer Exploration Game</title>
+  <meta name="description" content="A cozy third-person backyard pool exploration game for Ubuntu and Linux. Dive for five lost treasures, flip off the diving board, relax on loungers, and swim under midnight underwater lights.">
+  <style>
+    :root {
+      --bg: #081e28;
+      --surface: #0e2e3c;
+      --surface-soft: rgba(16, 52, 68, 0.72);
+      --border: rgba(122, 214, 232, 0.24);
+      --aqua: #4dd8e6;
+      --gold: #ffbe66;
+      --coral: #ff7a59;
+      --text: #eef9fc;
+      --muted: #b5d5de;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Ubuntu, Cantarell, sans-serif;
+      background: radial-gradient(circle at top, #134a5f 0%, var(--bg) 52%, #05131a 100%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    a { color: var(--aqua); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    header {
+      padding: 20px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 700; font-size: 1.15rem; letter-spacing: 0.02em; color: var(--text); }
+    .lang-btn {
+      background: var(--surface);
+      color: var(--gold);
+      border: 1px solid rgba(255, 190, 102, 0.45);
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: #164458; }
+    .hero {
+      padding: 56px 0 36px;
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 36px;
+      align-items: center;
+    }
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; padding-top: 32px; }
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(77, 216, 230, 0.16);
+      border: 1px solid var(--border);
+      color: var(--aqua);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2.1rem, 4.2vw, 3.2rem);
+      line-height: 1.12;
+    }
+    .lead {
+      color: var(--muted);
+      font-size: 1.08rem;
+      margin: 0 0 26px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), var(--coral)); color: #161616; }
+    .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+    .hero-media {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+      background: #061820;
+    }
+    .hero-media img { display: block; width: 100%; height: auto; }
+    section { padding: 42px 0; }
+    h2 { font-size: 1.75rem; margin: 0 0 20px; color: var(--gold); }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 1.1rem; color: var(--aqua); }
+    .card p { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    figure {
+      margin: 0;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 10px 14px; font-size: 0.9rem; color: var(--muted); }
+    .controls-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .controls-table th, .controls-table td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .controls-table th { color: var(--aqua); font-size: 0.92rem; }
+    .controls-table tr:last-child td { border-bottom: none; }
+    footer {
+      padding: 36px 0 48px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    [data-lang="es"] { display: none; }
+    body.es [data-lang="en"] { display: none; }
+    body.es [data-lang="es"] { display: revert; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">Afternoon at the Pool</div>
+      <button class="lang-btn" id="langToggle" type="button">Español</button>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="badge" data-lang="en">v1.1.0 · Godot 4 · Ubuntu &amp; Linux</span>
+          <span class="badge" data-lang="es">v1.1.0 · Godot 4 · Ubuntu y Linux</span>
+
+          <h1 data-lang="en">Spend a slow, sunlit afternoon in a backyard pool.</h1>
+          <h1 data-lang="es">Pasa una tarde soleada y tranquila en la piscina.</h1>
+
+          <p class="lead" data-lang="en">
+            Dive for five glinting lost treasures, stroll the tile deck via chrome ladders, rest on loungers, flip off the diving board, play with floating toys, and stay until the fairy lights, fireflies, and underwater lamps glow at night.
+          </p>
+          <p class="lead" data-lang="es">
+            Bucea tras cinco tesoros perdidos, sal por las escaleras cromadas para pasear o descansar en las tumbonas, haz volteretas desde el trampolín, juega con los flotadores y quédate hasta que brillen las guirnaldas, las luciérnagas y los focos subacuáticos.
+          </p>
+
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/Emmanuel-man/afternoon-at-the-pool/releases/latest">
+              <span data-lang="en">Download Latest Release</span>
+              <span data-lang="es">Descargar última versión</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Emmanuel-man/afternoon-at-the-pool">
+              <span data-lang="en">View on GitHub</span>
+              <span data-lang="es">Ver en GitHub</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <img src="screenshots/gameplay-preview.gif" alt="Walking the diving board, flipping mid-air, and splashing into the golden-hour pool">
+        </div>
+      </section>
+
+      <section>
+        <h2 data-lang="en">Highlights</h2>
+        <h2 data-lang="es">Características destacadas</h2>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-lang="en">Five Swimmers &amp; Lost Treasures</h3>
+            <h3 data-lang="es">Cinco nadadores y tesoros perdidos</h3>
+            <p data-lang="en">Find a blue fish bracelet, red goggles, brass locker key, silver starfish, and painted seashell in any order—then hear warm sunset epilogues once everyone is reunited.</p>
+            <p data-lang="es">Recupera la pulsera del pez azul, las gafas rojas, la llave de casillero, la estrella de mar plateada y la caracola pintada en cualquier orden, y escucha sus diálogos de cierre al atardecer.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Midday, Sunset &amp; Night Swim</h3>
+            <h3 data-lang="es">Mediodía, atardecer y nado nocturno</h3>
+            <p data-lang="en">Watch the afternoon melt into golden hour with drifting clouds, fairy lights, and evening crickets—or switch straight to Night Swim with glowing underwater pool lamps, stars, and fireflies.</p>
+            <p data-lang="es">Observa cómo la tarde se vuelve hora dorada con nubes, guirnaldas y grillos, o cambia al modo Noche con focos subacuáticos, estrellas y luciérnagas en el jardín.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Ladders, Loungers, Flip &amp; Toys</h3>
+            <h3 data-lang="es">Escaleras, tumbonas, volteretas y juguetes</h3>
+            <p data-lang="en">Climb out onto the sunlit deck, rest on loungers, perform a 360° flip off the diving board, squeak the floating rubber duck, and score goals with the beach ball.</p>
+            <p data-lang="es">Sal a caminar por el borde, recuéstate en una tumbona, haz una voltereta de 360° desde el trampolín, haz chillar al patito de hule y mete goles con la pelota de playa.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Pool Journal &amp; Summer Memories</h3>
+            <h3 data-lang="es">Diario de la piscina y Recuerdos</h3>
+            <p data-lang="en">Track swimmer hints and unlock 7 cozy Summer Memories saved automatically alongside your swim progress.</p>
+            <p data-lang="es">Consulta las pistas de cada nadador y desbloquea 7 recuerdos veraniegos guardados automáticamente junto a tu progreso.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Photo Mode &amp; Custom Swimsuits</h3>
+            <h3 data-lang="es">Modo foto y trajes de baño</h3>
+            <p data-lang="en">Pick from 6 swimsuit and swim-cap palettes and capture clean HUD-free sunset or midnight PNG snapshots.</p>
+            <p data-lang="es">Elige entre 6 combinaciones de traje de baño y gorro, y captura postales PNG limpias sin interfaz al atardecer o de noche.</p>
+          </div>
+          <div class="card">
+            <h3 data-lang="en">Accessible &amp; Bilingual</h3>
+            <h3 data-lang="es">Accesible y bilingüe</h3>
+            <p data-lang="en">Live English / Español switching, scalable HUD text (85%–135%), Glint Assist, separate volume sliders, and full keyboard + gamepad support.</p>
+            <p data-lang="es">Cambio en vivo entre inglés y español, tamaño de texto ajustable (85%–135%), Asistencia de destello, controles independientes de volumen y soporte completo de teclado y mando.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-lang="en">Gallery</h2>
+        <h2 data-lang="es">Galería</h2>
+        <div class="gallery">
+          <figure>
+            <img src="screenshots/pool-toys.png" alt="Sunlit backyard pool with floating duck, beach ball, hoop, and clouds">
+            <figcaption data-lang="en">Sunlit backyard pool with floating toys, clouds, and swimmers</figcaption>
+            <figcaption data-lang="es">Piscina soleada con juguetes flotantes, nubes y nadadores</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/night-swim.png" alt="Night Swim mode with glowing underwater pool lamps, stars, fireflies, and fairy lights">
+            <figcaption data-lang="en">Night Swim with glowing underwater lamps, fairy lights, and stars</figcaption>
+            <figcaption data-lang="es">Nado nocturno con focos subacuáticos, guirnaldas y estrellas</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/diving-board.png" alt="Mid-air 360-degree flip off the diving board at golden hour">
+            <figcaption data-lang="en">Mid-air 360° flip off the diving board at golden hour</figcaption>
+            <figcaption data-lang="es">Voltereta de 360° desde el trampolín al atardecer</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/lounger-rest.png" alt="Relaxing face-up on a poolside lounger under the yellow umbrella">
+            <figcaption data-lang="en">Relaxing on a poolside lounger under the yellow umbrella</figcaption>
+            <figcaption data-lang="es">Descansando en una tumbona bajo la sombrilla amarilla</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/deck-walk.png" alt="Climbing out via the chrome ladder to stroll the tile deck">
+            <figcaption data-lang="en">Climbing out via the chrome ladder to walk the deck</figcaption>
+            <figcaption data-lang="es">Saliendo por la escalera cromada para caminar por el borde</figcaption>
+          </figure>
+          <figure>
+            <img src="screenshots/journal-memories.png" alt="Pool Journal Summer Memories tab">
+            <figcaption data-lang="en">Pool Journal with Swimmers and Summer Memories tabs</figcaption>
+            <figcaption data-lang="es">Diario de la piscina con pestañas de Nadadores y Recuerdos</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-lang="en">Controls</h2>
+        <h2 data-lang="es">Controles</h2>
+        <table class="controls-table">
+          <thead>
+            <tr>
+              <th><span data-lang="en">Action</span><span data-lang="es">Acción</span></th>
+              <th><span data-lang="en">Keyboard &amp; Mouse</span><span data-lang="es">Teclado y ratón</span></th>
+              <th><span data-lang="en">Gamepad</span><span data-lang="es">Control</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span data-lang="en">Swim / walk on deck</span><span data-lang="es">Nadar / caminar</span></td>
+              <td>WASD / Arrows</td>
+              <td>Left stick</td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Swim fast / jog</span><span data-lang="es">Nadar rápido / trotar</span></td>
+              <td>Shift</td>
+              <td>LT</td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Dive / Rise / Flip</span><span data-lang="es">Bucear / Subir / Voltereta</span></td>
+              <td>Ctrl or C / Space</td>
+              <td>B or RT / A</td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Interact (items, ladders, loungers, diving board)</span><span data-lang="es">Interactuar (objetos, escaleras, tumbonas, trampolín)</span></td>
+              <td>E</td>
+              <td>X</td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Pool Journal &amp; Memories</span><span data-lang="es">Diario y Recuerdos</span></td>
+              <td>Tab</td>
+              <td>Y</td>
+            </tr>
+            <tr>
+              <td><span data-lang="en">Pause / Photo Mode / Settings</span><span data-lang="es">Pausa / Modo foto / Ajustes</span></td>
+              <td>Esc</td>
+              <td>Start</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+
+    <footer>
+      <div>Created by Emmanuel Arroyo · Built with Godot 4.7.2</div>
+      <div>
+        <a href="https://github.com/Emmanuel-man/afternoon-at-the-pool/blob/main/LICENSE">MIT Code</a> ·
+        <a href="https://github.com/Emmanuel-man/afternoon-at-the-pool/blob/main/CREDITS.md">Audio Credits (CC0)</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById("langToggle");
+    btn.addEventListener("click", () => {
+      const es = document.body.classList.toggle("es");
+      document.documentElement.lang = es ? "es" : "en";
+      btn.textContent = es ? "English" : "Español";
+    });
+  </script>
+</body>
+</html>
