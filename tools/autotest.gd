@@ -446,6 +446,40 @@ func _run() -> void:
 	_rig.yaw = PI * 0.35
 	await _shot("05b8_resort_npc_returned")
 	print("AUTOTEST resort_quests returned=%d/3" % _main.get_resort_returned_count())
+	# 2b1c. Test Pier Fishing on the Sunset Pier and the 6-gate Scooter Time Trial!
+	var fishing: Node = resort.get_pier_fishing()
+	_swimmer.global_position = Vector3(-1.45, 1.70, 66.0)
+	_swimmer.velocity = Vector3.ZERO
+	await _wait(0.15)
+	fishing.start_fishing()
+	fishing.force_bite_for_test()
+	await _wait(0.12)
+	await _shot("05b9_pier_fishing")
+	if not fishing.reel_in() or SaveGame.get_caught_fish().is_empty():
+		push_error("Expected Pier Fishing to catch and persist a tropical fish.")
+		_ambience.quit_game(1)
+		return
+	var race: Node = resort.get_scooter_race()
+	_swimmer.global_position = Vector3(2.8, 1.45, 24.5)
+	_main.start_scooter_time_trial()
+	if not race.is_active() or not _swimmer.is_riding_scooter():
+		push_error("Expected Scooter Time Trial to activate and mount scooter.")
+		_ambience.quit_game(1)
+		return
+	await _wait(0.15)
+	await _shot("05b10_scooter_race")
+	for _gi in range(race.get_total_gates()):
+		var gp: Vector3 = race.get_current_gate_position()
+		_swimmer.global_position = gp + Vector3(0.0, 1.15, 0.0)
+		await _wait(0.08)
+	if race.is_active() or SaveGame.get_best_scooter_time() <= 0.0 or SaveGame.get_soccer_goals() < 1:
+		push_error("Expected Scooter Race best time and Beach Soccer goals to persist in SaveGame.")
+		_ambience.quit_game(1)
+		return
+	_swimmer.dismount_scooter()
+	print("AUTOTEST minigames race_best=%.2fs soccer_goals=%d fish=%d" % [
+		SaveGame.get_best_scooter_time(), SaveGame.get_soccer_goals(), SaveGame.get_caught_fish().size()
+	])
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))

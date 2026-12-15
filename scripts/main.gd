@@ -27,6 +27,11 @@ const SHOWER_PROMPT := "Press E / X to toggle the shower"
 const PIER_LADDER_PROMPT := "Press E / X to climb onto the pier"
 const PADDLE_MOUNT_PROMPT := "Press E / X to ride the paddleboard"
 const PADDLE_DISMOUNT_PROMPT := "Press E / X to get off paddleboard"
+const RACE_START_PROMPT := "Press E / X to start Scooter Time Trial"
+const FISHING_START_PROMPT := "Press E / X to fish from the pier"
+const FISHING_WAIT_PROMPT := "Waiting for a nibble... (E or move to stop)"
+const FISHING_BITE_DISCOVERY := "A tropical fish is tugging on the line!"
+const FISHING_BITE_PROMPT := "Press E / Space to reel in!"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -64,6 +69,8 @@ const MEMORIES := [
 	{"id": &"beach_soccer", "title": "Beach soccer star", "description": "Kick the soccer ball into the lawn goal."},
 	{"id": &"ocean_paddle", "title": "Ocean explorer", "description": "Cruise the turquoise ocean on the stand-up paddleboard."},
 	{"id": &"resort_helper", "title": "Resort friend", "description": "Help Mateo, Sofía, and Capitán Leo recover their lost resort treasures."},
+	{"id": &"scooter_champion", "title": "Scooter time-trial racer", "description": "Finish the 6-gate scooter checkpoint circuit around the resort."},
+	{"id": &"master_angler", "title": "Pier angler", "description": "Catch a tropical reef fish from the Sunset Pier."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -78,6 +85,8 @@ var _toast_remaining := 0.0
 var _toast_text := ""
 var _current_zone := "Pool Courtyard"
 var _resort_world: Node
+var _scooter_race: Node
+var _pier_fishing: Node
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -136,6 +145,17 @@ func _ready() -> void:
 		var soccer: Node = _resort_world.get_soccer_ball()
 		if soccer and soccer.has_signal("soccer_goal_scored"):
 			soccer.soccer_goal_scored.connect(_on_soccer_goal_scored)
+	if _resort_world and _resort_world.has_method("get_scooter_race"):
+		_scooter_race = _resort_world.get_scooter_race()
+		if _scooter_race:
+			_scooter_race.gate_passed.connect(_on_race_gate_passed)
+			_scooter_race.race_finished.connect(_on_race_finished)
+	if _resort_world and _resort_world.has_method("get_pier_fishing"):
+		_pier_fishing = _resort_world.get_pier_fishing()
+		if _pier_fishing:
+			_pier_fishing.bite_ready.connect(_on_fishing_bite_ready)
+			_pier_fishing.fish_caught.connect(_on_fish_caught)
+			_pier_fishing.fishing_stopped.connect(_refresh_active_hud)
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -160,6 +180,14 @@ func _process(delta: float) -> void:
 	if deck_prompt_key != _last_deck_prompt_key:
 		_last_deck_prompt_key = deck_prompt_key
 		_refresh_active_hud()
+	if _pier_fishing and _pier_fishing.is_fishing() and not _pier_fishing.is_player_near_stand(_swimmer):
+		_pier_fishing.stop_fishing()
+	if _scooter_race and _scooter_race.is_active() and _toast_remaining <= 0.0:
+		_discovery_label.text = Locale.fmt("Scooter Race: %.1fs · Gate %d / %d", [
+			_scooter_race.get_elapsed(),
+			_scooter_race.get_gate_index() + 1,
+			_scooter_race.get_total_gates(),
+		])
 	if _resort_world and _resort_world.has_method("get_zone_for_position"):
 		var zone := String(_resort_world.get_zone_for_position(_swimmer.global_position))
 		if zone != _current_zone:
@@ -181,7 +209,16 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _encounter_complete.visible:
 		return
+	if _pier_fishing and _pier_fishing.is_fishing() and _pier_fishing.has_bite() and event.is_action_pressed("rise", false):
+		_pier_fishing.reel_in()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("interact", false):
+		if _pier_fishing and _pier_fishing.is_fishing():
+			_pier_fishing.reel_in()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 		for enc in _encounters:
 			var item: LostItem = enc["item"]
 			if enc["state"] == State.LOOKING and enc["near_item"] and not item.is_collected():
@@ -217,6 +254,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 		if _swimmer.is_riding_scooter():
+			if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
+				start_scooter_time_trial()
+				get_viewport().set_input_as_handled()
+				return
 			_swimmer.dismount_scooter()
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
@@ -246,6 +287,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _is_near_paddleboard():
 			_swimmer.mount_paddleboard(_resort_world.get_paddleboard())
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
+			start_scooter_time_trial()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_fishing_stand():
+			_pier_fishing.start_fishing()
+			_play_encounter_cue(_pickup_audio, &"cast")
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
@@ -339,7 +390,37 @@ func get_resort_journal_entries() -> Array[Dictionary]:
 
 
 func get_resort_records() -> Array[Dictionary]:
-	return []
+	var best_time := SaveGame.get_best_scooter_time()
+	var race_badge := ("%.2fs" % best_time) if best_time > 0.0 else Locale.t("Not yet")
+	var race_note := Locale.t("Start at the RACE post outside the South Gate and clear all 6 glowing gates.")
+	var goals := SaveGame.get_soccer_goals()
+	var caught := SaveGame.get_caught_fish()
+	var species_names: PackedStringArray = []
+	if _pier_fishing:
+		for sp in _pier_fishing.FISH_SPECIES:
+			if SaveGame.has_caught_fish(sp["id"]):
+				species_names.append(Locale.t(String(sp["name"])))
+	var fish_note := (", ".join(species_names)) if not species_names.is_empty() else Locale.t("Cast a bamboo rod near the tip of the Sunset Pier.")
+	return [
+		{
+			"title": "Scooter Time Trial",
+			"badge": race_badge,
+			"color": Color(0.58, 0.95, 0.72) if best_time > 0.0 else Color(0.62, 0.74, 0.78),
+			"note": race_note,
+		},
+		{
+			"title": "Beach Soccer Scoreboard",
+			"badge": Locale.fmt("Goals: %d", [goals]),
+			"color": Color(0.58, 0.95, 0.72) if goals > 0 else Color(0.62, 0.74, 0.78),
+			"note": Locale.t("Kick the beach soccer ball into the southwest lawn goal."),
+		},
+		{
+			"title": "Sunset Pier Tropical Fish",
+			"badge": "%d / 5" % caught.size(),
+			"color": Color(0.58, 0.95, 0.72) if not caught.is_empty() else Color(0.62, 0.74, 0.78),
+			"note": fish_note,
+		},
+	]
 
 
 func get_resort_returned_count() -> int:
@@ -385,7 +466,16 @@ func _register_encounters() -> void:
 
 func _restore_saved_state() -> void:
 	if SaveGame.consume_load_mode() != SaveGame.LoadMode.CONTINUE:
+		SaveGame.clear_save()
+		if _resort_world and _resort_world.has_method("update_soccer_scoreboard"):
+			_resort_world.update_soccer_scoreboard(0)
 		return
+	if _resort_world and _resort_world.has_method("get_soccer_ball"):
+		var soccer: Node = _resort_world.get_soccer_ball()
+		if soccer and soccer.has_method("set_goals"):
+			soccer.set_goals(SaveGame.get_soccer_goals())
+	if _resort_world and _resort_world.has_method("update_soccer_scoreboard"):
+		_resort_world.update_soccer_scoreboard(SaveGame.get_soccer_goals())
 	for enc in _encounters:
 		var item: LostItem = enc["item"]
 		var owner: PoolsideOwner = enc["owner"]
@@ -589,9 +679,16 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(STAND_UP_PROMPT)
 		return
+	if _pier_fishing and _pier_fishing.is_fishing():
+		_discovery_label.text = Locale.t(FISHING_BITE_DISCOVERY) if _pier_fishing.has_bite() else ""
+		_prompt_label.text = Locale.t(FISHING_BITE_PROMPT if _pier_fishing.has_bite() else FISHING_WAIT_PROMPT)
+		return
 	if _swimmer.is_riding_scooter():
-		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
-		_prompt_label.text = Locale.t(SCOOTER_DISMOUNT_PROMPT)
+		if _toast_remaining > 0.0:
+			_discovery_label.text = _toast_text
+		elif not (_scooter_race and _scooter_race.is_active()):
+			_discovery_label.text = ""
+		_prompt_label.text = Locale.t(RACE_START_PROMPT if (_is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active())) else SCOOTER_DISMOUNT_PROMPT)
 		return
 	if _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard()):
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
@@ -612,6 +709,14 @@ func _refresh_active_hud() -> void:
 	if _is_near_paddleboard():
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
 		_prompt_label.text = Locale.t(PADDLE_MOUNT_PROMPT)
+		return
+	if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(RACE_START_PROMPT)
+		return
+	if _is_near_fishing_stand():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(FISHING_START_PROMPT)
 		return
 	if not _nearby_lounger().is_empty():
 		_discovery_label.text = ""
@@ -662,7 +767,47 @@ func _on_hoop_goal_scored(total_goals: int) -> void:
 
 func _on_soccer_goal_scored(total_goals: int) -> void:
 	SaveGame.unlock_memory(&"beach_soccer")
+	if _resort_world and _resort_world.has_method("update_soccer_scoreboard"):
+		_resort_world.update_soccer_scoreboard(total_goals)
 	show_toast(Locale.fmt("GOAL! Beach soccer: %d", [total_goals]))
+
+
+func start_scooter_time_trial() -> void:
+	if _scooter_race == null or _resort_world == null:
+		return
+	if not _swimmer.is_riding_scooter():
+		var scooter: Node3D = _resort_world.get_scooter()
+		if scooter:
+			scooter.global_position = Vector3(2.0, 0.34, 24.5)
+			scooter.rotation.y = PI
+			_swimmer.mount_scooter(scooter)
+	_scooter_race.start_race(_swimmer)
+	_play_encounter_cue(_pickup_audio, &"race_start")
+	_refresh_active_hud()
+
+
+func _on_race_gate_passed(_gate_num: int, _total_gates: int) -> void:
+	_play_encounter_cue(_pickup_audio, &"race_gate")
+
+
+func _on_race_finished(elapsed_seconds: float, is_new_record: bool) -> void:
+	_unlock_memory(&"scooter_champion")
+	_play_encounter_cue(_return_audio, &"race_finish")
+	var msg := "New Scooter Record! %.2fs" if is_new_record else "Scooter Race finished: %.2fs"
+	show_toast(Locale.fmt(msg, [elapsed_seconds]), 3.2)
+
+
+func _on_fishing_bite_ready() -> void:
+	_play_encounter_cue(_pickup_audio, &"fish_bite")
+	_refresh_active_hud()
+
+
+func _on_fish_caught(_fish_id: StringName, fish_name: String, is_new_species: bool) -> void:
+	_unlock_memory(&"master_angler")
+	_play_encounter_cue(_return_audio, &"fish_caught")
+	var tmpl := "Caught %s! (New species!)" if is_new_species else "Caught %s!"
+	show_toast(Locale.fmt(tmpl, [Locale.t(fish_name)]), 3.0)
+	_refresh_active_hud()
 
 
 func interact_lemonade() -> void:
@@ -754,6 +899,18 @@ func _is_near_paddleboard() -> bool:
 	return Vector2(_swimmer.global_position.x - board.global_position.x, _swimmer.global_position.z - board.global_position.z).length() <= 2.65
 
 
+func _is_near_race_starter() -> bool:
+	if (not _swimmer.is_walking_on_deck() and not _swimmer.is_riding_scooter()) or _scooter_race == null:
+		return false
+	return _scooter_race.is_player_near_starter(_swimmer)
+
+
+func _is_near_fishing_stand() -> bool:
+	if not _swimmer.is_walking_on_deck() or _pier_fishing == null or _pier_fishing.is_fishing():
+		return false
+	return _pier_fishing.is_player_near_stand(_swimmer)
+
+
 func _nearby_lounger() -> Dictionary:
 	if not _swimmer.is_walking_on_deck():
 		return {}
@@ -828,8 +985,10 @@ func _non_quest_prompt_key() -> String:
 		return FLIP_PROMPT
 	if _swimmer.is_resting_on_lounger() or _swimmer.is_sitting_on_bench():
 		return STAND_UP_PROMPT
+	if _pier_fishing and _pier_fishing.is_fishing():
+		return FISHING_BITE_PROMPT if _pier_fishing.has_bite() else FISHING_WAIT_PROMPT
 	if _swimmer.is_riding_scooter():
-		return SCOOTER_DISMOUNT_PROMPT
+		return RACE_START_PROMPT if (_is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active())) else SCOOTER_DISMOUNT_PROMPT
 	if _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard()):
 		return PADDLE_DISMOUNT_PROMPT
 	if _can_use_diving_board():
@@ -840,6 +999,10 @@ func _non_quest_prompt_key() -> String:
 		return PIER_LADDER_PROMPT
 	if _is_near_paddleboard():
 		return PADDLE_MOUNT_PROMPT
+	if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
+		return RACE_START_PROMPT
+	if _is_near_fishing_stand():
+		return FISHING_START_PROMPT
 	if not _nearby_lounger().is_empty():
 		return LOUNGER_PROMPT
 	if _is_near_scooter():
