@@ -1,4 +1,4 @@
-# itch.io Store Page & Launch Kit — Afternoon at the Pool `v1.1.0`
+# itch.io Store Page & Launch Kit — Afternoon at the Pool `v2.0.0`
 
 Use this file to publish **Afternoon at the Pool** on itch.io with zero extra formatting work.
 
@@ -45,17 +45,18 @@ As you float across the water, something glints on the tiled floor below. Dive d
 
 ## Upload Assets Checklist
 
-Attach these files from the `v1.1.0` GitHub Release:
-1. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v1.1.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
-2. **Optional Ubuntu package:** `afternoon-at-the-pool_1.1.0_amd64.deb` (native `.deb` installer).
-3. **Optional Windows / Web builds:** Available from the `Export Cross-Platform Builds` GitHub Actions workflow or `export_presets.cfg` (`Windows Desktop` / `Web`).
-4. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/title-screen.png`.
-5. **Screenshots & GIF (from `docs/screenshots/`):**
+Attach these files from the `v2.0.0` GitHub Release:
+1. **Browser playable build (Web HTML5):** `afternoon-at-the-pool-v2.0.0-web-html5.zip` (mark as **This file will be played in the browser**).
+2. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v2.0.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
+3. **Ubuntu package:** `afternoon-at-the-pool_2.0.0_amd64.deb` (native `.deb` installer).
+4. **Windows build:** `afternoon-at-the-pool-v2.0.0-windows-x86_64.zip` (mark as **Windows**, executable `afternoon-at-the-pool.exe`).
+5. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/resort-scooter.png`.
+6. **Screenshots & GIF (from `docs/screenshots/`):**
    - `gameplay-preview.gif` (featured animated banner)
-   - `pool-toys.png`
+   - `resort-scooter.png`
+   - `resort-bar.png`
+   - `resort-pier.png`
    - `night-swim.png`
-   - `deck-walk.png`
-   - `lounger-rest.png`
+   - `pool-toys.png`
    - `diving-board.png`
    - `journal-memories.png`
-   - `bracelet-returned.png`
