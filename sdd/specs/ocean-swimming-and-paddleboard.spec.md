@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-029
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #29 — *Swimmable Ocean & Paddleboard*
 **Verified against**: commit 3996f48
 

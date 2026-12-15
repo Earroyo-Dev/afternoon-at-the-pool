@@ -9,6 +9,7 @@ signal board_flipped
 signal climbed_to_deck
 signal lounger_rested
 signal scooter_mounted
+signal ocean_paddled
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -18,6 +19,8 @@ const WALK_SPEED := 3.8
 const JOG_SPEED := 6.0
 const SCOOTER_SPEED := 9.8
 const SCOOTER_BOOST_SPEED := 12.2
+const PADDLE_SPEED := 5.6
+const PADDLE_SPRINT_SPEED := 8.2
 const LAND_GRAVITY := 18.0
 const JUMP_VELOCITY := 6.6
 const VERTICAL_SPEED := 2.0
@@ -36,8 +39,9 @@ const STAND_CENTER_OFFSET := 1.08
 const BOARD_GRAVITY := 9.8
 const WORLD_LIMIT_X := 54.0
 const WORLD_LIMIT_NORTH_Z := -35.0
-const WORLD_LIMIT_SOUTH_Z := 69.5
+const WORLD_LIMIT_SOUTH_Z := 92.0
 const SHORELINE_Z := 51.5
+const BEACH_STAND_Y := 0.295
 const PIER_HALF_WIDTH := 2.85
 const BASIN_EDGE_X := 5.76
 const BASIN_EDGE_Z := 12.26
@@ -56,6 +60,7 @@ enum Locomotion {
 	LOUNGER_REST,
 	BENCH_SIT,
 	RIDING_SCOOTER,
+	RIDING_PADDLEBOARD,
 	JUMPING_IN,
 	DIVING_BOARD,
 }
@@ -94,6 +99,9 @@ var _lounger_yaw := 0.0
 var _lounger_elapsed := 0.0
 var _scooter_ref: Node3D
 var _scooter_steer := 0.0
+var _paddleboard_ref: Node3D
+var _paddle_phase := 0.0
+var _paddle_prop: Node3D
 var _holding_lemonade := false
 var _lemonade_prop: Node3D
 
@@ -141,6 +149,7 @@ func _ready() -> void:
 	_land_shape.height = 1.56
 	_set_land_collider(false)
 	_build_lemonade_prop()
+	_build_paddle_prop()
 	GameSettings.changed.connect(_apply_swimmer_style)
 	_apply_swimmer_style()
 
@@ -190,6 +199,39 @@ func is_holding_lemonade() -> bool:
 	return _holding_lemonade
 
 
+func _build_paddle_prop() -> void:
+	_paddle_prop = Node3D.new()
+	_paddle_prop.name = "WoodenPaddle"
+	_paddle_prop.position = Vector3(0.06, 0.02, -0.44)
+	_paddle_prop.rotation_degrees = Vector3(78.0, 0.0, 14.0)
+	_paddle_prop.visible = false
+	_right_shoulder.add_child(_paddle_prop)
+
+	var wood_mat := StandardMaterial3D.new()
+	wood_mat.albedo_color = Color(0.76, 0.56, 0.36)
+	wood_mat.roughness = 0.68
+	var shaft_mesh := CylinderMesh.new()
+	shaft_mesh.top_radius = 0.018
+	shaft_mesh.bottom_radius = 0.018
+	shaft_mesh.height = 1.48
+	shaft_mesh.radial_segments = 8
+	shaft_mesh.material = wood_mat
+	var shaft := MeshInstance3D.new()
+	shaft.mesh = shaft_mesh
+	_paddle_prop.add_child(shaft)
+
+	var blade_mat := StandardMaterial3D.new()
+	blade_mat.albedo_color = Color(0.96, 0.44, 0.34)
+	blade_mat.roughness = 0.45
+	var blade_mesh := BoxMesh.new()
+	blade_mesh.size = Vector3(0.18, 0.42, 0.025)
+	blade_mesh.material = blade_mat
+	var blade := MeshInstance3D.new()
+	blade.mesh = blade_mesh
+	blade.position = Vector3(0.0, -0.84, 0.0)
+	_paddle_prop.add_child(blade)
+
+
 func _set_land_collider(on_land: bool) -> void:
 	_land_collider_active = on_land
 	if _collider == null:
@@ -231,7 +273,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.LADDER_CLIMB:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.LADDER_CLIMB:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -250,6 +292,10 @@ func is_sitting_on_bench() -> bool:
 
 func is_riding_scooter() -> bool:
 	return _locomotion == Locomotion.RIDING_SCOOTER
+
+
+func is_riding_paddleboard() -> bool:
+	return _locomotion == Locomotion.RIDING_PADDLEBOARD
 
 
 func is_diving_from_board() -> bool:
@@ -279,7 +325,7 @@ func is_busy_in_transition() -> bool:
 
 
 func is_sprinting() -> bool:
-	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER) and Input.is_action_pressed("sprint")
+	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD) and Input.is_action_pressed("sprint")
 
 
 func can_vault_pool_edge() -> bool:
@@ -298,7 +344,15 @@ func _get_rim_vault_target() -> Dictionary:
 	if _locomotion != Locomotion.SWIMMING or not is_at_surface():
 		return {}
 	var p := global_position
-	# Keep clear of the north diving board stand.
+	# Beach shoreline climb-out onto Golden Sand Beach.
+	if p.z >= 50.8 and p.z <= 53.5 and absf(p.x) > PIER_HALF_WIDTH + 0.15:
+		return {
+			"deck": Vector3(clampf(p.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.4),
+			"yaw": 0.0,
+		}
+	# Keep clear of the north diving board stand and ocean outside the pool basin.
+	if absf(p.x) > 6.1 or absf(p.z) > 12.6:
+		return {}
 	if absf(p.x) < 1.05 and p.z < -11.35:
 		return {}
 	var stand_y := DECK_Y + STAND_CENTER_OFFSET
@@ -425,6 +479,49 @@ func dismount_scooter() -> void:
 	velocity = Vector3(velocity.x * 0.25, 0.0, velocity.z * 0.25)
 
 
+func mount_paddleboard(board: Node3D) -> bool:
+	if (_locomotion != Locomotion.WALKING and _locomotion != Locomotion.SWIMMING) or board == null:
+		return false
+	set_holding_lemonade(false)
+	_set_land_collider(false)
+	_paddleboard_ref = board
+	if _paddleboard_ref.has_method("set_ridden"):
+		_paddleboard_ref.set_ridden(true)
+	if _paddle_prop:
+		_paddle_prop.visible = true
+	_locomotion = Locomotion.RIDING_PADDLEBOARD
+	_walk_yaw = board.rotation.y
+	_scooter_steer = 0.0
+	_paddle_phase = 0.0
+	global_position = Vector3(board.global_position.x, Water.LEVEL + 0.08 + STAND_CENTER_OFFSET, board.global_position.z)
+	velocity = Vector3.ZERO
+	ocean_paddled.emit()
+	return true
+
+
+func dismount_paddleboard() -> void:
+	if _locomotion != Locomotion.RIDING_PADDLEBOARD:
+		return
+	if _paddle_prop:
+		_paddle_prop.visible = false
+	if _paddleboard_ref and is_instance_valid(_paddleboard_ref) and _paddleboard_ref.has_method("set_ridden"):
+		_paddleboard_ref.set_ridden(false)
+	var board_pos := _paddleboard_ref.global_position if (_paddleboard_ref and is_instance_valid(_paddleboard_ref)) else global_position
+	_paddleboard_ref = null
+	if board_pos.z <= 54.4 and absf(board_pos.x) > PIER_HALF_WIDTH + 0.35:
+		global_position = Vector3(clampf(board_pos.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.5)
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	else:
+		var side := Vector3(0.95, 0.0, 0.0).rotated(Vector3.UP, _walk_yaw)
+		global_position = Vector3(clampf(board_pos.x + side.x, -WORLD_LIMIT_X, WORLD_LIMIT_X), float_height(), clampf(board_pos.z + side.z, 52.8, WORLD_LIMIT_SOUTH_Z))
+		_locomotion = Locomotion.SWIMMING
+		velocity = Vector3.ZERO
+		_set_land_collider(false)
+
+
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
@@ -471,6 +568,8 @@ func _physics_process(delta: float) -> void:
 			_step_bench_sit(delta)
 		Locomotion.RIDING_SCOOTER:
 			_step_riding_scooter(delta)
+		Locomotion.RIDING_PADDLEBOARD:
+			_step_riding_paddleboard(delta)
 		Locomotion.JUMPING_IN:
 			_step_jumping_in(delta)
 		Locomotion.DIVING_BOARD:
@@ -508,6 +607,14 @@ func _step_swimming(delta: float) -> void:
 	if global_position.y > float_height():
 		global_position.y = float_height()
 		velocity.y = minf(velocity.y, 0.0)
+
+	# Keep ocean swimming within resort sea bounds and allow wading right up onto the beach.
+	if global_position.z > 20.0:
+		global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
+		global_position.z = clampf(global_position.z, 51.4, WORLD_LIMIT_SOUTH_Z)
+		if at_surface and global_position.z <= 52.2 and absf(global_position.x) > PIER_HALF_WIDTH + 0.2 and direction.z < -0.2:
+			start_edge_vault()
+			return
 
 	_orient_model(horizontal, delta)
 	_animate_limbs(delta)
@@ -567,11 +674,9 @@ func _step_walking(delta: float) -> void:
 	velocity = Vector3(horizontal.x, vy, horizontal.z)
 	move_and_slide()
 
-	# Keep player within open resort grounds and off deep ocean unless on the pier.
+	# Keep player within open resort grounds and ocean bounds.
 	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
 	global_position.z = clampf(global_position.z, WORLD_LIMIT_NORTH_Z, WORLD_LIMIT_SOUTH_Z)
-	if global_position.z > SHORELINE_Z and absf(global_position.x) > PIER_HALF_WIDTH:
-		global_position.z = SHORELINE_Z
 
 	# Falling or jumping into the pool basin splashes cleanly back into swimming.
 	var over_basin := absf(global_position.x) < BASIN_EDGE_X and absf(global_position.z) < BASIN_EDGE_Z
@@ -582,6 +687,18 @@ func _step_walking(delta: float) -> void:
 		global_position.y = minf(global_position.y, float_height())
 		velocity = Vector3(velocity.x * 0.55, minf(velocity.y * 0.45, -1.2), velocity.z * 0.55)
 		diving_board_splashed.emit()
+		return
+
+	# Wading down the beach slope or leaping off any edge of the Wooden Sunset Pier enters ocean swimming!
+	if global_position.z >= 52.0 and global_position.y <= Water.LEVEL + 0.55:
+		var plunged_from_pier := velocity.y < -2.0
+		set_holding_lemonade(false)
+		_set_land_collider(false)
+		_locomotion = Locomotion.SWIMMING
+		global_position.y = minf(global_position.y, float_height())
+		velocity = Vector3(velocity.x * 0.55, minf(velocity.y * 0.45, -1.3 if plunged_from_pier else -0.25), velocity.z * 0.55)
+		if plunged_from_pier:
+			diving_board_splashed.emit()
 		return
 
 	var move_speed := Vector2(velocity.x, velocity.z).length()
@@ -654,7 +771,7 @@ func _step_riding_scooter(delta: float) -> void:
 	move_and_slide()
 
 	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
-	global_position.z = clampf(global_position.z, WORLD_LIMIT_NORTH_Z, WORLD_LIMIT_SOUTH_Z)
+	global_position.z = clampf(global_position.z, WORLD_LIMIT_NORTH_Z, 69.5)
 	if global_position.z > SHORELINE_Z and absf(global_position.x) > PIER_HALF_WIDTH:
 		global_position.z = SHORELINE_Z
 
@@ -688,6 +805,54 @@ func _step_riding_scooter(delta: float) -> void:
 	var feet_pos := Vector3(global_position.x, global_position.y - STAND_CENTER_OFFSET, global_position.z)
 	if _scooter_ref.has_method("sync_with_rider"):
 		_scooter_ref.sync_with_rider(feet_pos, _walk_yaw, move_speed, _scooter_steer, delta)
+
+
+func _step_riding_paddleboard(delta: float) -> void:
+	if _paddleboard_ref == null or not is_instance_valid(_paddleboard_ref):
+		if _paddle_prop:
+			_paddle_prop.visible = false
+		_locomotion = Locomotion.SWIMMING
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if controls_enabled else Vector2.ZERO
+	var yaw: float = camera_rig.yaw if camera_rig else 0.0
+	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+	var target_speed := PADDLE_SPRINT_SPEED if is_sprinting() else PADDLE_SPEED
+	var blend := 1.0 - exp(-5.5 * delta)
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * target_speed, blend)
+	velocity = Vector3(horizontal.x, 0.0, horizontal.z)
+	global_position += velocity * delta
+
+	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X + 1.5, WORLD_LIMIT_X - 1.5)
+	global_position.z = clampf(global_position.z, 52.8, WORLD_LIMIT_SOUTH_Z - 1.5)
+	# Keep clear of the wooden sunset pier pilings while gliding over the water.
+	if absf(global_position.x) < PIER_HALF_WIDTH + 0.55 and global_position.z < 70.4:
+		global_position.x = (PIER_HALF_WIDTH + 0.55) * (1.0 if global_position.x >= 0.0 else -1.0)
+		velocity.x = 0.0
+
+	var move_speed := Vector2(velocity.x, velocity.z).length()
+	var prev_yaw := _walk_yaw
+	if move_speed > 0.2:
+		var desired_yaw := atan2(-velocity.x, -velocity.z)
+		_walk_yaw = lerp_angle(_walk_yaw, desired_yaw, 1.0 - exp(-7.5 * delta))
+	var yaw_delta := wrapf(_walk_yaw - prev_yaw, -PI, PI)
+	_scooter_steer = lerpf(_scooter_steer, clampf(yaw_delta * 14.0, -1.0, 1.0), 1.0 - exp(-9.0 * delta))
+
+	var paddle_weight := clampf(move_speed / PADDLE_SPEED, 0.0, 1.35)
+	_paddle_phase = fmod(_paddle_phase + delta * lerpf(1.4, 5.8, paddle_weight), TAU)
+	var stroke := sin(_paddle_phase) * paddle_weight
+	var anim_blend := 1.0 - exp(-10.0 * delta)
+	_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(85.0), anim_blend)
+	_model.rotation.y = _walk_yaw
+	_model.rotation.z = lerpf(_model.rotation.z, clampf(-_scooter_steer * 0.14, -0.18, 0.18), anim_blend)
+	_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, 10.0, anim_blend)
+	_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -10.0, anim_blend)
+	_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-128.0 + stroke * 18.0, -18.0, 0.0), anim_blend)
+	_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-118.0 - stroke * 28.0, 16.0, 0.0), anim_blend)
+
+	var feet_pos := Vector3(global_position.x, Water.LEVEL + 0.05, global_position.z)
+	if _paddleboard_ref.has_method("sync_with_rider"):
+		_paddleboard_ref.sync_with_rider(feet_pos, _walk_yaw, move_speed, _scooter_steer, delta)
+	global_position.y = _paddleboard_ref.global_position.y + STAND_CENTER_OFFSET + 0.03
 
 
 func _step_lounger_rest(delta: float) -> void:

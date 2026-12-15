@@ -8,7 +8,8 @@ const LAWN_Y := 0.28
 const BEACH_Y := 0.295
 const BOARDWALK_Y := 0.32
 const PIER_Y := 0.62
-const OCEAN_Y := 0.12
+const OCEAN_Y := 0.0
+const SEABED_Y := -2.45
 
 var _time := 0.0
 var _evening_intensity := 0.0
@@ -25,13 +26,16 @@ var _mat_palm_leaf: StandardMaterial3D
 var _mat_chrome: StandardMaterial3D
 var _mat_lantern: StandardMaterial3D
 var _mat_ocean: StandardMaterial3D
+var _ocean_shader_mat: ShaderMaterial
 var _mat_foam: StandardMaterial3D
 
 var _foam_strip: MeshInstance3D
 var _palm_crowns: Array[Node3D] = []
+var _kelp_fronds: Array[Node3D] = []
 var _resort_lights: Array[OmniLight3D] = []
 var _benches: Array[Dictionary] = []
 var _scooter: Node3D
+var _paddleboard: Node3D
 var _soccer_ball: Node3D
 var _shower_spray: CPUParticles3D
 var _radio_notes: CPUParticles3D
@@ -62,6 +66,9 @@ func _process(delta: float) -> void:
 	for i in range(_palm_crowns.size()):
 		var crown := _palm_crowns[i]
 		crown.rotation_degrees.z = sin(_time * 1.1 + float(i) * 0.9) * 2.2
+	for i in range(_kelp_fronds.size()):
+		var kelp := _kelp_fronds[i]
+		kelp.rotation_degrees.z = sin(_time * 1.65 + float(i) * 0.75) * 7.5
 	if _evening_intensity > 0.01 and _mat_lantern:
 		var shimmer := 0.94 + 0.06 * sin(_time * 2.1)
 		_mat_lantern.emission_energy_multiplier = _evening_intensity * 3.8 * shimmer
@@ -77,6 +84,11 @@ func set_evening_intensity(intensity: float) -> void:
 		light.visible = _evening_intensity > 0.02
 	if _mat_ocean:
 		_mat_ocean.albedo_color = Color(0.08, 0.58, 0.72, 0.92).lerp(Color(0.04, 0.22, 0.36, 0.94), _evening_intensity * 0.65)
+	if _ocean_shader_mat:
+		var shallow := Color(0.16, 0.78, 0.84).lerp(Color(0.06, 0.34, 0.52), _evening_intensity * 0.72)
+		var grazing := Color(0.05, 0.36, 0.56).lerp(Color(0.02, 0.14, 0.28), _evening_intensity * 0.78)
+		_ocean_shader_mat.set_shader_parameter("shallow_color", shallow)
+		_ocean_shader_mat.set_shader_parameter("grazing_color", grazing)
 
 
 func get_benches() -> Array[Dictionary]:
@@ -85,6 +97,18 @@ func get_benches() -> Array[Dictionary]:
 
 func get_scooter() -> Node3D:
 	return _scooter
+
+
+func get_paddleboard() -> Node3D:
+	return _paddleboard
+
+
+func get_pier_ladder() -> Dictionary:
+	return {
+		"water": Vector3(3.4, -0.1, 64.5),
+		"deck": Vector3(1.5, PIER_Y + 1.08, 64.5),
+		"yaw": PI * 0.5,
+	}
 
 
 func get_soccer_ball() -> Node3D:
@@ -126,6 +150,13 @@ func _build_sandbox_actors() -> void:
 	_scooter.position = Vector3(2.0, BOARDWALK_Y + 0.02, 23.2)
 	_scooter.rotation.y = PI
 	add_child(_scooter)
+
+	_paddleboard = Node3D.new()
+	_paddleboard.name = "Paddleboard"
+	_paddleboard.set_script(load("res://scripts/paddleboard.gd"))
+	_paddleboard.position = Vector3(6.8, OCEAN_Y + 0.05, 54.2)
+	_paddleboard.rotation.y = PI
+	add_child(_paddleboard)
 
 	_soccer_ball = Node3D.new()
 	_soccer_ball.name = "SoccerBall"
@@ -183,8 +214,10 @@ func _build_sandbox_actors() -> void:
 
 
 func get_zone_for_position(pos: Vector3) -> String:
-	if pos.z >= 47.0 and absf(pos.x) <= 5.0:
+	if pos.z >= 47.0 and absf(pos.x) <= 3.1 and pos.y >= 0.35:
 		return "Ocean Sunset Pier"
+	if pos.z >= 52.0:
+		return "Turquoise Ocean"
 	if pos.z >= 27.5:
 		return "Golden Beach"
 	if pos.x <= -16.0 and pos.z <= 8.0:
@@ -221,6 +254,16 @@ func _init_materials() -> void:
 	_mat_ocean.roughness = 0.14
 	_mat_ocean.metallic = 0.08
 	_mat_ocean.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	_ocean_shader_mat = ShaderMaterial.new()
+	_ocean_shader_mat.shader = load("res://shaders/water.gdshader")
+	_ocean_shader_mat.set_shader_parameter("shallow_color", Color(0.16, 0.78, 0.84))
+	_ocean_shader_mat.set_shader_parameter("grazing_color", Color(0.05, 0.36, 0.56))
+	_ocean_shader_mat.set_shader_parameter("clarity", 0.55)
+	_ocean_shader_mat.set_shader_parameter("wave_height", 0.048)
+	_ocean_shader_mat.set_shader_parameter("wave_scale", 0.42)
+	_ocean_shader_mat.set_shader_parameter("wave_speed", 0.92)
+	_ocean_shader_mat.set_shader_parameter("normal_strength", 5.2)
 
 	_mat_foam = StandardMaterial3D.new()
 	_mat_foam.albedo_color = Color(0.96, 0.99, 1.0, 0.65)
@@ -378,14 +421,23 @@ func _build_golden_beach_and_ocean() -> void:
 	# Wide golden sand beach south of the resort lawn (stopping cleanly at z=51.4 shoreline).
 	_add_solid_box(Vector3(0.0, BEACH_Y - 0.05, 39.4), Vector3(128.0, 0.10, 24.0), _mat_sand, false)
 
-	# Sparkling turquoise ocean extending from the shoreline to the horizon.
+	# Gentle sloped sandy shore ramp leading smoothly into the ocean down to SEABED_Y (-2.45).
+	var shore_slope := _add_solid_box(Vector3(0.0, -1.18, 54.8), Vector3(128.0, 0.22, 8.6), _mat_sand, true)
+	shore_slope.rotation_degrees.x = 18.95
+
+	# Solid sunlit sandy ocean seabed floor for diving & coral exploration.
+	_add_solid_box(Vector3(0.0, SEABED_Y - 0.10, 78.0), Vector3(128.0, 0.20, 56.0), _mat_sand, true)
+
+	# Sparkling swimmable turquoise ocean at Water.LEVEL (0.0) using animated wave shader.
 	var ocean_mesh := PlaneMesh.new()
 	ocean_mesh.size = Vector2(320.0, 160.0)
-	ocean_mesh.material = _mat_ocean
+	ocean_mesh.subdivide_width = 64
+	ocean_mesh.subdivide_depth = 64
+	ocean_mesh.material = _ocean_shader_mat
 	var ocean := MeshInstance3D.new()
 	ocean.name = "OceanWater"
 	ocean.mesh = ocean_mesh
-	ocean.position = Vector3(0.0, OCEAN_Y, 130.5)
+	ocean.position = Vector3(0.0, OCEAN_Y, 131.5)
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ocean)
 
@@ -395,9 +447,11 @@ func _build_golden_beach_and_ocean() -> void:
 	foam_mesh.material = _mat_foam
 	_foam_strip = MeshInstance3D.new()
 	_foam_strip.mesh = foam_mesh
-	_foam_strip.position = Vector3(0.0, OCEAN_Y + 0.03, 51.6)
+	_foam_strip.position = Vector3(0.0, OCEAN_Y + 0.04, 51.6)
 	_foam_strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_foam_strip)
+
+	_build_ocean_coral_reef()
 
 	# Colorful beach umbrellas & towels along the golden sand.
 	var beach_spots := [
@@ -426,7 +480,7 @@ func _build_sunset_pier() -> void:
 	# Cedar pilings anchoring the pier into the sea + bollards + evening lanterns.
 	for pz in [50.0, 56.0, 62.0, 68.2]:
 		for px in [-2.35, 2.35]:
-			_add_cylinder_mesh(Vector3(px, PIER_Y - 0.8, pz), 0.16, 0.18, 2.2, _mat_wood_dark)
+			_add_cylinder_mesh(Vector3(px, PIER_Y - 1.55, pz), 0.16, 0.19, 3.2, _mat_wood_dark)
 			_add_solid_box(Vector3(px, PIER_Y + 0.34, pz), Vector3(0.24, 0.68, 0.24), _mat_wood_dark, true)
 		if pz >= 56.0:
 			_add_lantern_post(Vector3(-2.35, PIER_Y, pz))
@@ -435,6 +489,64 @@ func _build_sunset_pier() -> void:
 	# Scenic wooden lookout bench at the tip of the pier facing the open ocean.
 	_add_bench(Vector3(0.0, PIER_Y, 67.2), 0.0)
 	_add_resort_light(Vector3(0.0, PIER_Y + 2.5, 65.5), 14.5)
+	_build_pier_ladder()
+
+
+func _build_pier_ladder() -> void:
+	var lx := 2.72
+	var lz := 64.5
+	for dz in [-0.26, 0.26]:
+		_add_cylinder_mesh(Vector3(lx, 0.05, lz + dz), 0.028, 0.028, 2.05, _mat_chrome)
+		var top_bar := _add_cylinder_mesh(Vector3(lx - 0.20, PIER_Y + 0.45, lz + dz), 0.026, 0.026, 0.44, _mat_chrome)
+		top_bar.rotation_degrees.z = 90.0
+	for ry in [-0.72, -0.36, 0.0, 0.36]:
+		var rung := _add_cylinder_mesh(Vector3(lx + 0.02, ry, lz), 0.022, 0.022, 0.52, _mat_chrome)
+		rung.rotation_degrees.x = 90.0
+
+
+func _build_ocean_coral_reef() -> void:
+	var mat_lavender := _make_mat(Color(0.68, 0.46, 0.88), 0.65)
+	var mat_kelp := _make_mat(Color(0.16, 0.56, 0.34), 0.72)
+	var reef_spots := [
+		Vector3(10.5, SEABED_Y, 61.0),
+		Vector3(-10.0, SEABED_Y, 60.0),
+		Vector3(16.5, SEABED_Y, 66.5),
+		Vector3(-15.5, SEABED_Y, 66.0),
+		Vector3(2.8, SEABED_Y, 73.2),
+		Vector3(-4.2, SEABED_Y, 72.8),
+		Vector3(22.0, SEABED_Y, 59.5),
+		Vector3(-22.0, SEABED_Y, 60.2),
+	]
+	var coral_mats := [_mat_coral, _mat_aqua, _mat_yellow, mat_lavender]
+	for idx in range(reef_spots.size()):
+		var base: Vector3 = reef_spots[idx]
+		# Sandy reef boulder base.
+		var rock := _add_sphere_mesh(base + Vector3(0.0, 0.16, 0.0), 0.62, _mat_stone)
+		rock.scale = Vector3(1.35, 0.52, 1.15)
+		# Colorful brain coral domes & coral tubes.
+		var cmat_a: StandardMaterial3D = coral_mats[idx % coral_mats.size()]
+		var cmat_b: StandardMaterial3D = coral_mats[(idx + 1) % coral_mats.size()]
+		_add_sphere_mesh(base + Vector3(-0.28, 0.42, 0.14), 0.28, cmat_a)
+		for tube_i in range(3):
+			var angle := float(tube_i) * 2.1 + float(idx)
+			var tube := _add_cylinder_mesh(
+				base + Vector3(cos(angle) * 0.34 + 0.18, 0.55, sin(angle) * 0.32),
+				0.07, 0.10, 0.68, cmat_b
+			)
+			tube.rotation_degrees = Vector3(sin(angle) * 14.0, 0.0, cos(angle) * 14.0)
+		# Gently swaying sea-kelp ribbons.
+		for k in range(2):
+			var kelp_pivot := Node3D.new()
+			kelp_pivot.position = base + Vector3(-0.45 + float(k) * 0.92, 0.05, -0.25)
+			add_child(kelp_pivot)
+			var blade_mesh := BoxMesh.new()
+			blade_mesh.size = Vector3(0.14, 1.35, 0.04)
+			blade_mesh.material = mat_kelp
+			var blade := MeshInstance3D.new()
+			blade.mesh = blade_mesh
+			blade.position = Vector3(0.0, 0.68, 0.0)
+			kelp_pivot.add_child(blade)
+			_kelp_fronds.append(kelp_pivot)
 
 
 func _build_palm_trees() -> void:
