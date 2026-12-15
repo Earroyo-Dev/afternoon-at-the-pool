@@ -13,8 +13,10 @@ const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
 const UNDERWATER_SPEED := 2.6
 const UNDERWATER_SPRINT_SPEED := 3.8
-const WALK_SPEED := 3.4
-const JOG_SPEED := 5.0
+const WALK_SPEED := 3.8
+const JOG_SPEED := 6.0
+const LAND_GRAVITY := 18.0
+const JUMP_VELOCITY := 6.6
 const VERTICAL_SPEED := 2.0
 const ACCELERATION := 5.0
 ## Gentle upward drift when underwater with no vertical input.
@@ -29,10 +31,13 @@ const BOARD_TOP_Y := 1.08
 ## Vertical offset from the feet to Swimmer origin when standing upright (+90 deg pitch).
 const STAND_CENTER_OFFSET := 1.08
 const BOARD_GRAVITY := 9.8
-const COURTYARD_X := 14.2
-const COURTYARD_Z := 19.8
-const BASIN_EDGE_X := 5.82
-const BASIN_EDGE_Z := 12.32
+const WORLD_LIMIT_X := 54.0
+const WORLD_LIMIT_NORTH_Z := -35.0
+const WORLD_LIMIT_SOUTH_Z := 69.5
+const SHORELINE_Z := 51.5
+const PIER_HALF_WIDTH := 2.85
+const BASIN_EDGE_X := 5.76
+const BASIN_EDGE_Z := 12.26
 
 const LADDER_CLIMB_DURATION := 0.62
 const BOARD_CLIMB_DURATION := 0.65
@@ -68,6 +73,10 @@ var _stroke_phase := 0.0
 var _idle_phase := 0.0
 var _walk_phase := 0.0
 var _walk_yaw := 0.0
+var _coyote_time := 0.0
+var _land_collider_active := false
+var _swim_shape: Shape3D
+var _land_shape: CapsuleShape3D
 
 var _transition_time := 0.0
 var _start_pos := Vector3.ZERO
@@ -92,6 +101,7 @@ var _board_flipped := false
 var _diving_board_mesh: Node3D
 var _board_rest_y := 1.04
 
+@onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _model: Node3D = $Model
 @onready var _torso: MeshInstance3D = $Model/Torso
 @onready var _head: MeshInstance3D = $Model/Head
@@ -116,8 +126,30 @@ func _ready() -> void:
 	_cap_mat.roughness = 0.4
 	_torso.material_override = _suit_mat
 	_head.material_override = _cap_mat
+	_swim_shape = _collider.shape
+	_land_shape = CapsuleShape3D.new()
+	_land_shape.radius = 0.30
+	_land_shape.height = 1.56
+	_set_land_collider(false)
 	GameSettings.changed.connect(_apply_swimmer_style)
 	_apply_swimmer_style()
+
+
+func _set_land_collider(on_land: bool) -> void:
+	_land_collider_active = on_land
+	if _collider == null:
+		return
+	if on_land:
+		motion_mode = CharacterBody3D.MOTION_MODE_GROUNDED
+		up_direction = Vector3.UP
+		floor_max_angle = deg_to_rad(46.0)
+		floor_snap_length = 0.16
+		_collider.shape = _land_shape
+		_collider.position = Vector3(0.0, -0.30, 0.0)
+	else:
+		motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+		_collider.shape = _swim_shape
+		_collider.position = Vector3.ZERO
 
 
 func _apply_swimmer_style() -> void:
@@ -187,9 +219,51 @@ func is_sprinting() -> bool:
 	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING) and Input.is_action_pressed("sprint")
 
 
+func can_vault_pool_edge() -> bool:
+	return not _get_rim_vault_target().is_empty()
+
+
+func start_edge_vault() -> bool:
+	var target := _get_rim_vault_target()
+	if target.is_empty():
+		return false
+	start_ladder_climb(target["deck"], float(target["yaw"]))
+	return true
+
+
+func _get_rim_vault_target() -> Dictionary:
+	if _locomotion != Locomotion.SWIMMING or not is_at_surface():
+		return {}
+	var p := global_position
+	# Keep clear of the north diving board stand.
+	if absf(p.x) < 1.05 and p.z < -11.35:
+		return {}
+	var stand_y := DECK_Y + STAND_CENTER_OFFSET
+	if p.x >= 5.15:
+		return {"deck": Vector3(6.85, stand_y, clampf(p.z, -11.9, 11.9)), "yaw": -PI * 0.5}
+	if p.x <= -5.15:
+		return {"deck": Vector3(-6.85, stand_y, clampf(p.z, -11.9, 11.9)), "yaw": PI * 0.5}
+	if p.z >= 11.65:
+		return {"deck": Vector3(clampf(p.x, -5.4, 5.4), stand_y, 13.35), "yaw": PI}
+	if p.z <= -11.65:
+		return {"deck": Vector3(clampf(p.x, -5.4, 5.4), stand_y, -13.35), "yaw": 0.0}
+	return {}
+
+
+func jump_on_land() -> bool:
+	if _locomotion != Locomotion.WALKING:
+		return false
+	if not is_on_floor() and _coyote_time <= 0.0:
+		return false
+	velocity.y = JUMP_VELOCITY
+	_coyote_time = 0.0
+	return true
+
+
 func start_ladder_climb(deck_landing: Vector3, face_yaw: float) -> void:
 	if _locomotion != Locomotion.SWIMMING:
 		return
+	_set_land_collider(false)
 	_locomotion = Locomotion.LADDER_CLIMB
 	_transition_time = 0.0
 	_start_pos = global_position
@@ -202,6 +276,7 @@ func start_ladder_climb(deck_landing: Vector3, face_yaw: float) -> void:
 func start_lounger_rest(seat_pos: Vector3, lounger_yaw: float, stand_pos: Vector3) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
+	_set_land_collider(false)
 	_locomotion = Locomotion.LOUNGER_REST
 	_lounger_yaw = lounger_yaw
 	_lounger_stand_pos = stand_pos
@@ -224,11 +299,14 @@ func stand_up_from_lounger() -> void:
 	_walk_yaw = _lounger_yaw + PI
 	_model.rotation = Vector3(deg_to_rad(90.0), _walk_yaw, 0.0)
 	velocity = Vector3.ZERO
+	_coyote_time = 0.12
+	_set_land_collider(true)
 
 
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
+	_set_land_collider(false)
 	_locomotion = Locomotion.JUMPING_IN
 	_jump_splashed = false
 	_jump_plunge_time = 0.0
@@ -243,6 +321,7 @@ func jump_into_pool(dir_xz: Vector2) -> void:
 func start_diving_board_jump() -> void:
 	if _locomotion != Locomotion.SWIMMING and _locomotion != Locomotion.WALKING:
 		return
+	_set_land_collider(false)
 	_locomotion = Locomotion.DIVING_BOARD
 	_board_phase = BoardPhase.CLIMB
 	_board_phase_time = 0.0
@@ -281,6 +360,10 @@ func _step_swimming(delta: float) -> void:
 	var sprinting := is_sprinting()
 	var speed := (SURFACE_SPRINT_SPEED if sprinting else SURFACE_SPEED) if at_surface else (UNDERWATER_SPRINT_SPEED if sprinting else UNDERWATER_SPEED)
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * speed, blend)
+
+	if at_surface and controls_enabled and Input.is_action_just_pressed("rise") and can_vault_pool_edge():
+		start_edge_vault()
+		return
 
 	var vertical_input := Input.get_axis("dive", "rise") if controls_enabled else 0.0
 	var target_vertical: float
@@ -324,56 +407,79 @@ func _step_ladder_climb(delta: float) -> void:
 		_walk_yaw = _target_yaw
 		_locomotion = Locomotion.WALKING
 		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
 		climbed_to_deck.emit()
 
 
 func _step_walking(delta: float) -> void:
-	var deck_stand_y := DECK_Y + STAND_CENTER_OFFSET
+	if not _land_collider_active:
+		_set_land_collider(true)
 	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if controls_enabled else Vector2.ZERO
 	var yaw: float = camera_rig.yaw if camera_rig else 0.0
 	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
 	var target_speed := JOG_SPEED if is_sprinting() else WALK_SPEED
-	var blend := 1.0 - exp(-10.0 * delta)
+	var grounded := is_on_floor()
+	if grounded:
+		_coyote_time = 0.10
+	else:
+		_coyote_time = maxf(0.0, _coyote_time - delta)
+
+	var accel := 11.0 if grounded else 5.5
+	var blend := 1.0 - exp(-accel * delta)
 	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * target_speed, blend)
-	velocity = Vector3(horizontal.x, 0.0, horizontal.z)
+	var vy := velocity.y
+	if controls_enabled and Input.is_action_just_pressed("rise") and (grounded or _coyote_time > 0.0):
+		vy = JUMP_VELOCITY
+		_coyote_time = 0.0
+	elif grounded and vy < 0.0:
+		vy = -0.2
+	else:
+		vy = maxf(vy - LAND_GRAVITY * delta, -22.0)
 
-	var next_x := clampf(global_position.x + horizontal.x * delta, -COURTYARD_X, COURTYARD_X)
-	var next_z := clampf(global_position.z + horizontal.z * delta, -COURTYARD_Z, COURTYARD_Z)
-	global_position = Vector3(next_x, deck_stand_y, next_z)
+	velocity = Vector3(horizontal.x, vy, horizontal.z)
+	move_and_slide()
 
-	# Step off any pool edge or press Space near the edge to leap back into the water.
+	# Keep player within open resort grounds and off deep ocean unless on the pier.
+	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
+	global_position.z = clampf(global_position.z, WORLD_LIMIT_NORTH_Z, WORLD_LIMIT_SOUTH_Z)
+	if global_position.z > SHORELINE_Z and absf(global_position.x) > PIER_HALF_WIDTH:
+		global_position.z = SHORELINE_Z
+
+	# Falling or jumping into the pool basin splashes cleanly back into swimming.
 	var over_basin := absf(global_position.x) < BASIN_EDGE_X and absf(global_position.z) < BASIN_EDGE_Z
-	var near_basin := absf(global_position.x) < BASIN_EDGE_X + 1.3 and absf(global_position.z) < BASIN_EDGE_Z + 1.3
-	if over_basin or (controls_enabled and near_basin and Input.is_action_just_pressed("rise")):
-		var inward := Vector2(
-			clampf(global_position.x, -4.2, 4.2) - global_position.x,
-			clampf(global_position.z, -10.5, 10.5) - global_position.z
-		)
-		var launch_dir := Vector2(horizontal.x, horizontal.z)
-		if launch_dir.length_squared() < 0.25 or launch_dir.dot(inward) <= 0.0:
-			launch_dir = inward
-		jump_into_pool(launch_dir)
+	if over_basin and global_position.y <= Water.LEVEL + 0.55:
+		_set_land_collider(false)
+		_locomotion = Locomotion.SWIMMING
+		global_position.y = minf(global_position.y, float_height())
+		velocity = Vector3(velocity.x * 0.55, minf(velocity.y * 0.45, -1.2), velocity.z * 0.55)
+		diving_board_splashed.emit()
 		return
 
-	var move_speed := Vector2(horizontal.x, horizontal.z).length()
-	var walk_weight := clampf(move_speed / WALK_SPEED, 0.0, 1.35)
+	var move_speed := Vector2(velocity.x, velocity.z).length()
+	var walk_weight := clampf(move_speed / WALK_SPEED, 0.0, 1.45)
 	if move_speed > 0.15:
-		var desired_yaw := atan2(-horizontal.x, -horizontal.z)
+		var desired_yaw := atan2(-velocity.x, -velocity.z)
 		_walk_yaw = lerp_angle(_walk_yaw, desired_yaw, 1.0 - exp(-10.0 * delta))
 
-	_walk_phase = fmod(_walk_phase + delta * lerpf(2.0, 8.2, walk_weight), TAU)
-	var stride := sin(_walk_phase) * walk_weight
-	var step_bob := absf(sin(_walk_phase)) * 0.032 * minf(walk_weight, 1.0)
-	global_position.y = deck_stand_y + step_bob
-
 	var anim_blend := 1.0 - exp(-12.0 * delta)
-	_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(lerpf(90.0, 86.0, minf(walk_weight, 1.0))), anim_blend)
 	_model.rotation.y = _walk_yaw
-	_model.rotation.z = lerpf(_model.rotation.z, deg_to_rad(stride * 2.5), anim_blend)
-	_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, stride * 24.0, anim_blend)
-	_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -stride * 24.0, anim_blend)
-	_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-172.0 - stride * 22.0, -20.0, 0.0), anim_blend)
-	_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-172.0 + stride * 22.0, 20.0, 0.0), anim_blend)
+	if not is_on_floor():
+		_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(84.0), anim_blend)
+		_model.rotation.z = lerpf(_model.rotation.z, 0.0, anim_blend)
+		_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, 18.0, anim_blend)
+		_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -12.0, anim_blend)
+		_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-135.0, -24.0, 0.0), anim_blend)
+		_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-135.0, 24.0, 0.0), anim_blend)
+	else:
+		_walk_phase = fmod(_walk_phase + delta * lerpf(2.0, 8.8, walk_weight), TAU)
+		var stride := sin(_walk_phase) * walk_weight
+		_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(lerpf(90.0, 85.0, minf(walk_weight, 1.0))), anim_blend)
+		_model.rotation.z = lerpf(_model.rotation.z, deg_to_rad(stride * 2.5), anim_blend)
+		_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, stride * 24.0, anim_blend)
+		_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -stride * 24.0, anim_blend)
+		_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-172.0 - stride * 22.0, -20.0, 0.0), anim_blend)
+		_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-172.0 + stride * 22.0, 20.0, 0.0), anim_blend)
 
 
 func _step_lounger_rest(delta: float) -> void:

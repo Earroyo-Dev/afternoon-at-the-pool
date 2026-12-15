@@ -288,6 +288,21 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	await _shot("05b1_deck_walk")
+	if not _swimmer.jump_on_land():
+		push_error("Expected swimmer to jump freely on land.")
+		_ambience.quit_game(1)
+		return
+	await _wait(0.22)
+	if _swimmer.global_position.y < 1.85:
+		push_error("Expected land jump to lift swimmer above deck, got y=%.2f" % _swimmer.global_position.y)
+		_ambience.quit_game(1)
+		return
+	await _wait(0.75)
+	if not _swimmer.is_on_floor():
+		push_error("Expected swimmer to land solidly on the deck after jumping.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST land_jump ok y=%.2f" % _swimmer.global_position.y)
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))

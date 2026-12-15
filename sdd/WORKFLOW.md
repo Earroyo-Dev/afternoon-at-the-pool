@@ -31,6 +31,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-023` | Squeaky rubber duck, floating beach-ball goal hoop, dry deck footsteps, and splash rings | [`sdd/specs/pool-toys-footsteps-and-rings.spec.md`](specs/pool-toys-footsteps-and-rings.spec.md) | [Pool Toys, Footsteps & Splash Rings](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/23) | `shipped` |
 | `FEAT-024` | Sunset epilogue dialogues and Summer Memories tab in Pool Journal | [`sdd/specs/epilogue-and-memories.spec.md`](specs/epilogue-and-memories.spec.md) | [Sunset Epilogue & Summer Memories](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/24) | `shipped` |
 | `FEAT-025` | Cross-platform export presets (Windows & Web) and bilingual GitHub Pages landing site | [`sdd/specs/cross-platform-and-web-showcase.spec.md`](specs/cross-platform-and-web-showcase.spec.md) | [Cross-Platform & Web Showcase](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/25) | `shipped` |
+| `FEAT-026` | Open-world 3D land physics, jumping, solid ground collision, and vault-out from any pool edge | [`sdd/specs/open-world-locomotion.spec.md`](specs/open-world-locomotion.spec.md) | [Open-World Locomotion & Vault-Out](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/26) | `shipped` |
 
 ## When to use SDD
 

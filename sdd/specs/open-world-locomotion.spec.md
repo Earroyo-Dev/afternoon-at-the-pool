@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-026
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #26 — *Open-World Locomotion & Vault-Out*
 **Verified against**: commit a8d19b8
 
