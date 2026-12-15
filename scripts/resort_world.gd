@@ -37,6 +37,7 @@ var _benches: Array[Dictionary] = []
 var _scooter: Node3D
 var _paddleboard: Node3D
 var _soccer_ball: Node3D
+var _resort_quests: Array[Dictionary] = []
 var _shower_spray: CPUParticles3D
 var _radio_notes: CPUParticles3D
 var _shower_on := false
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_build_sunset_pier()
 	_build_palm_trees()
 	_build_sandbox_actors()
+	_build_resort_npcs_and_quests()
 	set_evening_intensity(0.0)
 
 
@@ -109,6 +111,10 @@ func get_pier_ladder() -> Dictionary:
 		"deck": Vector3(1.5, PIER_Y + 1.08, 64.5),
 		"yaw": PI * 0.5,
 	}
+
+
+func get_resort_quests() -> Array[Dictionary]:
+	return _resort_quests
 
 
 func get_soccer_ball() -> Node3D:
@@ -211,6 +217,98 @@ func _build_sandbox_actors() -> void:
 	_radio_notes.initial_velocity_min = 0.45
 	_radio_notes.initial_velocity_max = 0.85
 	add_child(_radio_notes)
+
+
+func _build_resort_npcs_and_quests() -> void:
+	var npc_script: GDScript = load("res://scripts/resort_npc.gd")
+	var item_script: GDScript = load("res://scripts/resort_quest_item.gd")
+	var specs := [
+		{
+			"id": &"coconut_cup",
+			"npc_pos": Vector3(-27.45, LAWN_Y + 0.06, -3.0),
+			"npc_yaw": PI * 0.5,
+			"talk_radius": 3.45,
+			"npc_label": "Mateo at the Sunset Terrace Bar",
+			"item_name": "Carved coconut cup",
+			"description": "A carved coconut cup topped with a tiny coral paper umbrella.",
+			"hint_line": "A gust of sea breeze rolled my carved coconut cup all the way toward the south palm cabana!",
+			"carrying_line": "Hey—is that my carved coconut cup?",
+			"thank_line": "My carved coconut cup! Now the Sunset Terrace Bar is back in full tropical style—thank you!",
+			"after_line": "Nothing beats serving chilled lemonade with my carved coconut cup back on the bar.",
+			"handover_prompt": "Press E / X to give the carved coconut cup",
+			"skin": Color(0.78, 0.54, 0.38),
+			"shirt": Color(0.96, 0.44, 0.34),
+			"shorts": Color(0.95, 0.92, 0.84),
+			"hat_style": "visor",
+			"prop_color": Color(0.56, 0.34, 0.18),
+			"item_pos": Vector3(22.1, LAWN_Y + 0.04, 16.0),
+			"style": "coconut",
+		},
+		{
+			"id": &"pearl_anklet",
+			"npc_pos": Vector3(22.3, LAWN_Y + 0.08, 4.0),
+			"npc_yaw": -PI * 0.5,
+			"talk_radius": 3.1,
+			"npc_label": "Sofía by the Palm Cabanas",
+			"item_name": "Pearl anklet",
+			"description": "A braided turquoise pearl anklet resting beside the coral reef.",
+			"hint_line": "My pearl anklet slipped off while I was swimming over the coral reef east of the sunset pier.",
+			"carrying_line": "Oh! Did you dive down and find my pearl anklet?",
+			"thank_line": "My pearl anklet! Thank you—those sea pearls shimmer like moonlight!",
+			"after_line": "I tied a double knot on my pearl anklet before my next ocean swim.",
+			"handover_prompt": "Press E / X to give the pearl anklet",
+			"skin": Color(0.86, 0.62, 0.48),
+			"shirt": Color(0.18, 0.76, 0.78),
+			"shorts": Color(0.98, 0.96, 0.92),
+			"hat_style": "sunhat",
+			"prop_color": Color(0.96, 0.96, 0.98),
+			"item_pos": Vector3(10.5, SEABED_Y + 0.28, 62.1),
+			"style": "anklet",
+		},
+		{
+			"id": &"brass_compass",
+			"npc_pos": Vector3(-1.55, PIER_Y, 63.2),
+			"npc_yaw": PI * 0.35,
+			"talk_radius": 3.1,
+			"npc_label": "Capitán Leo on the Sunset Pier",
+			"item_name": "Lucky brass compass",
+			"description": "A heavy lucky brass compass glinting on the sandy seabed past the pier tip.",
+			"hint_line": "A playful wave knocked my lucky brass compass off the pier tip into the deep ocean water.",
+			"carrying_line": "Ahoy! Is that my lucky brass compass?",
+			"thank_line": "My lucky brass compass! Still pointing true north after a dip in the sea—much obliged!",
+			"after_line": "With my lucky brass compass back in hand, the ocean breeze feels extra lucky today.",
+			"handover_prompt": "Press E / X to give the lucky brass compass",
+			"skin": Color(0.76, 0.55, 0.42),
+			"shirt": Color(0.16, 0.34, 0.62),
+			"shorts": Color(0.88, 0.84, 0.74),
+			"hat_style": "captain",
+			"prop_color": Color(0.96, 0.78, 0.22),
+			"item_pos": Vector3(1.6, SEABED_Y + 0.16, 72.4),
+			"style": "compass",
+		},
+	]
+	for spec in specs:
+		var npc := Node3D.new()
+		npc.name = "NPC_" + String(spec["id"])
+		npc.set_script(npc_script)
+		npc.position = spec["npc_pos"]
+		npc.rotation.y = float(spec["npc_yaw"])
+		add_child(npc)
+		npc.configure(spec)
+
+		var item := Node3D.new()
+		item.name = "QuestItem_" + String(spec["id"])
+		item.set_script(item_script)
+		item.position = spec["item_pos"]
+		add_child(item)
+		item.configure(spec)
+
+		_resort_quests.append({
+			"id": spec["id"],
+			"npc": npc,
+			"item": item,
+			"state": 0,
+		})
 
 
 func get_zone_for_position(pos: Vector3) -> String:

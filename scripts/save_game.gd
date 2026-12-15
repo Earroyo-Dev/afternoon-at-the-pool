@@ -17,6 +17,7 @@ const VALID_STATES: PackedStringArray = ["looking", "carrying", "returned"]
 var _save_path := PATH
 var _isolated := false
 var _encounters: Dictionary[String, String] = {}
+var _resort_quests: Dictionary[String, String] = {}
 var _memories: Dictionary[String, bool] = {}
 var _pending_load_mode: LoadMode = LoadMode.NEW
 
@@ -39,6 +40,7 @@ func get_save_path() -> String:
 
 func load_save() -> void:
 	_encounters.clear()
+	_resort_quests.clear()
 	_memories.clear()
 	if not FileAccess.file_exists(_save_path):
 		return
@@ -68,9 +70,18 @@ func load_save() -> void:
 			if unlocked is bool and bool(unlocked):
 				_memories[key] = true
 
+	if config.has_section("resort_quests"):
+		for key: String in config.get_section_keys("resort_quests"):
+			var raw_q: Variant = config.get_value("resort_quests", key, DEFAULT_STATE)
+			if raw_q is String and VALID_STATES.has(raw_q) and raw_q != DEFAULT_STATE:
+				_resort_quests[key] = raw_q
+
 
 func has_save() -> bool:
 	for state: String in _encounters.values():
+		if state != DEFAULT_STATE:
+			return true
+	for state: String in _resort_quests.values():
 		if state != DEFAULT_STATE:
 			return true
 	return not _memories.is_empty()
@@ -105,6 +116,31 @@ func get_encounter_state(encounter_id: StringName) -> String:
 	return DEFAULT_STATE
 
 
+func get_resort_quest_state(quest_id: StringName) -> String:
+	var key := String(quest_id)
+	if _resort_quests.has(key):
+		return _resort_quests[key]
+	return DEFAULT_STATE
+
+
+func set_resort_quest_state(quest_id: StringName, state: String) -> void:
+	var key := String(quest_id).strip_edges()
+	if key.is_empty() or not VALID_STATES.has(state):
+		return
+	var current := get_resort_quest_state(quest_id)
+	if current == state and (state == DEFAULT_STATE or FileAccess.file_exists(_save_path)):
+		return
+	if state == DEFAULT_STATE:
+		_resort_quests.erase(key)
+	else:
+		_resort_quests[key] = state
+	if has_save():
+		_write_save()
+	else:
+		_remove_save_file()
+	changed.emit()
+
+
 func set_encounter_state(encounter_id: StringName, state: String) -> void:
 	var key := String(encounter_id).strip_edges()
 	if key.is_empty():
@@ -131,8 +167,9 @@ func set_encounter_state(encounter_id: StringName, state: String) -> void:
 
 
 func clear_save() -> void:
-	var had_data := not _encounters.is_empty() or not _memories.is_empty() or FileAccess.file_exists(_save_path)
+	var had_data := not _encounters.is_empty() or not _resort_quests.is_empty() or not _memories.is_empty() or FileAccess.file_exists(_save_path)
 	_encounters.clear()
+	_resort_quests.clear()
 	_memories.clear()
 	_remove_save_file()
 	if had_data:
@@ -158,6 +195,8 @@ func _write_save() -> void:
 	config.set_value("save", "version", SAVE_VERSION)
 	for key: String in _encounters:
 		config.set_value("encounters", key, _encounters[key])
+	for key: String in _resort_quests:
+		config.set_value("resort_quests", key, _resort_quests[key])
 	for key: String in _memories:
 		if _memories[key]:
 			config.set_value("memories", key, true)

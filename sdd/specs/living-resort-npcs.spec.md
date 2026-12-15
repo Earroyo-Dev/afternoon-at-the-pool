@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-030
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #30 — *Living Resort NPCs & Beach Quests*
 **Verified against**: commit 3996f48
 
