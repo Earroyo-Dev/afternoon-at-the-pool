@@ -284,6 +284,7 @@ const ES := {
 	"Original mint-aqua & cedar beach cruiser finish.": "Acabado original verde menta y madera de cedro.",
 	"Flamingo captain": "Capitán del flamenco",
 	"Unlock and ride the giant pink flamingo float on the ocean.": "Desbloquea y navega el flotador gigante de flamenco rosa en el océano.",
+	"Live Cycle": "Ciclo vivo",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",

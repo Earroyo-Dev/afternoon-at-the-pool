@@ -38,7 +38,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-030` | Living resort NPCs (bartender, cabana guest, pier fisherman) and 3 beach & ocean quests | [`sdd/specs/living-resort-npcs.spec.md`](specs/living-resort-npcs.spec.md) | [Living Resort NPCs & Beach Quests](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/30) | `shipped` |
 | `FEAT-031` | Resort mini-games (scooter checkpoint race, beach soccer scoreboard, pier fishing) | [`sdd/specs/resort-minigames.spec.md`](specs/resort-minigames.spec.md) | [Resort Mini-Games & Saved Records](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/31) | `shipped` |
 | `FEAT-032` | Sea shell currency, Surf & Shell Kiosk shop, sun hat, sunglasses, scooter skins, and flamingo float | [`sdd/specs/resort-shop-and-customization.spec.md`](specs/resort-shop-and-customization.spec.md) | [Resort Shop, Sea Shells & Customization](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/32) | `shipped` |
-| `FEAT-033` | Spatial 3D ocean surf audio, soaring seagulls, and live continuous day/night cycle | [`sdd/specs/coastal-ambience-and-day-cycle.spec.md`](specs/coastal-ambience-and-day-cycle.spec.md) | [Coastal Ambience, Seagulls & Live Day Cycle](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/33) | `approved` |
+| `FEAT-033` | Spatial 3D ocean surf audio, soaring seagulls, and live continuous day/night cycle | [`sdd/specs/coastal-ambience-and-day-cycle.spec.md`](specs/coastal-ambience-and-day-cycle.spec.md) | [Coastal Ambience, Seagulls & Live Day Cycle](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/33) | `shipped` |
 
 ## When to use SDD
 

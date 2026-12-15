@@ -265,6 +265,67 @@ def generate_deck_step() -> list[float]:
     return samples
 
 
+def generate_ocean_waves() -> list[float]:
+    """Seamless 6.0-second coastal ocean surf loop with rolling wave swells."""
+    duration = 6.0
+    count = int(round(duration * SAMPLE_RATE))
+    raw_noise = [0.0] * count
+    seed = 202612
+    for i in range(count):
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        raw_noise[i] = (seed / 0x7FFFFFFF) * 2.0 - 1.0
+
+    # Two-pole circular low-pass smoothing (wraps cleanly around loop boundary!).
+    low = [0.0] * count
+    shimmer = [0.0] * count
+    lp_a = 0.0
+    lp_b = 0.0
+    for pass_idx in range(2):
+        for i in range(count):
+            x = raw_noise[i]
+            lp_a += 0.028 * (x - lp_a)
+            lp_b += 0.14 * (x - lp_b)
+            if pass_idx == 1:
+                low[i] = lp_a
+                shimmer[i] = lp_b - lp_a
+
+    samples = [0.0] * count
+    for i in range(count):
+        u = i / count  # Periodic [0, 1) phase for a click-free loop!
+        swell_main = 0.52 + 0.48 * math.sin(2.0 * math.pi * u - 0.6)
+        swell_sub = 0.55 + 0.45 * math.sin(4.0 * math.pi * u + 0.9)
+        foam_crest = max(0.0, math.sin(2.0 * math.pi * u - 0.35)) ** 2.2
+        samples[i] = low[i] * (0.45 + 0.65 * swell_main * swell_sub) + shimmer[i] * (0.10 + 0.38 * foam_crest)
+    return samples
+
+
+def generate_seagull_call() -> list[float]:
+    """Gentle distant coastal gull double-call."""
+    duration = 0.88
+    count = int(round(duration * SAMPLE_RATE))
+    samples = [0.0] * count
+    calls = [
+        (0.04, 0.34, 1340.0, 960.0, 0.85),
+        (0.42, 0.80, 1260.0, 810.0, 1.00),
+    ]
+    phase = 0.0
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        val = 0.0
+        for start_s, end_s, f_hi, f_lo, gain in calls:
+            if start_s <= t <= end_s:
+                u = (t - start_s) / (end_s - start_s)
+                env = (math.sin(math.pi * u) ** 1.35) * gain
+                arch = math.sin(math.pi * min(1.0, u * 1.25))
+                vib = 18.0 * math.sin(2.0 * math.pi * 22.0 * t)
+                freq = f_lo + (f_hi - f_lo) * (1.0 - u * 0.82) * (0.65 + 0.35 * arch) + vib
+                phase += 2.0 * math.pi * freq / SAMPLE_RATE
+                tone = 0.72 * math.sin(phase) + 0.22 * math.sin(phase * 2.0) + 0.06 * math.sin(phase * 3.0)
+                val += tone * env
+        samples[i] = val
+    return samples
+
+
 def main() -> None:
     write_mono_wav(AUDIO_DIR / "glint_twinkle.wav", generate_glint_twinkle(), target_peak=0.45)
     write_mono_wav(AUDIO_DIR / "pickup_chime.wav", generate_pickup_chime())
@@ -276,6 +337,8 @@ def main() -> None:
     write_mono_wav(AUDIO_DIR / "duck_squeak.wav", generate_duck_squeak(), target_peak=0.50)
     write_mono_wav(AUDIO_DIR / "hoop_score.wav", generate_hoop_score(), target_peak=0.68)
     write_mono_wav(AUDIO_DIR / "deck_step.wav", generate_deck_step(), target_peak=0.32)
+    write_mono_wav(AUDIO_DIR / "ocean_waves.wav", generate_ocean_waves(), target_peak=0.42)
+    write_mono_wav(AUDIO_DIR / "seagull_call.wav", generate_seagull_call(), target_peak=0.32)
 
 
 if __name__ == "__main__":

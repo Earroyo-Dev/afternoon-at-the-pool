@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-033
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #33 — *Coastal Ambience, Seagulls & Live Day Cycle*
 **Verified against**: commit 3996f48
 
