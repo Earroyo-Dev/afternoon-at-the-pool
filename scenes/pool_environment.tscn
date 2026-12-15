@@ -110,6 +110,7 @@ size = Vector3(0.6, 0.08, 3.2)
 material = SubResource("board")
 
 [node name="Lawn" type="CSGCombiner3D" parent="." unique_id=246609527]
+use_collision = true
 
 [node name="Ground" type="CSGBox3D" parent="Lawn" unique_id=1268941390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)

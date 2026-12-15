@@ -94,6 +94,7 @@ const ES := {
 	"Press E / X to rest on the lounger": "Pulsa E / X para descansar en la tumbona",
 	"Move or press E / Space to stand up": "Muévete o pulsa E / Espacio para levantarte",
 	"Press Space / A to flip!": "¡Pulsa Espacio / A para hacer una voltereta!",
+	"Press Space / A to climb out": "Pulsa Espacio / A para salir por el borde",
 	"Nice shot! Goals: %d": "¡Buen tiro! Goles: %d",
 	"Memory unlocked: %s": "Recuerdo desbloqueado: %s",
 	"Returned: %d / %d": "Devueltos: %d / %d",

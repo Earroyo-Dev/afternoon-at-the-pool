@@ -101,7 +101,8 @@ func _physics_process(delta: float) -> void:
 		yaw = lerp_angle(yaw, PI * 0.34, follow)
 		pitch = lerpf(pitch, -0.22, follow)
 
-	var desired_pivot := target.global_position + Vector3.UP * PIVOT_HEIGHT
+	var extra_height := 0.25 if (target.has_method("is_walking_on_deck") and bool(target.is_walking_on_deck())) else 0.0
+	var desired_pivot := target.global_position + Vector3.UP * (PIVOT_HEIGHT + extra_height)
 	_pivot = _pivot.lerp(desired_pivot, 1.0 - exp(-FOLLOW_SPEED * delta))
 	_place_camera()
 

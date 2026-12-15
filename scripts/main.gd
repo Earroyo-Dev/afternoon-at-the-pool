@@ -17,6 +17,7 @@ const LADDER_PROMPT := "Press E / X to climb out of the pool"
 const LOUNGER_PROMPT := "Press E / X to rest on the lounger"
 const STAND_UP_PROMPT := "Move or press E / Space to stand up"
 const FLIP_PROMPT := "Press Space / A to flip!"
+const VAULT_PROMPT := "Press Space / A to climb out"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -412,6 +413,10 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(LOUNGER_PROMPT)
 		return
+	if _swimmer.has_method("can_vault_pool_edge") and bool(_swimmer.can_vault_pool_edge()):
+		_discovery_label.text = ""
+		_prompt_label.text = Locale.t(VAULT_PROMPT)
+		return
 	if _toast_remaining > 0.0 and _toast_text != "":
 		_discovery_label.text = _toast_text
 		_prompt_label.text = ""
@@ -496,6 +501,8 @@ func _current_deck_prompt_key() -> String:
 		return LADDER_PROMPT
 	if not _nearby_lounger().is_empty():
 		return LOUNGER_PROMPT
+	if _swimmer.has_method("can_vault_pool_edge") and bool(_swimmer.can_vault_pool_edge()):
+		return VAULT_PROMPT
 	return ""
 
 
