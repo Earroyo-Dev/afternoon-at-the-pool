@@ -37,6 +37,10 @@ var _benches: Array[Dictionary] = []
 var _scooter: Node3D
 var _paddleboard: Node3D
 var _soccer_ball: Node3D
+var _scooter_race: Node3D
+var _pier_fishing: Node3D
+var _soccer_score_label: Label3D
+var _soccer_score_count := 0
 var _resort_quests: Array[Dictionary] = []
 var _shower_spray: CPUParticles3D
 var _radio_notes: CPUParticles3D
@@ -55,6 +59,7 @@ func _ready() -> void:
 	_build_palm_trees()
 	_build_sandbox_actors()
 	_build_resort_npcs_and_quests()
+	GameSettings.changed.connect(_refresh_soccer_scoreboard)
 	set_evening_intensity(0.0)
 
 
@@ -121,6 +126,24 @@ func get_soccer_ball() -> Node3D:
 	return _soccer_ball
 
 
+func get_scooter_race() -> Node3D:
+	return _scooter_race
+
+
+func get_pier_fishing() -> Node3D:
+	return _pier_fishing
+
+
+func update_soccer_scoreboard(goals: int) -> void:
+	_soccer_score_count = maxi(0, goals)
+	_refresh_soccer_scoreboard()
+
+
+func _refresh_soccer_scoreboard() -> void:
+	if _soccer_score_label:
+		_soccer_score_label.text = Locale.fmt("GOALS: %d", [_soccer_score_count])
+
+
 func get_lemonade_anchor() -> Vector3:
 	return Vector3(-25.4, LAWN_Y, -4.1)
 
@@ -168,6 +191,16 @@ func _build_sandbox_actors() -> void:
 	_soccer_ball.name = "SoccerBall"
 	_soccer_ball.set_script(load("res://scripts/soccer_ball.gd"))
 	add_child(_soccer_ball)
+
+	_scooter_race = Node3D.new()
+	_scooter_race.name = "ScooterRace"
+	_scooter_race.set_script(load("res://scripts/scooter_race.gd"))
+	add_child(_scooter_race)
+
+	_pier_fishing = Node3D.new()
+	_pier_fishing.name = "PierFishing"
+	_pier_fishing.set_script(load("res://scripts/pier_fishing.gd"))
+	add_child(_pier_fishing)
 
 	# Sparkling outdoor shower mist spray.
 	var drop_mat := StandardMaterial3D.new()
@@ -511,8 +544,22 @@ func _build_beach_soccer_lawn() -> void:
 	net_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	net_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	_add_visual_box(Vector3(gx - 1.1, LAWN_Y + 0.92, gz), Vector3(0.04, 1.74, 3.66), net_mat)
-	# Sideline bench.
+	# Sideline bench & 3D wooden goal scoreboard.
 	_add_bench(Vector3(-25.5, LAWN_Y, 10.6), 0.0)
+	var sb_pos := Vector3(-33.4, LAWN_Y, 11.8)
+	for sz in [-0.75, 0.75]:
+		_add_solid_box(sb_pos + Vector3(0.0, 0.95, sz), Vector3(0.14, 1.9, 0.14), _mat_wood_dark, true)
+	var slate_mat := _make_mat(Color(0.10, 0.18, 0.22), 0.65)
+	_add_solid_box(sb_pos + Vector3(0.0, 1.55, 0.0), Vector3(0.16, 0.72, 1.85), slate_mat, true)
+	_soccer_score_label = Label3D.new()
+	_soccer_score_label.position = sb_pos + Vector3(0.10, 1.55, 0.0)
+	_soccer_score_label.rotation_degrees.y = 90.0
+	_soccer_score_label.font_size = 54
+	_soccer_score_label.pixel_size = 0.0065
+	_soccer_score_label.modulate = Color(1.0, 0.88, 0.36)
+	_soccer_score_label.outline_size = 10
+	add_child(_soccer_score_label)
+	_refresh_soccer_scoreboard()
 
 
 func _build_golden_beach_and_ocean() -> void:

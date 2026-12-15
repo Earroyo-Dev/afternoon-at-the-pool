@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-031
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #31 — *Resort Mini-Games & Saved Records*
 **Verified against**: commit 3996f48
 

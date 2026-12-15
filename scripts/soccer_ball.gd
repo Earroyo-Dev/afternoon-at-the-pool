@@ -110,7 +110,7 @@ func kick(impulse_xz: Vector2, pop_y: float = 2.6) -> void:
 
 
 func trigger_goal() -> void:
-	_goals += 1
+	_goals = SaveGame.add_soccer_goal()
 	_reset_timer = 1.6
 	_vel_xz = Vector2.ZERO
 	if _goal_audio:
@@ -119,6 +119,10 @@ func trigger_goal() -> void:
 		_celebrate_particles.restart()
 		_celebrate_particles.emitting = true
 	soccer_goal_scored.emit(_goals)
+
+
+func set_goals(count: int) -> void:
+	_goals = maxi(0, count)
 
 
 func get_goals() -> int:

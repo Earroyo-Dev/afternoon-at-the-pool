@@ -19,6 +19,9 @@ var _isolated := false
 var _encounters: Dictionary[String, String] = {}
 var _resort_quests: Dictionary[String, String] = {}
 var _memories: Dictionary[String, bool] = {}
+var _caught_fish: Dictionary[String, bool] = {}
+var _best_scooter_time := 0.0
+var _soccer_goals := 0
 var _pending_load_mode: LoadMode = LoadMode.NEW
 
 
@@ -42,6 +45,9 @@ func load_save() -> void:
 	_encounters.clear()
 	_resort_quests.clear()
 	_memories.clear()
+	_caught_fish.clear()
+	_best_scooter_time = 0.0
+	_soccer_goals = 0
 	if not FileAccess.file_exists(_save_path):
 		return
 
@@ -76,6 +82,20 @@ func load_save() -> void:
 			if raw_q is String and VALID_STATES.has(raw_q) and raw_q != DEFAULT_STATE:
 				_resort_quests[key] = raw_q
 
+	if config.has_section("records"):
+		var raw_time: Variant = config.get_value("records", "best_scooter_time", 0.0)
+		if (raw_time is float or raw_time is int) and float(raw_time) > 0.0:
+			_best_scooter_time = float(raw_time)
+		var raw_goals: Variant = config.get_value("records", "soccer_goals", 0)
+		if raw_goals is int and int(raw_goals) > 0:
+			_soccer_goals = int(raw_goals)
+
+	if config.has_section("fish"):
+		for key: String in config.get_section_keys("fish"):
+			var caught: Variant = config.get_value("fish", key, false)
+			if caught is bool and bool(caught):
+				_caught_fish[key] = true
+
 
 func has_save() -> bool:
 	for state: String in _encounters.values():
@@ -84,6 +104,8 @@ func has_save() -> bool:
 	for state: String in _resort_quests.values():
 		if state != DEFAULT_STATE:
 			return true
+	if _best_scooter_time > 0.0 or _soccer_goals > 0 or not _caught_fish.is_empty():
+		return true
 	return not _memories.is_empty()
 
 
@@ -107,6 +129,55 @@ func get_unlocked_memories() -> PackedStringArray:
 		if _memories[key]:
 			result.append(key)
 	return result
+
+
+func get_best_scooter_time() -> float:
+	return _best_scooter_time
+
+
+func record_scooter_time(seconds: float) -> bool:
+	if seconds <= 0.0 or not is_finite(seconds):
+		return false
+	var is_record := _best_scooter_time <= 0.0 or seconds < _best_scooter_time
+	if is_record:
+		_best_scooter_time = seconds
+		_write_save()
+		changed.emit()
+	return is_record
+
+
+func get_soccer_goals() -> int:
+	return _soccer_goals
+
+
+func add_soccer_goal() -> int:
+	_soccer_goals += 1
+	_write_save()
+	changed.emit()
+	return _soccer_goals
+
+
+func has_caught_fish(fish_id: StringName) -> bool:
+	return _caught_fish.get(String(fish_id), false)
+
+
+func record_caught_fish(fish_id: StringName) -> bool:
+	var key := String(fish_id).strip_edges()
+	if key.is_empty():
+		return false
+	var is_new: bool = not bool(_caught_fish.get(key, false))
+	_caught_fish[key] = true
+	_write_save()
+	changed.emit()
+	return is_new
+
+
+func get_caught_fish() -> PackedStringArray:
+	var list: PackedStringArray = []
+	for key: String in _caught_fish:
+		if _caught_fish[key]:
+			list.append(key)
+	return list
 
 
 func get_encounter_state(encounter_id: StringName) -> String:
@@ -167,10 +238,13 @@ func set_encounter_state(encounter_id: StringName, state: String) -> void:
 
 
 func clear_save() -> void:
-	var had_data := not _encounters.is_empty() or not _resort_quests.is_empty() or not _memories.is_empty() or FileAccess.file_exists(_save_path)
+	var had_data := has_save() or FileAccess.file_exists(_save_path)
 	_encounters.clear()
 	_resort_quests.clear()
 	_memories.clear()
+	_caught_fish.clear()
+	_best_scooter_time = 0.0
+	_soccer_goals = 0
 	_remove_save_file()
 	if had_data:
 		changed.emit()
@@ -200,6 +274,13 @@ func _write_save() -> void:
 	for key: String in _memories:
 		if _memories[key]:
 			config.set_value("memories", key, true)
+	if _best_scooter_time > 0.0:
+		config.set_value("records", "best_scooter_time", _best_scooter_time)
+	if _soccer_goals > 0:
+		config.set_value("records", "soccer_goals", _soccer_goals)
+	for key: String in _caught_fish:
+		if _caught_fish[key]:
+			config.set_value("fish", key, true)
 	if config.save(_save_path) != OK:
 		push_warning("Could not save progress to %s." % _save_path)
 
