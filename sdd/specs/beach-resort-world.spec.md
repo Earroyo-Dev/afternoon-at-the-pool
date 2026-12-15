@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-027
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #27 — *Open Beach Club & Resort World*
 **Verified against**: commit d77cfef
 

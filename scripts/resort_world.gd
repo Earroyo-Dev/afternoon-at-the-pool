@@ -1,0 +1,542 @@
+extends Node3D
+## Builds the open Beach Club & Resort surrounding the pool courtyard:
+## Sunset Terrace Bar, Outdoor Rinse Shower, Tropical Beach Cabanas,
+## Palm Boardwalk, Beach Soccer Lawn, Golden Sand Beach, Turquoise Ocean,
+## and Wooden Sunset Pier—using shared meshes and solid layer-1 colliders.
+
+const LAWN_Y := 0.28
+const BEACH_Y := 0.295
+const BOARDWALK_Y := 0.32
+const PIER_Y := 0.62
+const OCEAN_Y := 0.12
+
+var _time := 0.0
+var _evening_intensity := 0.0
+var _mat_wood: StandardMaterial3D
+var _mat_wood_dark: StandardMaterial3D
+var _mat_sand: StandardMaterial3D
+var _mat_stone: StandardMaterial3D
+var _mat_white: StandardMaterial3D
+var _mat_coral: StandardMaterial3D
+var _mat_aqua: StandardMaterial3D
+var _mat_yellow: StandardMaterial3D
+var _mat_palm_trunk: StandardMaterial3D
+var _mat_palm_leaf: StandardMaterial3D
+var _mat_chrome: StandardMaterial3D
+var _mat_lantern: StandardMaterial3D
+var _mat_ocean: StandardMaterial3D
+var _mat_foam: StandardMaterial3D
+
+var _foam_strip: MeshInstance3D
+var _palm_crowns: Array[Node3D] = []
+var _resort_lights: Array[OmniLight3D] = []
+var _benches: Array[Dictionary] = []
+
+
+func _ready() -> void:
+	_init_materials()
+	_build_boardwalks_and_signpost()
+	_build_sunset_terrace_bar()
+	_build_outdoor_shower()
+	_build_tropical_cabanas()
+	_build_beach_soccer_lawn()
+	_build_golden_beach_and_ocean()
+	_build_sunset_pier()
+	_build_palm_trees()
+	set_evening_intensity(0.0)
+
+
+func _process(delta: float) -> void:
+	_time += delta
+	if _foam_strip:
+		var wave := sin(_time * 1.35) * 0.45
+		_foam_strip.position.z = 51.6 + wave
+		if _mat_foam:
+			_mat_foam.albedo_color.a = 0.55 + 0.22 * sin(_time * 1.35 + 0.6)
+	for i in range(_palm_crowns.size()):
+		var crown := _palm_crowns[i]
+		crown.rotation_degrees.z = sin(_time * 1.1 + float(i) * 0.9) * 2.2
+	if _evening_intensity > 0.01 and _mat_lantern:
+		var shimmer := 0.94 + 0.06 * sin(_time * 2.1)
+		_mat_lantern.emission_energy_multiplier = _evening_intensity * 3.8 * shimmer
+
+
+func set_evening_intensity(intensity: float) -> void:
+	_evening_intensity = clampf(intensity, 0.0, 1.0)
+	if _mat_lantern:
+		_mat_lantern.emission_energy_multiplier = _evening_intensity * 3.8
+		_mat_lantern.albedo_color = Color(0.96, 0.95, 0.90).lerp(Color(1.0, 0.90, 0.66), _evening_intensity)
+	for light in _resort_lights:
+		light.light_energy = _evening_intensity * 1.15
+		light.visible = _evening_intensity > 0.02
+	if _mat_ocean:
+		_mat_ocean.albedo_color = Color(0.08, 0.58, 0.72, 0.92).lerp(Color(0.04, 0.22, 0.36, 0.94), _evening_intensity * 0.65)
+
+
+func get_benches() -> Array[Dictionary]:
+	return _benches
+
+
+func get_zone_for_position(pos: Vector3) -> String:
+	if pos.z >= 47.0 and absf(pos.x) <= 5.0:
+		return "Ocean Sunset Pier"
+	if pos.z >= 27.5:
+		return "Golden Beach"
+	if pos.x <= -16.0 and pos.z <= 8.0:
+		return "Sunset Terrace Bar"
+	if pos.x <= -16.0 and pos.z > 8.0:
+		return "Beach Soccer Lawn"
+	if pos.x >= 16.0:
+		return "Palm Cabanas"
+	return "Pool Courtyard"
+
+
+func _init_materials() -> void:
+	_mat_wood = _make_mat(Color(0.76, 0.57, 0.38), 0.76)
+	_mat_wood_dark = _make_mat(Color(0.46, 0.31, 0.20), 0.82)
+	_mat_sand = _make_mat(Color(0.94, 0.85, 0.64), 0.94)
+	_mat_stone = _make_mat(Color(0.88, 0.84, 0.76), 0.78)
+	_mat_white = _make_mat(Color(0.97, 0.97, 0.95), 0.55)
+	_mat_coral = _make_mat(Color(0.95, 0.42, 0.34), 0.68)
+	_mat_aqua = _make_mat(Color(0.18, 0.74, 0.76), 0.62)
+	_mat_yellow = _make_mat(Color(0.98, 0.80, 0.22), 0.60)
+	_mat_palm_trunk = _make_mat(Color(0.54, 0.38, 0.25), 0.88)
+	_mat_palm_leaf = _make_mat(Color(0.24, 0.60, 0.28), 0.78)
+	_mat_chrome = _make_mat(Color(0.84, 0.88, 0.92), 0.18, 0.85)
+
+	_mat_lantern = StandardMaterial3D.new()
+	_mat_lantern.albedo_color = Color(0.96, 0.95, 0.90)
+	_mat_lantern.roughness = 0.24
+	_mat_lantern.emission_enabled = true
+	_mat_lantern.emission = Color(1.0, 0.74, 0.34)
+	_mat_lantern.emission_energy_multiplier = 0.0
+
+	_mat_ocean = StandardMaterial3D.new()
+	_mat_ocean.albedo_color = Color(0.08, 0.58, 0.72, 0.92)
+	_mat_ocean.roughness = 0.14
+	_mat_ocean.metallic = 0.08
+	_mat_ocean.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+	_mat_foam = StandardMaterial3D.new()
+	_mat_foam.albedo_color = Color(0.96, 0.99, 1.0, 0.65)
+	_mat_foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+
+
+func _build_boardwalks_and_signpost() -> void:
+	# Main south palm boardwalk from pool deck out to the beach and pier.
+	_add_solid_box(Vector3(0.0, BOARDWALK_Y - 0.04, 32.0), Vector3(4.8, 0.08, 31.5), _mat_wood, false)
+	# West boardwalk connecting Pool West Gate to Sunset Terrace Bar.
+	_add_solid_box(Vector3(-15.5, BOARDWALK_Y - 0.04, -2.5), Vector3(11.0, 0.08, 4.0), _mat_wood, false)
+	# East boardwalk connecting Pool East Gate to Tropical Cabanas.
+	_add_solid_box(Vector3(15.5, BOARDWALK_Y - 0.04, 2.0), Vector3(11.0, 0.08, 4.0), _mat_wood, false)
+	# North-south cabana promenade on the east side.
+	_add_solid_box(Vector3(20.0, BOARDWALK_Y - 0.04, 8.0), Vector3(3.4, 0.08, 40.0), _mat_wood, false)
+
+	# Timber gateway arches framing the three open resort entrances.
+	_add_gateway_arch(Vector3(0.0, LAWN_Y, 21.5), 6.4, 0.0)
+	_add_gateway_arch(Vector3(-15.5, LAWN_Y, -2.5), 7.6, PI * 0.5)
+	_add_gateway_arch(Vector3(15.5, LAWN_Y, 2.0), 7.6, PI * 0.5)
+
+	# Directional resort wooden signpost outside the South Gate.
+	var sign_pos := Vector3(-3.8, LAWN_Y, 23.0)
+	_add_solid_box(sign_pos + Vector3(0.0, 1.15, 0.0), Vector3(0.18, 2.3, 0.18), _mat_wood_dark, true)
+	var board_a := _add_visual_box(sign_pos + Vector3(-0.35, 1.95, 0.0), Vector3(0.95, 0.22, 0.06), _mat_coral)
+	board_a.rotation_degrees.y = 14.0
+	var board_b := _add_visual_box(sign_pos + Vector3(0.35, 1.65, 0.0), Vector3(0.95, 0.22, 0.06), _mat_aqua)
+	board_b.rotation_degrees.y = -12.0
+	var board_c := _add_visual_box(sign_pos + Vector3(0.0, 1.35, 0.32), Vector3(0.06, 0.22, 0.92), _mat_yellow)
+	board_c.rotation_degrees.y = 6.0
+
+	# Warm boardwalk lantern posts leading toward the beach.
+	for z_pos in [25.5, 34.0, 42.5]:
+		_add_lantern_post(Vector3(-3.1, LAWN_Y, z_pos))
+		_add_lantern_post(Vector3(3.1, LAWN_Y, z_pos))
+
+	# Scenic boardwalk benches.
+	_add_bench(Vector3(-3.4, BOARDWALK_Y, 30.0), -PI * 0.5)
+	_add_bench(Vector3(3.4, BOARDWALK_Y, 38.0), PI * 0.5)
+
+
+func _build_sunset_terrace_bar() -> void:
+	var cx := -25.0
+	var cz := -3.0
+	# Warm sandstone terrace patio.
+	_add_solid_box(Vector3(cx, LAWN_Y + 0.02, cz), Vector3(10.8, 0.08, 12.6), _mat_stone, false)
+
+	# Shaded wooden pergola posts & overhead rafters.
+	for px in [cx - 4.4, cx + 4.4]:
+		for pz in [cz - 5.2, cz + 5.2]:
+			_add_solid_box(Vector3(px, LAWN_Y + 1.72, pz), Vector3(0.24, 3.44, 0.24), _mat_wood_dark, true)
+	for rz in [cz - 5.2, cz - 2.6, cz, cz + 2.6, cz + 5.2]:
+		_add_visual_box(Vector3(cx, LAWN_Y + 3.48, rz), Vector3(9.4, 0.16, 0.18), _mat_wood_dark)
+
+	# Juice bar pavilion counter + striped tropical roof canopy.
+	var bar_x := cx - 1.6
+	_add_solid_box(Vector3(bar_x, LAWN_Y + 0.56, cz), Vector3(1.15, 1.08, 5.4), _mat_wood, true)
+	_add_visual_box(Vector3(bar_x, LAWN_Y + 1.12, cz), Vector3(1.32, 0.08, 5.6), _mat_white)
+	# Striped awning slats over the bar.
+	for i in range(6):
+		var z_off := cz - 2.5 + float(i) * 1.0
+		var stripe_mat := _mat_coral if i % 2 == 0 else _mat_white
+		var slat := _add_visual_box(Vector3(bar_x + 0.35, LAWN_Y + 3.12, z_off), Vector3(3.4, 0.10, 0.98), stripe_mat)
+		slat.rotation_degrees.z = -12.0
+
+	# Four colorful bar stools facing the counter.
+	var stool_colors := [_mat_aqua, _mat_yellow, _mat_coral, _mat_aqua]
+	for i in range(4):
+		var sz := cz - 1.8 + float(i) * 1.2
+		_add_cylinder_mesh(Vector3(bar_x + 1.35, LAWN_Y + 0.36, sz), 0.05, 0.06, 0.68, _mat_chrome)
+		_add_cylinder_mesh(Vector3(bar_x + 1.35, LAWN_Y + 0.72, sz), 0.24, 0.24, 0.08, stool_colors[i])
+
+	# Lemonade pitcher + sunny cups on the bar counter.
+	var pitcher := _add_cylinder_mesh(Vector3(bar_x + 0.15, LAWN_Y + 1.34, cz - 1.25), 0.13, 0.16, 0.34, _mat_yellow)
+	pitcher.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	for cup_z in [cz - 0.85, cz - 0.58]:
+		var cup := _add_cylinder_mesh(Vector3(bar_x + 0.28, LAWN_Y + 1.24, cup_z), 0.06, 0.05, 0.16, _mat_yellow)
+		cup.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	# Retro portable Pool Radio on the south end of the bar counter.
+	var radio_pos := Vector3(bar_x + 0.18, LAWN_Y + 1.28, cz + 1.15)
+	_add_visual_box(radio_pos, Vector3(0.24, 0.24, 0.44), _mat_aqua)
+	_add_visual_box(radio_pos + Vector3(0.13, 0.0, -0.09), Vector3(0.02, 0.14, 0.14), _mat_wood_dark)
+	_add_visual_box(radio_pos + Vector3(0.13, 0.0, 0.09), Vector3(0.02, 0.14, 0.14), _mat_wood_dark)
+	_add_cylinder_mesh(radio_pos + Vector3(-0.04, 0.28, -0.15), 0.008, 0.008, 0.36, _mat_chrome)
+
+	# Warm bar lantern light (non-shadow) for golden hour & night swim.
+	var bulb := _add_sphere_mesh(Vector3(bar_x + 0.9, LAWN_Y + 2.75, cz), 0.14, _mat_lantern)
+	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_add_resort_light(Vector3(bar_x + 1.2, LAWN_Y + 2.6, cz), 13.5)
+
+	# Cozy terrace bench on the south edge of the patio.
+	_add_bench(Vector3(cx + 1.8, LAWN_Y + 0.06, cz + 4.8), PI)
+
+
+func _build_outdoor_shower() -> void:
+	var pos := Vector3(-18.6, LAWN_Y, -10.2)
+	# Slatted wooden floor mat & privacy screen.
+	_add_solid_box(pos + Vector3(0.0, 0.03, 0.0), Vector3(1.8, 0.06, 1.8), _mat_wood, false)
+	_add_solid_box(pos + Vector3(0.0, 1.1, -0.82), Vector3(1.8, 2.2, 0.14), _mat_wood_dark, true)
+	_add_cylinder_mesh(pos + Vector3(0.0, 1.25, -0.66), 0.03, 0.03, 2.4, _mat_chrome)
+	var arm := _add_cylinder_mesh(pos + Vector3(0.0, 2.42, -0.34), 0.025, 0.025, 0.65, _mat_chrome)
+	arm.rotation_degrees.x = 90.0
+	_add_cylinder_mesh(pos + Vector3(0.0, 2.34, -0.04), 0.12, 0.05, 0.10, _mat_chrome)
+
+
+func _build_tropical_cabanas() -> void:
+	var roof_mats := [_mat_coral, _mat_aqua, _mat_yellow]
+	var z_positions := [-8.0, 4.0, 16.0]
+	for idx in range(z_positions.size()):
+		var cx := 25.0
+		var cz: float = z_positions[idx]
+		# Wooden deck floor.
+		_add_solid_box(Vector3(cx, LAWN_Y + 0.06, cz), Vector3(4.8, 0.12, 4.4), _mat_wood, false)
+		# Four corner timber posts (solid).
+		for px in [cx - 2.1, cx + 2.1]:
+			for pz in [cz - 1.9, cz + 1.9]:
+				_add_solid_box(Vector3(px, LAWN_Y + 1.35, pz), Vector3(0.18, 2.6, 0.18), _mat_wood_dark, true)
+		# Back & side privacy panels (leaving front -X side wide open!).
+		_add_solid_box(Vector3(cx + 2.1, LAWN_Y + 1.15, cz), Vector3(0.12, 2.1, 3.8), _mat_white, true)
+		# Peaked colorful canopy roof.
+		_add_visual_box(Vector3(cx, LAWN_Y + 2.68, cz), Vector3(5.2, 0.18, 4.8), roof_mats[idx])
+		_add_visual_box(Vector3(cx, LAWN_Y + 2.84, cz), Vector3(3.4, 0.16, 3.0), _mat_white)
+		# Warm hanging cabana lantern.
+		var lamp := _add_sphere_mesh(Vector3(cx - 0.8, LAWN_Y + 2.38, cz), 0.11, _mat_lantern)
+		lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		# Cozy bench inside the cabana facing the pool/promenade.
+		_add_bench(Vector3(cx + 1.0, LAWN_Y + 0.12, cz), -PI * 0.5)
+	_add_resort_light(Vector3(23.2, LAWN_Y + 2.4, 4.0), 15.0)
+
+
+func _build_beach_soccer_lawn() -> void:
+	# Mini beach soccer goal on the southwest palm lawn facing +X toward the boardwalk.
+	var gx := -34.0
+	var gz := 16.5
+	_add_solid_box(Vector3(gx, LAWN_Y + 1.05, gz - 1.85), Vector3(0.14, 2.1, 0.14), _mat_white, true)
+	_add_solid_box(Vector3(gx, LAWN_Y + 1.05, gz + 1.85), Vector3(0.14, 2.1, 0.14), _mat_white, true)
+	_add_solid_box(Vector3(gx, LAWN_Y + 2.10, gz), Vector3(0.14, 0.14, 3.84), _mat_coral, true)
+	# Back net frame bars.
+	_add_solid_box(Vector3(gx - 1.1, LAWN_Y + 0.9, gz - 1.85), Vector3(0.10, 1.8, 0.10), _mat_white, true)
+	_add_solid_box(Vector3(gx - 1.1, LAWN_Y + 0.9, gz + 1.85), Vector3(0.10, 1.8, 0.10), _mat_white, true)
+	_add_visual_box(Vector3(gx - 1.1, LAWN_Y + 1.78, gz), Vector3(0.08, 0.08, 3.76), _mat_white)
+	# Translucent goal net panel.
+	var net_mat := StandardMaterial3D.new()
+	net_mat.albedo_color = Color(0.96, 0.98, 1.0, 0.28)
+	net_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	net_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_add_visual_box(Vector3(gx - 1.1, LAWN_Y + 0.92, gz), Vector3(0.04, 1.74, 3.66), net_mat)
+	# Sideline bench.
+	_add_bench(Vector3(-25.5, LAWN_Y, 10.6), 0.0)
+
+
+func _build_golden_beach_and_ocean() -> void:
+	# Wide golden sand beach south of the resort lawn (stopping cleanly at z=51.4 shoreline).
+	_add_solid_box(Vector3(0.0, BEACH_Y - 0.05, 39.4), Vector3(128.0, 0.10, 24.0), _mat_sand, false)
+
+	# Sparkling turquoise ocean extending from the shoreline to the horizon.
+	var ocean_mesh := PlaneMesh.new()
+	ocean_mesh.size = Vector2(320.0, 160.0)
+	ocean_mesh.material = _mat_ocean
+	var ocean := MeshInstance3D.new()
+	ocean.name = "OceanWater"
+	ocean.mesh = ocean_mesh
+	ocean.position = Vector3(0.0, OCEAN_Y, 130.5)
+	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(ocean)
+
+	# Gentle animated white shoreline sea-foam ribbon.
+	var foam_mesh := BoxMesh.new()
+	foam_mesh.size = Vector3(128.0, 0.025, 1.35)
+	foam_mesh.material = _mat_foam
+	_foam_strip = MeshInstance3D.new()
+	_foam_strip.mesh = foam_mesh
+	_foam_strip.position = Vector3(0.0, OCEAN_Y + 0.03, 51.6)
+	_foam_strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_foam_strip)
+
+	# Colorful beach umbrellas & towels along the golden sand.
+	var beach_spots := [
+		[Vector3(-12.5, BEACH_Y, 39.0), _mat_coral],
+		[Vector3(-22.0, BEACH_Y, 43.0), _mat_aqua],
+		[Vector3(12.5, BEACH_Y, 39.5), _mat_yellow],
+		[Vector3(23.0, BEACH_Y, 43.5), _mat_coral],
+	]
+	for spot in beach_spots:
+		var p: Vector3 = spot[0]
+		var mat: StandardMaterial3D = spot[1]
+		_add_cylinder_mesh(p + Vector3(0.0, 1.2, 0.0), 0.036, 0.036, 2.4, _mat_white)
+		var canopy := _add_cylinder_mesh(p + Vector3(0.0, 2.32, 0.0), 0.12, 1.68, 0.52, mat)
+		canopy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		_add_visual_box(p + Vector3(1.1, 0.02, 0.4), Vector3(1.1, 0.03, 1.9), mat)
+
+
+func _build_sunset_pier() -> void:
+	# Gentle ramp from boardwalk up onto the wooden pier.
+	var ramp_body := _add_solid_box(Vector3(0.0, (BOARDWALK_Y + PIER_Y) * 0.5 - 0.05, 47.6), Vector3(5.2, 0.12, 3.0), _mat_wood, true)
+	ramp_body.rotation_degrees.x = -5.8
+
+	# Main wooden ocean pier stretching out over the turquoise water.
+	_add_solid_box(Vector3(0.0, PIER_Y - 0.07, 59.0), Vector3(5.4, 0.14, 21.0), _mat_wood, true)
+
+	# Cedar pilings anchoring the pier into the sea + bollards + evening lanterns.
+	for pz in [50.0, 56.0, 62.0, 68.2]:
+		for px in [-2.35, 2.35]:
+			_add_cylinder_mesh(Vector3(px, PIER_Y - 0.8, pz), 0.16, 0.18, 2.2, _mat_wood_dark)
+			_add_solid_box(Vector3(px, PIER_Y + 0.34, pz), Vector3(0.24, 0.68, 0.24), _mat_wood_dark, true)
+		if pz >= 56.0:
+			_add_lantern_post(Vector3(-2.35, PIER_Y, pz))
+			_add_lantern_post(Vector3(2.35, PIER_Y, pz))
+
+	# Scenic wooden lookout bench at the tip of the pier facing the open ocean.
+	_add_bench(Vector3(0.0, PIER_Y, 67.2), 0.0)
+	_add_resort_light(Vector3(0.0, PIER_Y + 2.5, 65.5), 14.5)
+
+
+func _build_palm_trees() -> void:
+	var palm_spots := [
+		Vector3(-6.2, LAWN_Y, 24.5),
+		Vector3(6.2, LAWN_Y, 24.5),
+		Vector3(-7.0, BEACH_Y, 34.5),
+		Vector3(7.0, BEACH_Y, 34.5),
+		Vector3(-17.5, BEACH_Y, 31.0),
+		Vector3(17.5, BEACH_Y, 31.0),
+		Vector3(-31.5, LAWN_Y, -9.5),
+		Vector3(-32.0, LAWN_Y, 6.0),
+		Vector3(31.5, LAWN_Y, -12.0),
+		Vector3(31.5, LAWN_Y, 10.0),
+		Vector3(30.5, BEACH_Y, 36.0),
+		Vector3(-30.5, BEACH_Y, 36.5),
+	]
+	for i in range(palm_spots.size()):
+		_add_palm_tree(palm_spots[i], float(i) * 1.15)
+
+
+func _add_palm_tree(pos: Vector3, yaw: float) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = yaw
+	add_child(root)
+
+	# Gently curved segmented trunk + solid base collider.
+	var body := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	var shape := CylinderShape3D.new()
+	shape.radius = 0.28
+	shape.height = 3.2
+	col.shape = shape
+	col.position = Vector3(0.0, 1.6, 0.0)
+	body.add_child(col)
+	root.add_child(body)
+
+	var seg_pos := Vector3.ZERO
+	for s in range(4):
+		var seg_mesh := CylinderMesh.new()
+		seg_mesh.top_radius = lerpf(0.24, 0.14, float(s + 1) / 4.0)
+		seg_mesh.bottom_radius = lerpf(0.28, 0.16, float(s) / 4.0)
+		seg_mesh.height = 1.45
+		seg_mesh.radial_segments = 8
+		seg_mesh.material = _mat_palm_trunk
+		var inst := MeshInstance3D.new()
+		inst.mesh = seg_mesh
+		inst.position = seg_pos + Vector3(float(s) * 0.12, 0.7, 0.0)
+		inst.rotation_degrees.z = -float(s) * 4.5
+		root.add_child(inst)
+		seg_pos = inst.position + Vector3(0.08, 0.65, 0.0)
+
+	# Palm frond crown.
+	var crown := Node3D.new()
+	crown.position = seg_pos + Vector3(0.05, 0.1, 0.0)
+	root.add_child(crown)
+	_palm_crowns.append(crown)
+
+	var frond_mesh := BoxMesh.new()
+	frond_mesh.size = Vector3(0.46, 0.06, 2.35)
+	frond_mesh.material = _mat_palm_leaf
+	for f in range(6):
+		var pivot := Node3D.new()
+		pivot.rotation.y = float(f) * (TAU / 6.0)
+		crown.add_child(pivot)
+		var leaf := MeshInstance3D.new()
+		leaf.mesh = frond_mesh
+		leaf.position = Vector3(0.0, -0.18, 1.05)
+		leaf.rotation_degrees.x = 24.0
+		pivot.add_child(leaf)
+
+
+func _add_gateway_arch(pos: Vector3, width: float, yaw: float) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = yaw
+	add_child(root)
+	var half := width * 0.5
+	for side in [-half, half]:
+		_add_solid_box_to(root, Vector3(side, 1.45, 0.0), Vector3(0.24, 2.9, 0.24), _mat_wood_dark, true)
+	var lintel := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(width + 0.7, 0.20, 0.28)
+	box.material = _mat_wood_dark
+	lintel.mesh = box
+	lintel.position = Vector3(0.0, 2.88, 0.0)
+	root.add_child(lintel)
+	for side in [-half * 0.55, half * 0.55]:
+		var bulb := MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 0.095
+		sp.height = 0.19
+		sp.radial_segments = 10
+		sp.rings = 6
+		sp.material = _mat_lantern
+		bulb.mesh = sp
+		bulb.position = Vector3(side, 2.66, 0.0)
+		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(bulb)
+
+
+func _add_lantern_post(base_pos: Vector3) -> void:
+	_add_solid_box(base_pos + Vector3(0.0, 1.05, 0.0), Vector3(0.14, 2.1, 0.14), _mat_wood_dark, true)
+	var bulb := _add_sphere_mesh(base_pos + Vector3(0.0, 2.22, 0.0), 0.11, _mat_lantern)
+	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _add_bench(pos: Vector3, yaw: float) -> void:
+	var root := Node3D.new()
+	root.position = pos
+	root.rotation.y = yaw
+	add_child(root)
+
+	_add_solid_box_to(root, Vector3(0.0, 0.44, 0.0), Vector3(1.85, 0.09, 0.56), _mat_wood, true)
+	_add_solid_box_to(root, Vector3(0.0, 0.78, -0.24), Vector3(1.85, 0.42, 0.08), _mat_wood, true)
+	for lx in [-0.74, 0.74]:
+		_add_solid_box_to(root, Vector3(lx, 0.22, 0.0), Vector3(0.10, 0.44, 0.48), _mat_wood_dark, false)
+
+	var forward := Vector3(0.0, 0.0, 1.0).rotated(Vector3.UP, yaw)
+	_benches.append({
+		"seat": pos + Vector3(0.0, 0.86, 0.0),
+		"yaw": yaw + PI,
+		"stand": pos + forward * 1.15 + Vector3(0.0, 1.08, 0.0),
+	})
+
+
+func _add_resort_light(pos: Vector3, light_range: float) -> void:
+	var light := OmniLight3D.new()
+	light.position = pos
+	light.light_color = Color(1.0, 0.76, 0.44)
+	light.omni_range = light_range
+	light.omni_attenuation = 1.35
+	light.shadow_enabled = false
+	light.light_energy = 0.0
+	light.visible = false
+	add_child(light)
+	_resort_lights.append(light)
+
+
+func _add_solid_box(pos: Vector3, size: Vector3, mat: Material, with_collision: bool) -> Node3D:
+	return _add_solid_box_to(self, pos, size, mat, with_collision)
+
+
+func _add_solid_box_to(parent: Node3D, pos: Vector3, size: Vector3, mat: Material, with_collision: bool) -> Node3D:
+	var body := StaticBody3D.new()
+	body.position = pos
+	parent.add_child(body)
+
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = mat
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	body.add_child(inst)
+
+	if with_collision or size.y <= 0.2:
+		var col := CollisionShape3D.new()
+		var shape := BoxShape3D.new()
+		shape.size = size
+		col.shape = shape
+		body.add_child(col)
+	return body
+
+
+func _add_visual_box(pos: Vector3, size: Vector3, mat: Material) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	mesh.material = mat
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	inst.position = pos
+	add_child(inst)
+	return inst
+
+
+func _add_cylinder_mesh(pos: Vector3, top_r: float, bot_r: float, h: float, mat: Material) -> MeshInstance3D:
+	var mesh := CylinderMesh.new()
+	mesh.top_radius = top_r
+	mesh.bottom_radius = bot_r
+	mesh.height = h
+	mesh.radial_segments = 10
+	mesh.material = mat
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	inst.position = pos
+	add_child(inst)
+	return inst
+
+
+func _add_sphere_mesh(pos: Vector3, r: float, mat: Material) -> MeshInstance3D:
+	var mesh := SphereMesh.new()
+	mesh.radius = r
+	mesh.height = r * 2.0
+	mesh.radial_segments = 10
+	mesh.rings = 6
+	mesh.material = mat
+	var inst := MeshInstance3D.new()
+	inst.mesh = mesh
+	inst.position = pos
+	add_child(inst)
+	return inst
+
+
+func _make_mat(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = roughness
+	mat.metallic = metallic
+	return mat

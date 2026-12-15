@@ -36,6 +36,7 @@ func _ready() -> void:
 	_build_fairy_lights()
 	_build_sky_clouds()
 	_build_night_details()
+	_build_resort_world()
 	_build_hedges_and_trees()
 	_build_garden_life()
 
@@ -336,13 +337,27 @@ func _build_night_details() -> void:
 	add_child(night)
 
 
+func _build_resort_world() -> void:
+	var resort := Node3D.new()
+	resort.name = "ResortWorld"
+	resort.set_script(load("res://scripts/resort_world.gd"))
+	add_child(resort)
+
+
 func _build_courtyard_fence() -> void:
 	var half_x := 15.5
 	var half_z := 21.5
+	# North fence (continuous).
 	_add_fence_run(Vector3(-half_x, LAWN_Y, -half_z), Vector3(half_x, LAWN_Y, -half_z), 12)
-	_add_fence_run(Vector3(-half_x, LAWN_Y, half_z), Vector3(half_x, LAWN_Y, half_z), 12)
-	_add_fence_run(Vector3(-half_x, LAWN_Y, -half_z), Vector3(-half_x, LAWN_Y, half_z), 16)
-	_add_fence_run(Vector3(half_x, LAWN_Y, -half_z), Vector3(half_x, LAWN_Y, half_z), 16)
+	# South fence split around the South Beach Gate (x in [-3.2, +3.2]).
+	_add_fence_run(Vector3(-half_x, LAWN_Y, half_z), Vector3(-3.2, LAWN_Y, half_z), 5)
+	_add_fence_run(Vector3(3.2, LAWN_Y, half_z), Vector3(half_x, LAWN_Y, half_z), 5)
+	# West fence split around the West Bar Gate (z in [-6.3, +1.3]).
+	_add_fence_run(Vector3(-half_x, LAWN_Y, -half_z), Vector3(-half_x, LAWN_Y, -6.3), 6)
+	_add_fence_run(Vector3(-half_x, LAWN_Y, 1.3), Vector3(-half_x, LAWN_Y, half_z), 8)
+	# East fence split around the East Cabana Gate (z in [-1.8, +5.8]).
+	_add_fence_run(Vector3(half_x, LAWN_Y, -half_z), Vector3(half_x, LAWN_Y, -1.8), 7)
+	_add_fence_run(Vector3(half_x, LAWN_Y, 5.8), Vector3(half_x, LAWN_Y, half_z), 6)
 
 
 func _add_fence_run(start: Vector3, finish: Vector3, segments: int) -> void:
@@ -360,6 +375,17 @@ func _add_fence_run(start: Vector3, finish: Vector3, segments: int) -> void:
 		var rail := _add_mesh(self, _mesh_rail_h, Vector3(mid.x, rail_y, mid.z))
 		rail.rotation.y = yaw
 		rail.scale.x = length
+
+	# Solid physics layer-1 fence barrier so players and camera respect fence boundaries.
+	var body := StaticBody3D.new()
+	body.position = Vector3(mid.x, LAWN_Y + 0.72, mid.z)
+	body.rotation.y = yaw
+	var col := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = Vector3(length, 1.44, 0.24)
+	col.shape = shape
+	body.add_child(col)
+	add_child(body)
 
 
 func _build_hedges_and_trees() -> void:
@@ -381,18 +407,18 @@ func _build_hedges_and_trees() -> void:
 		var h := _add_mesh(self, _mesh_hedge, p)
 		h.scale = Vector3(1.15, 0.9, 1.15)
 
-	# Stylized trees outside the courtyard fence (kept clear of southwest sun ray over the basin).
+	# Stylized trees outside the courtyard fence (kept clear of open resort zones & boardwalks).
 	var trees := [
 		[Vector3(-19.5, LAWN_Y, -24.5), 1.15, false],
 		[Vector3(-9.0, LAWN_Y, -25.5), 1.0, true],
 		[Vector3(3.5, LAWN_Y, -26.0), 1.25, false],
 		[Vector3(15.5, LAWN_Y, -25.0), 1.05, true],
-		[Vector3(20.5, LAWN_Y, -14.0), 1.15, false],
-		[Vector3(19.5, LAWN_Y, 0.5), 1.0, true],
-		[Vector3(20.5, LAWN_Y, 15.5), 1.2, false],
-		[Vector3(-19.8, LAWN_Y, -13.0), 1.1, true],
-		[Vector3(-20.2, LAWN_Y, -1.5), 0.95, false],
-		[Vector3(9.5, LAWN_Y, 26.0), 1.1, true],
+		[Vector3(23.0, LAWN_Y, -18.5), 1.15, false],
+		[Vector3(-23.0, LAWN_Y, -16.5), 1.1, true],
+		[Vector3(-37.0, LAWN_Y, -4.0), 1.15, false],
+		[Vector3(36.0, LAWN_Y, 2.0), 1.1, true],
+		[Vector3(-39.0, LAWN_Y, 22.0), 1.2, false],
+		[Vector3(35.0, LAWN_Y, 22.0), 1.15, true],
 	]
 	for spec in trees:
 		_add_tree(spec[0], spec[1], spec[2])
