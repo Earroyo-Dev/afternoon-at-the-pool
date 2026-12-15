@@ -1,0 +1,72 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shop_overlay.gd" id="1_script"]
+[ext_resource type="Theme" path="res://scenes/ui/pool_menu_theme.tres" id="2_theme"]
+
+[node name="ShopOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 5
+visible = false
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="." groups=["menu_audio"]]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.06, 0.08, 0.70)
+
+[node name="Center" type="CenterContainer" parent="Backdrop"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="Backdrop/Center"]
+layout_mode = 2
+custom_minimum_size = Vector2(650, 0)
+theme = ExtResource("2_theme")
+
+[node name="Content" type="VBoxContainer" parent="Backdrop/Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="Backdrop/Center/Card/Content"]
+layout_mode = 2
+
+[node name="ShopHeading" type="Label" parent="Backdrop/Center/Card/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 30
+text = "Surf & Shell Kiosk"
+
+[node name="ShopBalance" type="Label" parent="Backdrop/Center/Card/Content/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.56, 1)
+theme_override_font_sizes/font_size = 20
+text = "Shells: 0"
+vertical_alignment = 1
+
+[node name="ItemsScroll" type="ScrollContainer" parent="Backdrop/Center/Card/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(620, 410)
+horizontal_scroll_mode = 0
+
+[node name="ShopItems" type="VBoxContainer" parent="Backdrop/Center/Card/Content/ItemsScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="ShopBackButton" type="Button" parent="Backdrop/Center/Card/Content"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(200, 0)
+size_flags_horizontal = 4
+text = "Back"

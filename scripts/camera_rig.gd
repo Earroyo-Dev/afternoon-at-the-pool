@@ -102,7 +102,7 @@ func _physics_process(delta: float) -> void:
 		pitch = lerpf(pitch, -0.22, follow)
 
 	var riding: bool = target.has_method("is_riding_scooter") and bool(target.is_riding_scooter())
-	var paddling: bool = target.has_method("is_riding_paddleboard") and bool(target.is_riding_paddleboard())
+	var paddling: bool = (target.has_method("is_riding_paddleboard") and bool(target.is_riding_paddleboard())) or (target.has_method("is_riding_flamingo") and bool(target.is_riding_flamingo()))
 	if not _photo_mode:
 		var target_dist := 5.6 if riding else (5.3 if paddling else 4.5)
 		distance = lerpf(distance, target_dist, 1.0 - exp(-5.0 * delta))

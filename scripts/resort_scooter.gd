@@ -5,11 +5,33 @@ extends Node3D
 var _front_wheel: Node3D
 var _rear_wheel: Node3D
 var _stem: Node3D
+var _mat_frame: StandardMaterial3D
+var _mat_grip: StandardMaterial3D
 var _is_ridden := false
+
+const PAINTS := {
+	"mint": {"frame": Color(0.18, 0.78, 0.76), "grip": Color(0.96, 0.44, 0.34), "emit": 0.0},
+	"coral": {"frame": Color(0.96, 0.40, 0.34), "grip": Color(0.99, 0.82, 0.22), "emit": 0.0},
+	"pineapple": {"frame": Color(0.98, 0.80, 0.18), "grip": Color(0.14, 0.68, 0.58), "emit": 0.0},
+	"neon": {"frame": Color(0.14, 0.18, 0.36), "grip": Color(0.18, 0.96, 0.96), "emit": 1.3},
+}
 
 
 func _ready() -> void:
 	_build_mesh()
+	apply_paint(SaveGame.get_scooter_paint())
+
+
+func apply_paint(paint_id: String) -> void:
+	var p: Dictionary = PAINTS.get(paint_id, PAINTS["mint"])
+	if _mat_frame:
+		_mat_frame.albedo_color = p["frame"]
+	if _mat_grip:
+		_mat_grip.albedo_color = p["grip"]
+		var em := float(p["emit"])
+		_mat_grip.emission_enabled = em > 0.01
+		_mat_grip.emission = p["grip"]
+		_mat_grip.emission_energy_multiplier = em
 
 
 func set_ridden(active: bool) -> void:
@@ -35,12 +57,12 @@ func sync_with_rider(rider_feet_pos: Vector3, yaw: float, speed: float, steer: f
 
 
 func _build_mesh() -> void:
-	var mat_aqua := _make_mat(Color(0.18, 0.78, 0.76), 0.26, 0.25)
+	_mat_frame = _make_mat(Color(0.18, 0.78, 0.76), 0.26, 0.25)
 	var mat_wood := _make_mat(Color(0.78, 0.58, 0.38), 0.72)
 	var mat_chrome := _make_mat(Color(0.86, 0.90, 0.94), 0.16, 0.88)
 	var mat_tire := _make_mat(Color(0.14, 0.15, 0.17), 0.82)
 	var mat_rim := _make_mat(Color(0.96, 0.96, 0.94), 0.35)
-	var mat_coral := _make_mat(Color(0.96, 0.44, 0.34), 0.42)
+	_mat_grip = _make_mat(Color(0.96, 0.44, 0.34), 0.42)
 
 	# Cedar deck footboard (local -Z is forward!).
 	var deck := BoxMesh.new()
@@ -48,10 +70,10 @@ func _build_mesh() -> void:
 	deck.material = mat_wood
 	_add_mesh(self, deck, Vector3(0.0, 0.18, 0.02))
 
-	# Mint-aqua lower chassis rails.
+	# Painted lower chassis rails.
 	var frame := BoxMesh.new()
 	frame.size = Vector3(0.36, 0.05, 0.96)
-	frame.material = mat_aqua
+	frame.material = _mat_frame
 	_add_mesh(self, frame, Vector3(0.0, 0.14, 0.02))
 
 	# Front & rear wheels.
@@ -86,7 +108,7 @@ func _build_mesh() -> void:
 	grip.bottom_radius = 0.032
 	grip.height = 0.16
 	grip.radial_segments = 10
-	grip.material = mat_coral
+	grip.material = _mat_grip
 	for side in [-0.26, 0.26]:
 		var g := _add_mesh(_stem, grip, Vector3(side, 0.95, 0.16))
 		g.rotation_degrees.z = 90.0

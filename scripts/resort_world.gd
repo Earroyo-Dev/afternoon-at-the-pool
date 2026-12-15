@@ -36,12 +36,14 @@ var _resort_lights: Array[OmniLight3D] = []
 var _benches: Array[Dictionary] = []
 var _scooter: Node3D
 var _paddleboard: Node3D
+var _flamingo_float: Node3D
 var _soccer_ball: Node3D
 var _scooter_race: Node3D
 var _pier_fishing: Node3D
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
 var _resort_quests: Array[Dictionary] = []
+var _shell_pickups: Array[Node] = []
 var _shower_spray: CPUParticles3D
 var _radio_notes: CPUParticles3D
 var _shower_on := false
@@ -58,8 +60,12 @@ func _ready() -> void:
 	_build_sunset_pier()
 	_build_palm_trees()
 	_build_sandbox_actors()
+	_build_surf_and_shell_kiosk()
+	_build_sea_shells()
 	_build_resort_npcs_and_quests()
 	GameSettings.changed.connect(_refresh_soccer_scoreboard)
+	SaveGame.changed.connect(refresh_shop_unlocks)
+	refresh_shop_unlocks()
 	set_evening_intensity(0.0)
 
 
@@ -108,6 +114,25 @@ func get_scooter() -> Node3D:
 
 func get_paddleboard() -> Node3D:
 	return _paddleboard
+
+
+func get_flamingo_float() -> Node3D:
+	return _flamingo_float
+
+
+func get_shop_anchor() -> Vector3:
+	return Vector3(4.2, BOARDWALK_Y, 27.5)
+
+
+func get_shell_pickups() -> Array[Node]:
+	return _shell_pickups
+
+
+func refresh_shop_unlocks() -> void:
+	if _flamingo_float:
+		_flamingo_float.visible = SaveGame.is_shop_unlocked(&"flamingo_float")
+	if _scooter and _scooter.has_method("apply_paint"):
+		_scooter.apply_paint(SaveGame.get_scooter_paint())
 
 
 func get_pier_ladder() -> Dictionary:
@@ -187,6 +212,14 @@ func _build_sandbox_actors() -> void:
 	_paddleboard.rotation.y = PI
 	add_child(_paddleboard)
 
+	_flamingo_float = Node3D.new()
+	_flamingo_float.name = "FlamingoFloat"
+	_flamingo_float.set_script(load("res://scripts/flamingo_float.gd"))
+	_flamingo_float.position = Vector3(-6.8, OCEAN_Y + 0.08, 54.2)
+	_flamingo_float.rotation.y = PI
+	_flamingo_float.visible = false
+	add_child(_flamingo_float)
+
 	_soccer_ball = Node3D.new()
 	_soccer_ball.name = "SoccerBall"
 	_soccer_ball.set_script(load("res://scripts/soccer_ball.gd"))
@@ -250,6 +283,83 @@ func _build_sandbox_actors() -> void:
 	_radio_notes.initial_velocity_min = 0.45
 	_radio_notes.initial_velocity_max = 0.85
 	add_child(_radio_notes)
+
+
+func _build_surf_and_shell_kiosk() -> void:
+	var kx := 6.8
+	var kz := 27.5
+	# Wooden kiosk deck platform beside the South Boardwalk.
+	_add_solid_box(Vector3(kx, LAWN_Y + 0.04, kz), Vector3(4.2, 0.10, 4.6), _mat_wood, false)
+	for px in [kx - 1.8, kx + 1.8]:
+		for pz in [kz - 2.0, kz + 2.0]:
+			_add_solid_box(Vector3(px, LAWN_Y + 1.35, pz), Vector3(0.18, 2.7, 0.18), _mat_wood_dark, true)
+	# Counter facing west (-X) toward the boardwalk.
+	_add_solid_box(Vector3(kx - 1.1, LAWN_Y + 0.56, kz), Vector3(0.85, 1.02, 3.4), _mat_wood, true)
+	_add_visual_box(Vector3(kx - 1.1, LAWN_Y + 1.09, kz), Vector3(1.0, 0.07, 3.55), _mat_white)
+	# Striped aqua & sunny-yellow awning roof.
+	for i in range(5):
+		var z_off := kz - 1.8 + float(i) * 0.9
+		var rmat := _mat_aqua if i % 2 == 0 else _mat_yellow
+		var roof_slat := _add_visual_box(Vector3(kx - 0.1, LAWN_Y + 2.72, z_off), Vector3(4.8, 0.12, 0.88), rmat)
+		roof_slat.rotation_degrees.z = 8.0
+	# Decorative vertical display surfboards leaning at the side of the kiosk.
+	var pink_mat := _make_mat(Color(0.98, 0.38, 0.64), 0.34)
+	var surf_a := _add_visual_box(Vector3(kx + 1.2, LAWN_Y + 1.15, kz - 1.5), Vector3(0.08, 2.0, 0.48), _mat_coral)
+	surf_a.rotation_degrees.z = -8.0
+	var surf_b := _add_visual_box(Vector3(kx + 1.2, LAWN_Y + 1.05, kz + 1.5), Vector3(0.08, 1.8, 0.44), pink_mat)
+	surf_b.rotation_degrees.z = -10.0
+	# 3D SURF SHOP sign facing the boardwalk.
+	var sign_board := _add_visual_box(Vector3(kx - 1.92, LAWN_Y + 2.32, kz), Vector3(0.08, 0.44, 2.4), _mat_wood_dark)
+	sign_board.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var shop_label := Label3D.new()
+	shop_label.text = "SURF & SHELLS"
+	shop_label.font_size = 42
+	shop_label.pixel_size = 0.0055
+	shop_label.modulate = Color(1.0, 0.92, 0.48)
+	shop_label.outline_size = 9
+	shop_label.position = Vector3(kx - 1.98, LAWN_Y + 2.32, kz)
+	shop_label.rotation_degrees.y = -90.0
+	add_child(shop_label)
+	var bulb := _add_sphere_mesh(Vector3(kx - 0.9, LAWN_Y + 2.38, kz), 0.11, _mat_lantern)
+	bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+func _build_sea_shells() -> void:
+	var shell_script: GDScript = load("res://scripts/sea_shell_pickup.gd")
+	var spots := [
+		Vector3(-2.1, BOARDWALK_Y, 26.5),
+		Vector3(2.1, BOARDWALK_Y, 34.0),
+		Vector3(-2.1, BOARDWALK_Y, 41.5),
+		Vector3(-8.5, BEACH_Y, 36.0),
+		Vector3(-16.0, BEACH_Y, 41.5),
+		Vector3(-26.0, BEACH_Y, 45.0),
+		Vector3(-5.0, BEACH_Y, 48.8),
+		Vector3(6.5, BEACH_Y, 48.5),
+		Vector3(14.5, BEACH_Y, 37.5),
+		Vector3(21.0, BEACH_Y, 46.5),
+		Vector3(29.0, BEACH_Y, 41.0),
+		Vector3(-20.0, LAWN_Y, 4.0),
+		Vector3(19.5, BOARDWALK_Y, -4.0),
+		Vector3(19.5, BOARDWALK_Y, 11.5),
+		Vector3(-7.6, 0.30, 11.2),
+		Vector3(7.6, 0.30, -11.2),
+		Vector3(-10.0, SEABED_Y + 0.15, 60.8),
+		Vector3(16.2, SEABED_Y + 0.15, 66.8),
+	]
+	var tints := [
+		Color(1.0, 0.84, 0.36),
+		Color(0.98, 0.54, 0.46),
+		Color(0.46, 0.92, 0.92),
+		Color(0.98, 0.72, 0.86),
+	]
+	for i in range(spots.size()):
+		var sh := Node3D.new()
+		var sid := StringName("shell_%02d" % (i + 1))
+		sh.name = "SeaShell_%02d" % (i + 1)
+		sh.set_script(shell_script)
+		add_child(sh)
+		sh.configure(sid, spots[i], tints[i % tints.size()])
+		_shell_pickups.append(sh)
 
 
 func _build_resort_npcs_and_quests() -> void:

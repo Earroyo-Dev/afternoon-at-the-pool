@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-032
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #32 — *Resort Shop, Sea Shells & Customization*
 **Verified against**: commit 3996f48
 
