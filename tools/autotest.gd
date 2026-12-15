@@ -406,6 +406,46 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	print("AUTOTEST ocean_swim_and_paddle=ok pos=%s" % _swimmer.global_position)
+	# 2b1b. Meet Mateo, Sofía, and Capitán Leo and complete all 3 open-resort & ocean quests!
+	for rq: Dictionary in resort.get_resort_quests():
+		var qid: StringName = rq["id"]
+		var npc: Node3D = rq["npc"]
+		var qitem: Node3D = rq["item"]
+		_swimmer.global_position = npc.global_position + Vector3(0.0, 1.08, 0.0) + Vector3(0.0, 0.0, 1.6).rotated(Vector3.UP, npc.rotation.y)
+		_swimmer.velocity = Vector3.ZERO
+		await _wait(0.18)
+		if not npc.is_player_engaged(_swimmer):
+			push_error("Expected resort NPC '%s' to engage player." % qid)
+			_ambience.quit_game(1)
+			return
+		# Teleport to quest item (on land or underwater on ocean reef) and pick up.
+		if qitem.global_position.y < Water.LEVEL - 0.5:
+			_swimmer._set_land_collider(false)
+			_swimmer._locomotion = _swimmer.Locomotion.SWIMMING
+			_swimmer.global_position = qitem.global_position + Vector3(0.0, 0.4, 0.0)
+		else:
+			_swimmer.global_position = qitem.global_position + Vector3(0.0, 1.08, 0.4)
+		_swimmer.velocity = Vector3.ZERO
+		await _wait(0.18)
+		await _tap_action("interact")
+		if SaveGame.get_resort_quest_state(qid) != "carrying" or not qitem.is_collected():
+			push_error("Expected resort quest '%s' item pickup to persist 'carrying', got '%s'." % [qid, SaveGame.get_resort_quest_state(qid)])
+			_ambience.quit_game(1)
+			return
+		# Return on foot to the resort NPC.
+		_swimmer._locomotion = _swimmer.Locomotion.WALKING
+		_swimmer._set_land_collider(true)
+		_swimmer.global_position = npc.global_position + Vector3(0.0, 1.08, 0.0) + Vector3(0.0, 0.0, 1.6).rotated(Vector3.UP, npc.rotation.y)
+		_swimmer.velocity = Vector3.ZERO
+		await _wait(0.18)
+		await _tap_action("interact")
+		if SaveGame.get_resort_quest_state(qid) != "returned" or not npc.has_item_returned():
+			push_error("Expected resort quest '%s' handover to persist 'returned', got '%s'." % [qid, SaveGame.get_resort_quest_state(qid)])
+			_ambience.quit_game(1)
+			return
+	_rig.yaw = PI * 0.35
+	await _shot("05b8_resort_npc_returned")
+	print("AUTOTEST resort_quests returned=%d/3" % _main.get_resort_returned_count())
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))
@@ -816,6 +856,13 @@ func _run() -> void:
 		return
 	await _tap_action("journal")
 	var journal_end := _main.get_node("PauseMenu/JournalOverlay")
+	journal_end.show_resort_tab()
+	await _wait(0.1)
+	if not journal_end.is_showing_resort() or journal_end.get_entry_count() < 3:
+		push_error("Expected Pool Journal Resort tab to display resort quests cleanly.")
+		_ambience.quit_game(1)
+		return
+	await _shot("09e1_journal_resort")
 	journal_end.show_memories_tab()
 	await _wait(0.1)
 	if not journal_end.is_showing_memories() or journal_end.get_entry_count() != _main.MEMORIES.size():

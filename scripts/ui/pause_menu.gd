@@ -155,9 +155,11 @@ func _populate_and_open_journal() -> void:
 	var host := get_parent()
 	var entries: Array[Dictionary] = host.get_journal_entries() if host and host.has_method("get_journal_entries") else []
 	var memories: Array[Dictionary] = host.get_memory_entries() if host and host.has_method("get_memory_entries") else []
+	var resort_entries: Array[Dictionary] = host.get_resort_journal_entries() if host and host.has_method("get_resort_journal_entries") else []
+	var resort_records: Array[Dictionary] = host.get_resort_records() if host and host.has_method("get_resort_records") else []
 	var returned: int = host.get_returned_count() if host and host.has_method("get_returned_count") else 0
 	var total: int = host.get_total_encounters() if host and host.has_method("get_total_encounters") else entries.size()
-	%JournalOverlay.open(entries, returned, total, memories)
+	%JournalOverlay.open(entries, returned, total, memories, resort_entries, resort_records)
 
 
 func _close_journal() -> void:

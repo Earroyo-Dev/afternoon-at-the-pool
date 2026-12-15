@@ -63,10 +63,12 @@ const MEMORIES := [
 	{"id": &"lemonade_break", "title": "Sunset bar break", "description": "Grab fresh lemonade at the Sunset Terrace Bar."},
 	{"id": &"beach_soccer", "title": "Beach soccer star", "description": "Kick the soccer ball into the lawn goal."},
 	{"id": &"ocean_paddle", "title": "Ocean explorer", "description": "Cruise the turquoise ocean on the stand-up paddleboard."},
+	{"id": &"resort_helper", "title": "Resort friend", "description": "Help Mateo, Sofía, and Capitán Leo recover their lost resort treasures."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
 var _encounters: Array[Dictionary] = []
+var _resort_quests: Array[Dictionary] = []
 var _completion_pending := false
 var _completion_elapsed := 0.0
 var _near_diving_board := false
@@ -128,6 +130,8 @@ func _ready() -> void:
 	if duck and duck.has_signal("duck_squeaked"):
 		duck.duck_squeaked.connect(_unlock_memory.bind(&"duck_squeak"))
 	_resort_world = _pool_environment.get_node_or_null("PoolsideProps/ResortWorld")
+	if _resort_world and _resort_world.has_method("get_resort_quests"):
+		_resort_quests = _resort_world.get_resort_quests()
 	if _resort_world and _resort_world.has_method("get_soccer_ball"):
 		var soccer: Node = _resort_world.get_soccer_ball()
 		if soccer and soccer.has_signal("soccer_goal_scored"):
@@ -188,6 +192,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			var owner: PoolsideOwner = enc["owner"]
 			if enc["state"] == State.CARRYING and owner.is_swimmer_engaged_at_surface():
 				_return_item(enc)
+				get_viewport().set_input_as_handled()
+				return
+		for rq in _resort_quests:
+			var r_item: Node = rq["item"]
+			if int(rq["state"]) == State.LOOKING and r_item.is_player_near(_swimmer) and not r_item.is_collected():
+				_pick_up_resort_item(rq)
+				get_viewport().set_input_as_handled()
+				return
+		for rq in _resort_quests:
+			var r_npc: Node = rq["npc"]
+			if int(rq["state"]) == State.CARRYING and r_npc.is_player_engaged(_swimmer):
+				_return_resort_item(rq)
 				get_viewport().set_input_as_handled()
 				return
 		if _swimmer.is_resting_on_lounger():
@@ -305,6 +321,35 @@ func get_journal_entries() -> Array[Dictionary]:
 	return entries
 
 
+func get_resort_journal_entries() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for rq in _resort_quests:
+		var npc: Node = rq["npc"]
+		var st := int(rq["state"])
+		var state_name := "returned" if st == State.RETURNED else ("carrying" if st == State.CARRYING else "looking")
+		entries.append({
+			"id": rq["id"],
+			"swimmer_label": npc.npc_label,
+			"item_name": npc.item_name,
+			"state": state_name,
+			"met": npc.is_met(),
+			"hint": npc.hint_line,
+		})
+	return entries
+
+
+func get_resort_records() -> Array[Dictionary]:
+	return []
+
+
+func get_resort_returned_count() -> int:
+	var count := 0
+	for rq in _resort_quests:
+		if int(rq["state"]) == State.RETURNED:
+			count += 1
+	return count
+
+
 func is_carrying_bracelet() -> bool:
 	return get_encounter_state(&"fish_bracelet") == State.CARRYING
 
@@ -354,6 +399,18 @@ func _restore_saved_state() -> void:
 				enc["met"] = true
 				item.restore_collected()
 				owner.restore_returned()
+	for rq in _resort_quests:
+		var r_item: Node = rq["item"]
+		var r_npc: Node = rq["npc"]
+		match SaveGame.get_resort_quest_state(rq["id"]):
+			"carrying":
+				rq["state"] = State.CARRYING
+				r_npc.mark_met()
+				r_item.restore_collected()
+			"returned":
+				rq["state"] = State.RETURNED
+				r_npc.restore_returned()
+				r_item.restore_collected()
 
 
 func _pick_up_item(enc: Dictionary) -> void:
@@ -407,9 +464,37 @@ func _stop_encounter_audio() -> void:
 	for enc in _encounters:
 		var item: LostItem = enc["item"]
 		item.stop_cues()
+	for rq in _resort_quests:
+		var r_item: Node = rq["item"]
+		if r_item and r_item.has_method("stop_cues"):
+			r_item.stop_cues()
 	_pickup_audio.stop()
 	_return_audio.stop()
 	_complete_audio.stop()
+
+
+func _pick_up_resort_item(rq: Dictionary) -> void:
+	var r_item: Node = rq["item"]
+	rq["state"] = State.CARRYING
+	r_item.collect()
+	SaveGame.set_resort_quest_state(rq["id"], "carrying")
+	_refresh_carrying_label()
+	_refresh_active_hud()
+	_play_encounter_cue(_pickup_audio, &"resort_pickup")
+
+
+func _return_resort_item(rq: Dictionary) -> void:
+	if int(rq["state"]) != State.CARRYING:
+		return
+	var r_npc: Node = rq["npc"]
+	rq["state"] = State.RETURNED
+	SaveGame.set_resort_quest_state(rq["id"], "returned")
+	r_npc.show_item_returned()
+	_refresh_carrying_label()
+	_play_encounter_cue(_return_audio, &"resort_return")
+	show_toast(Locale.t(r_npc.thank_line), 3.0)
+	if get_resort_returned_count() == _resort_quests.size() and not _resort_quests.is_empty():
+		_unlock_memory(&"resort_helper")
 
 
 func _refresh_carrying_label() -> void:
@@ -418,6 +503,10 @@ func _refresh_carrying_label() -> void:
 		if enc["state"] == State.CARRYING:
 			var item: LostItem = enc["item"]
 			carried.append(Locale.t(item.item_name))
+	for rq in _resort_quests:
+		if int(rq["state"]) == State.CARRYING:
+			var r_item: Node = rq["item"]
+			carried.append(Locale.t(r_item.item_name))
 	if carried.is_empty():
 		_carrying_label.visible = false
 	else:
@@ -470,6 +559,28 @@ func _refresh_active_hud() -> void:
 			_discovery_label.text = Locale.t(item.description)
 			_prompt_label.text = Locale.t(PICKUP_PROMPT)
 			return
+	for rq in _resort_quests:
+		var r_item: Node = rq["item"]
+		if int(rq["state"]) == State.LOOKING and r_item.is_player_near(_swimmer) and not r_item.is_collected():
+			_discovery_label.text = Locale.t(r_item.description)
+			_prompt_label.text = Locale.t(PICKUP_PROMPT)
+			return
+	for rq in _resort_quests:
+		var r_npc: Node = rq["npc"]
+		if r_npc.is_player_engaged(_swimmer):
+			r_npc.mark_met()
+			var st := int(rq["state"])
+			if st == State.CARRYING:
+				_discovery_label.text = Locale.t(r_npc.line_for_state(st))
+				_prompt_label.text = Locale.t(r_npc.handover_prompt)
+				return
+			# When not carrying their item, show their greeting line unless a closer bar prop prompt also needs _prompt_label.
+			if _toast_remaining <= 0.0:
+				_discovery_label.text = Locale.t(r_npc.line_for_state(st))
+			var sub_prompt := _non_quest_prompt_text()
+			_prompt_label.text = sub_prompt
+			if sub_prompt == "":
+				return
 	if _swimmer.is_airborne_from_board() and not _swimmer.has_board_flipped():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(FLIP_PROMPT)
@@ -696,6 +807,23 @@ func _is_near_shower() -> bool:
 
 
 func _current_deck_prompt_key() -> String:
+	for rq in _resort_quests:
+		var r_item: Node = rq["item"]
+		if int(rq["state"]) == State.LOOKING and r_item.is_player_near(_swimmer) and not r_item.is_collected():
+			return "rq_item_" + String(rq["id"])
+	for rq in _resort_quests:
+		var r_npc: Node = rq["npc"]
+		if r_npc.is_player_engaged(_swimmer):
+			return "rq_npc_" + String(rq["id"]) + "_" + str(rq["state"]) + "_" + _non_quest_prompt_key()
+	return _non_quest_prompt_key()
+
+
+func _non_quest_prompt_text() -> String:
+	var key := _non_quest_prompt_key()
+	return Locale.t(key) if key != "" else ""
+
+
+func _non_quest_prompt_key() -> String:
 	if _swimmer.is_airborne_from_board() and not _swimmer.has_board_flipped():
 		return FLIP_PROMPT
 	if _swimmer.is_resting_on_lounger() or _swimmer.is_sitting_on_bench():

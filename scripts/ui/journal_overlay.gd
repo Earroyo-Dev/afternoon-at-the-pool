@@ -1,8 +1,14 @@
 extends ColorRect
-## Cozy Pool Journal listing every swimmer around the pool (Swimmers tab) and
-## unlockable summer postcard memories (Memories tab).
+## Cozy Pool Journal listing poolside swimmers (Swimmers tab), open-resort
+## friends & coastal records (Resort tab), and postcard memories (Memories tab).
 
 signal closed
+
+enum Tab {
+	SWIMMERS,
+	RESORT,
+	MEMORIES,
+}
 
 const COLOR_NOT_MET := Color(0.64, 0.78, 0.82, 1.0)
 const COLOR_LOOKING := Color(0.56, 0.88, 0.98, 1.0)
@@ -11,14 +17,17 @@ const COLOR_RETURNED := Color(0.58, 0.95, 0.72, 1.0)
 const COLOR_LOCKED := Color(0.62, 0.74, 0.78, 0.86)
 
 var _swimmer_entries: Array[Dictionary] = []
+var _resort_entries: Array[Dictionary] = []
+var _resort_records: Array[Dictionary] = []
 var _memory_entries: Array[Dictionary] = []
 var _returned_count := 0
 var _total_count := 0
-var _showing_memories := false
+var _active_tab: Tab = Tab.SWIMMERS
 
 @onready var _heading: Label = %JournalHeading
 @onready var _summary: Label = %JournalSummary
 @onready var _swimmers_tab: Button = %SwimmersTabButton
+@onready var _resort_tab: Button = %ResortTabButton
 @onready var _memories_tab: Button = %MemoriesTabButton
 @onready var _entries_box: VBoxContainer = %JournalEntries
 @onready var _back_button: Button = %JournalBackButton
@@ -27,32 +36,51 @@ var _showing_memories := false
 func _ready() -> void:
 	_back_button.pressed.connect(_close)
 	_swimmers_tab.pressed.connect(show_swimmers_tab)
+	_resort_tab.pressed.connect(show_resort_tab)
 	_memories_tab.pressed.connect(show_memories_tab)
 
 
-func open(entries: Array[Dictionary], returned_count: int, total_count: int, memories: Array[Dictionary] = []) -> void:
+func open(
+	entries: Array[Dictionary],
+	returned_count: int,
+	total_count: int,
+	memories: Array[Dictionary] = [],
+	resort_entries: Array[Dictionary] = [],
+	resort_records: Array[Dictionary] = []
+) -> void:
 	_swimmer_entries = entries
-	_memory_entries = memories
 	_returned_count = returned_count
 	_total_count = total_count
-	_showing_memories = false
+	_memory_entries = memories
+	_resort_entries = resort_entries
+	_resort_records = resort_records
+	_active_tab = Tab.SWIMMERS
 	_render_current_tab()
 	show()
 	_back_button.grab_focus()
 
 
 func show_swimmers_tab() -> void:
-	_showing_memories = false
+	_active_tab = Tab.SWIMMERS
+	_render_current_tab()
+
+
+func show_resort_tab() -> void:
+	_active_tab = Tab.RESORT
 	_render_current_tab()
 
 
 func show_memories_tab() -> void:
-	_showing_memories = true
+	_active_tab = Tab.MEMORIES
 	_render_current_tab()
 
 
+func is_showing_resort() -> bool:
+	return _active_tab == Tab.RESORT
+
+
 func is_showing_memories() -> bool:
-	return _showing_memories
+	return _active_tab == Tab.MEMORIES
 
 
 func get_entry_count() -> int:
@@ -62,38 +90,63 @@ func get_entry_count() -> int:
 func _render_current_tab() -> void:
 	_heading.text = Locale.t("Pool Journal")
 	_swimmers_tab.text = Locale.t("Swimmers")
+	_resort_tab.text = Locale.t("Resort")
 	_memories_tab.text = Locale.t("Memories")
 	_back_button.text = Locale.t("Back")
-	_swimmers_tab.disabled = not _showing_memories
-	_memories_tab.disabled = _showing_memories
+	_swimmers_tab.disabled = _active_tab == Tab.SWIMMERS
+	_resort_tab.disabled = _active_tab == Tab.RESORT
+	_memories_tab.disabled = _active_tab == Tab.MEMORIES
 
 	for child in _entries_box.get_children():
 		_entries_box.remove_child(child)
 		child.queue_free()
 
-	if _showing_memories:
-		var unlocked := 0
-		for mem in _memory_entries:
-			if bool(mem.get("unlocked", false)):
-				unlocked += 1
-		_summary.text = Locale.fmt("Memories: %d / %d", [unlocked, _memory_entries.size()])
-		for mem in _memory_entries:
-			_add_card(
-				Locale.t(String(mem.get("title", "Memory"))),
-				Locale.t("Unlocked") if bool(mem.get("unlocked", false)) else Locale.t("Not yet"),
-				COLOR_RETURNED if bool(mem.get("unlocked", false)) else COLOR_LOCKED,
-				Locale.t(String(mem.get("description", "")))
-			)
-	else:
-		_summary.text = Locale.fmt("Returned: %d / %d", [_returned_count, _total_count])
-		for entry in _swimmer_entries:
-			var status_info := _status_text_and_color(entry)
-			_add_card(
-				Locale.t(String(entry.get("swimmer_label", "Swimmer"))),
-				status_info["text"],
-				status_info["color"],
-				_note_text(entry)
-			)
+	match _active_tab:
+		Tab.MEMORIES:
+			var unlocked := 0
+			for mem in _memory_entries:
+				if bool(mem.get("unlocked", false)):
+					unlocked += 1
+			_summary.text = Locale.fmt("Memories: %d / %d", [unlocked, _memory_entries.size()])
+			for mem in _memory_entries:
+				var is_open := bool(mem.get("unlocked", false))
+				_add_card(
+					Locale.t(String(mem.get("title", "Memory"))),
+					Locale.t("Unlocked") if is_open else Locale.t("Not yet"),
+					COLOR_RETURNED if is_open else COLOR_LOCKED,
+					Locale.t(String(mem.get("description", "")))
+				)
+		Tab.RESORT:
+			var done := 0
+			for q in _resort_entries:
+				if String(q.get("state", "looking")) == "returned":
+					done += 1
+			_summary.text = Locale.fmt("Resort: %d / %d", [done, _resort_entries.size()])
+			for q in _resort_entries:
+				var status_info := _status_text_and_color(q)
+				_add_card(
+					Locale.t(String(q.get("swimmer_label", "Resort friend"))),
+					status_info["text"],
+					status_info["color"],
+					_resort_note_text(q)
+				)
+			for rec in _resort_records:
+				_add_card(
+					Locale.t(String(rec.get("title", "Record"))),
+					String(rec.get("badge", "")),
+					rec.get("color", COLOR_LOOKING),
+					String(rec.get("note", ""))
+				)
+		_:
+			_summary.text = Locale.fmt("Returned: %d / %d", [_returned_count, _total_count])
+			for entry in _swimmer_entries:
+				var status_info := _status_text_and_color(entry)
+				_add_card(
+					Locale.t(String(entry.get("swimmer_label", "Swimmer"))),
+					status_info["text"],
+					status_info["color"],
+					_note_text(entry)
+				)
 
 
 func _add_card(title_text: String, badge_text: String, badge_color: Color, note_text: String) -> void:
@@ -166,6 +219,22 @@ func _note_text(entry: Dictionary) -> String:
 			if met and not hint.is_empty():
 				return "“%s”" % Locale.t(hint)
 			return Locale.t("Swim along the pool edges to meet this swimmer.")
+
+
+func _resort_note_text(entry: Dictionary) -> String:
+	var state: String = String(entry.get("state", "looking"))
+	var met: bool = bool(entry.get("met", false))
+	var item_name: String = Locale.t(String(entry.get("item_name", "Treasure")))
+	var hint: String = String(entry.get("hint", ""))
+	match state:
+		"returned":
+			return Locale.fmt("Returned %s.", [item_name])
+		"carrying":
+			return Locale.fmt("Carrying %s — bring it back to them in the resort.", [item_name])
+		_:
+			if met and not hint.is_empty():
+				return "“%s”" % Locale.t(hint)
+			return Locale.t("Explore the bar, cabanas, and sunset pier to meet this friend.")
 
 
 func _close() -> void:
