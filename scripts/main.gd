@@ -24,6 +24,9 @@ const BENCH_PROMPT := "Press E / X to sit on the bench"
 const LEMONADE_PROMPT := "Press E / X for fresh lemonade"
 const RADIO_PROMPT := "Press E / X to toggle the radio"
 const SHOWER_PROMPT := "Press E / X to toggle the shower"
+const PIER_LADDER_PROMPT := "Press E / X to climb onto the pier"
+const PADDLE_MOUNT_PROMPT := "Press E / X to ride the paddleboard"
+const PADDLE_DISMOUNT_PROMPT := "Press E / X to get off paddleboard"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -59,6 +62,7 @@ const MEMORIES := [
 	{"id": &"scooter_ride", "title": "Boardwalk cruiser", "description": "Ride the beach scooter around the resort."},
 	{"id": &"lemonade_break", "title": "Sunset bar break", "description": "Grab fresh lemonade at the Sunset Terrace Bar."},
 	{"id": &"beach_soccer", "title": "Beach soccer star", "description": "Kick the soccer ball into the lawn goal."},
+	{"id": &"ocean_paddle", "title": "Ocean explorer", "description": "Cruise the turquoise ocean on the stand-up paddleboard."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -112,6 +116,7 @@ func _ready() -> void:
 	_swimmer.lounger_rested.connect(_unlock_memory.bind(&"lounger_nap"))
 	_swimmer.board_flipped.connect(_unlock_memory.bind(&"board_flip"))
 	_swimmer.scooter_mounted.connect(_unlock_memory.bind(&"scooter_ride"))
+	_swimmer.ocean_paddled.connect(_unlock_memory.bind(&"ocean_paddle"))
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
@@ -200,6 +205,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
+		if _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard()):
+			_swimmer.dismount_paddleboard()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 		if _can_use_diving_board():
 			_swimmer.start_diving_board_jump()
 			_was_at_board_surface = false
@@ -209,6 +219,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var ladder := _nearby_ladder()
 		if not ladder.is_empty():
 			_swimmer.start_ladder_climb(ladder["deck"], float(ladder["yaw"]))
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		var pier_ladder := _nearby_pier_ladder()
+		if not pier_ladder.is_empty():
+			_swimmer.start_ladder_climb(pier_ladder["deck"], float(pier_ladder["yaw"]))
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_paddleboard():
+			_swimmer.mount_paddleboard(_resort_world.get_paddleboard())
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
@@ -461,6 +482,10 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
 		_prompt_label.text = Locale.t(SCOOTER_DISMOUNT_PROMPT)
 		return
+	if _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard()):
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(PADDLE_DISMOUNT_PROMPT)
+		return
 	if _can_use_diving_board():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(DIVING_BOARD_PROMPT)
@@ -468,6 +493,14 @@ func _refresh_active_hud() -> void:
 	if not _nearby_ladder().is_empty():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(LADDER_PROMPT)
+		return
+	if not _nearby_pier_ladder().is_empty():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(PIER_LADDER_PROMPT)
+		return
+	if _is_near_paddleboard():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(PADDLE_MOUNT_PROMPT)
 		return
 	if not _nearby_lounger().is_empty():
 		_discovery_label.text = ""
@@ -590,6 +623,26 @@ func _nearby_ladder() -> Dictionary:
 	return {}
 
 
+func _nearby_pier_ladder() -> Dictionary:
+	if not _swimmer.is_at_surface() or _resort_world == null or not _resort_world.has_method("get_pier_ladder"):
+		return {}
+	var ladder: Dictionary = _resort_world.get_pier_ladder()
+	var w: Vector3 = ladder["water"]
+	var dist_xz := Vector2(_swimmer.global_position.x - w.x, _swimmer.global_position.z - w.z).length()
+	if dist_xz <= 2.15:
+		return ladder
+	return {}
+
+
+func _is_near_paddleboard() -> bool:
+	if (not _swimmer.is_walking_on_deck() and not _swimmer.is_at_surface()) or _resort_world == null or not _resort_world.has_method("get_paddleboard"):
+		return false
+	var board: Node3D = _resort_world.get_paddleboard()
+	if board == null:
+		return false
+	return Vector2(_swimmer.global_position.x - board.global_position.x, _swimmer.global_position.z - board.global_position.z).length() <= 2.65
+
+
 func _nearby_lounger() -> Dictionary:
 	if not _swimmer.is_walking_on_deck():
 		return {}
@@ -649,10 +702,16 @@ func _current_deck_prompt_key() -> String:
 		return STAND_UP_PROMPT
 	if _swimmer.is_riding_scooter():
 		return SCOOTER_DISMOUNT_PROMPT
+	if _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard()):
+		return PADDLE_DISMOUNT_PROMPT
 	if _can_use_diving_board():
 		return DIVING_BOARD_PROMPT
 	if not _nearby_ladder().is_empty():
 		return LADDER_PROMPT
+	if not _nearby_pier_ladder().is_empty():
+		return PIER_LADDER_PROMPT
+	if _is_near_paddleboard():
+		return PADDLE_MOUNT_PROMPT
 	if not _nearby_lounger().is_empty():
 		return LOUNGER_PROMPT
 	if _is_near_scooter():

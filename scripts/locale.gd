@@ -189,6 +189,12 @@ const ES := {
 	"Painted seashell": "Caracola pintada",
 	"A turquoise seashell painted with delicate gold stripes.": "Una caracola pintada de color turquesa con rayas doradas.",
 	"Press E / X to give the seashell": "Pulsa E / X para entregar la caracola pintada",
+	"Turquoise Ocean": "Océano turquesa",
+	"Press E / X to climb onto the pier": "Pulsa E / X para subir al muelle",
+	"Press E / X to ride the paddleboard": "Pulsa E / X para subir a la tabla de paddle",
+	"Press E / X to get off paddleboard": "Pulsa E / X para bajar de la tabla de paddle",
+	"Ocean explorer": "Explorador del océano",
+	"Cruise the turquoise ocean on the stand-up paddleboard.": "Recorre el océano turquesa en la tabla de paddle surf.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",

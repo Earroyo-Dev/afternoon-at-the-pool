@@ -360,6 +360,52 @@ func _run() -> void:
 		return
 	await _shot("05b4_resort_pier")
 	print("AUTOTEST resort_world bar_and_pier=ok pier_y=%.2f" % _swimmer.global_position.y)
+	# Leap off the east edge of the Wooden Sunset Pier straight into the Turquoise Ocean!
+	_rig.yaw = 0.0
+	_swimmer.global_position = Vector3(2.4, 1.85, 62.0)
+	_swimmer.velocity = Vector3(4.5, 2.2, 0.0)
+	await _wait(0.85)
+	if _swimmer.is_walking_on_deck() or resort.get_zone_for_position(_swimmer.global_position) != "Turquoise Ocean":
+		push_error("Expected leaping off Sunset Pier to enter Turquoise Ocean swimming, got pos=%s zone=%s" % [_swimmer.global_position, resort.get_zone_for_position(_swimmer.global_position)])
+		_ambience.quit_game(1)
+		return
+	# Dive over the coral reef seabed, resurface, ride the Stand-Up Paddleboard, and climb the Pier Ladder.
+	if not await _dive_to_y(-1.9):
+		_ambience.quit_game(1)
+		return
+	await _shot("05b6_ocean_coral_dive")
+	if not await _rise_to_surface():
+		_ambience.quit_game(1)
+		return
+	var paddleboard: Node3D = resort.get_paddleboard()
+	if not _swimmer.mount_paddleboard(paddleboard):
+		push_error("Expected swimmer to mount the Stand-Up Paddleboard in the ocean.")
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = PI
+	Input.action_press("move_forward")
+	await _wait(0.75)
+	Input.action_release("move_forward")
+	await _shot("05b7_ocean_paddleboard")
+	if not _swimmer.is_riding_paddleboard() or _swimmer.global_position.z < 56.0:
+		push_error("Expected Stand-Up Paddleboard to glide south across the ocean, got pos=%s" % _swimmer.global_position)
+		_ambience.quit_game(1)
+		return
+	_swimmer.dismount_paddleboard()
+	var pier_ladder: Dictionary = resort.get_pier_ladder()
+	_swimmer.global_position = pier_ladder["water"]
+	await _wait(0.2)
+	if _prompt_label.text != "Press E / X to climb onto the pier":
+		push_error("Expected pier ladder prompt in ocean beside pier, got: '%s'" % _prompt_label.text)
+		_ambience.quit_game(1)
+		return
+	await _tap_action("interact")
+	await _wait(0.85)
+	if not _swimmer.is_walking_on_deck() or resort.get_zone_for_position(_swimmer.global_position) != "Ocean Sunset Pier":
+		push_error("Expected Pier Ladder to climb cleanly back onto Ocean Sunset Pier, got pos=%s" % _swimmer.global_position)
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST ocean_swim_and_paddle=ok pos=%s" % _swimmer.global_position)
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))
@@ -772,13 +818,13 @@ func _run() -> void:
 	var journal_end := _main.get_node("PauseMenu/JournalOverlay")
 	journal_end.show_memories_tab()
 	await _wait(0.1)
-	if not journal_end.is_showing_memories() or journal_end.get_entry_count() != 10:
-		push_error("Expected Pool Journal Memories tab to display all 10 memories cleanly.")
+	if not journal_end.is_showing_memories() or journal_end.get_entry_count() != _main.MEMORIES.size():
+		push_error("Expected Pool Journal Memories tab to display all %d memories cleanly." % _main.MEMORIES.size())
 		_ambience.quit_game(1)
 		return
 	await _shot("09e_journal_memories")
 	await _tap_action("journal")
-	print("AUTOTEST memories unlocked=%d/10 epilogue_ok=true" % unlocked_mems.size())
+	print("AUTOTEST memories unlocked=%d/%d epilogue_ok=true" % [unlocked_mems.size(), _main.MEMORIES.size()])
 	_encounter_complete.open()
 
 	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [

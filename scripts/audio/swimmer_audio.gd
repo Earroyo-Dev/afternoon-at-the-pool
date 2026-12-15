@@ -69,9 +69,10 @@ func _physics_process(delta: float) -> void:
 			_step_remaining = JOG_STEP_INTERVAL if (_swimmer.has_method("is_sprinting") and bool(_swimmer.is_sprinting())) else WALK_STEP_INTERVAL
 			_deck_step.pitch_scale = _bubble_rng.randf_range(0.92, 1.08)
 			_play(_deck_step, &"deck_step")
-	if at_surface and Vector2(velocity.x, velocity.z).length_squared() > MOVEMENT_THRESHOLD_SQUARED:
+	var paddling := _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard())
+	if (at_surface or paddling) and Vector2(velocity.x, velocity.z).length_squared() > MOVEMENT_THRESHOLD_SQUARED:
 		if _stroke_remaining == 0.0:
-			_stroke_remaining = STROKE_INTERVAL
+			_stroke_remaining = 0.72 if paddling else STROKE_INTERVAL
 			_play(_stroke, &"stroke")
 
 	if underwater and velocity.length_squared() > MOVEMENT_THRESHOLD_SQUARED:
