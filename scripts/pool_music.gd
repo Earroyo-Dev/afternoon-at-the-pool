@@ -15,6 +15,7 @@ const CUE_FADE_SECONDS := 0.20
 var _music_bus := -1
 var _submerged := false
 var _stopped := false
+var _radio_muted := false
 var _underwater_db := 0.0
 var _pause_db := 0.0
 var _cue_duck_db := 0.0
@@ -72,7 +73,17 @@ func _process(delta: float) -> void:
 
 
 func is_playing() -> bool:
-	return _track != null and _track.playing
+	return _track != null and _track.playing and not _radio_muted
+
+
+func set_radio_muted(muted: bool) -> void:
+	_radio_muted = muted
+	if _track != null:
+		_track.stream_paused = _radio_muted
+
+
+func is_radio_muted() -> bool:
+	return _radio_muted
 
 
 func get_track_volume_db() -> float:

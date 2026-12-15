@@ -101,7 +101,12 @@ func _physics_process(delta: float) -> void:
 		yaw = lerp_angle(yaw, PI * 0.34, follow)
 		pitch = lerpf(pitch, -0.22, follow)
 
-	var extra_height := 0.25 if (target.has_method("is_walking_on_deck") and bool(target.is_walking_on_deck())) else 0.0
+	var riding: bool = target.has_method("is_riding_scooter") and bool(target.is_riding_scooter())
+	if not _photo_mode:
+		var target_dist := 5.6 if riding else 4.5
+		distance = lerpf(distance, target_dist, 1.0 - exp(-5.0 * delta))
+
+	var extra_height := 0.30 if (riding or (target.has_method("is_walking_on_deck") and bool(target.is_walking_on_deck()))) else 0.0
 	var desired_pivot := target.global_position + Vector3.UP * (PIVOT_HEIGHT + extra_height)
 	_pivot = _pivot.lerp(desired_pivot, 1.0 - exp(-FOLLOW_SPEED * delta))
 	_place_camera()

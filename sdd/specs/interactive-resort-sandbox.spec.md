@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-028
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #28 — *Interactive Resort Sandbox*
 **Verified against**: commit c0780fc
 
