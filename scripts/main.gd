@@ -18,6 +18,12 @@ const LOUNGER_PROMPT := "Press E / X to rest on the lounger"
 const STAND_UP_PROMPT := "Move or press E / Space to stand up"
 const FLIP_PROMPT := "Press Space / A to flip!"
 const VAULT_PROMPT := "Press Space / A to climb out"
+const SCOOTER_MOUNT_PROMPT := "Press E / X to ride the beach scooter"
+const SCOOTER_DISMOUNT_PROMPT := "Press E / X to get off scooter    Space / A: hop"
+const BENCH_PROMPT := "Press E / X to sit on the bench"
+const LEMONADE_PROMPT := "Press E / X for fresh lemonade"
+const RADIO_PROMPT := "Press E / X to toggle the radio"
+const SHOWER_PROMPT := "Press E / X to toggle the shower"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -50,6 +56,9 @@ const MEMORIES := [
 	{"id": &"duck_squeak", "title": "Rubber duck friend", "description": "Nudge the floating yellow rubber duck."},
 	{"id": &"hoop_goal", "title": "Beach ball goal", "description": "Push the beach ball into the floating goal hoop."},
 	{"id": &"photo_snap", "title": "Sunset photographer", "description": "Take a snapshot in Photo mode."},
+	{"id": &"scooter_ride", "title": "Boardwalk cruiser", "description": "Ride the beach scooter around the resort."},
+	{"id": &"lemonade_break", "title": "Sunset bar break", "description": "Grab fresh lemonade at the Sunset Terrace Bar."},
+	{"id": &"beach_soccer", "title": "Beach soccer star", "description": "Kick the soccer ball into the lawn goal."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -102,6 +111,7 @@ func _ready() -> void:
 	_swimmer.climbed_to_deck.connect(_unlock_memory.bind(&"deck_walk"))
 	_swimmer.lounger_rested.connect(_unlock_memory.bind(&"lounger_nap"))
 	_swimmer.board_flipped.connect(_unlock_memory.bind(&"board_flip"))
+	_swimmer.scooter_mounted.connect(_unlock_memory.bind(&"scooter_ride"))
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
@@ -113,6 +123,10 @@ func _ready() -> void:
 	if duck and duck.has_signal("duck_squeaked"):
 		duck.duck_squeaked.connect(_unlock_memory.bind(&"duck_squeak"))
 	_resort_world = _pool_environment.get_node_or_null("PoolsideProps/ResortWorld")
+	if _resort_world and _resort_world.has_method("get_soccer_ball"):
+		var soccer: Node = _resort_world.get_soccer_ball()
+		if soccer and soccer.has_signal("soccer_goal_scored"):
+			soccer.soccer_goal_scored.connect(_on_soccer_goal_scored)
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -176,6 +190,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
+		if _swimmer.is_sitting_on_bench():
+			_swimmer.stand_up_from_bench()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _swimmer.is_riding_scooter():
+			_swimmer.dismount_scooter()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 		if _can_use_diving_board():
 			_swimmer.start_diving_board_jump()
 			_was_at_board_surface = false
@@ -191,6 +215,29 @@ func _unhandled_input(event: InputEvent) -> void:
 		var lounger := _nearby_lounger()
 		if not lounger.is_empty():
 			_swimmer.start_lounger_rest(lounger["seat"], float(lounger["yaw"]), lounger["stand"])
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_scooter():
+			_swimmer.mount_scooter(_resort_world.get_scooter())
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_lemonade():
+			interact_lemonade()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_radio():
+			interact_radio()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_shower():
+			interact_shower()
+			get_viewport().set_input_as_handled()
+			return
+		var bench := _nearby_bench()
+		if not bench.is_empty():
+			_swimmer.start_bench_sit(bench["seat"], float(bench["yaw"]), bench["stand"])
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
@@ -406,9 +453,13 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(FLIP_PROMPT)
 		return
-	if _swimmer.is_resting_on_lounger():
+	if _swimmer.is_resting_on_lounger() or _swimmer.is_sitting_on_bench():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(STAND_UP_PROMPT)
+		return
+	if _swimmer.is_riding_scooter():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(SCOOTER_DISMOUNT_PROMPT)
 		return
 	if _can_use_diving_board():
 		_discovery_label.text = ""
@@ -421,6 +472,26 @@ func _refresh_active_hud() -> void:
 	if not _nearby_lounger().is_empty():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(LOUNGER_PROMPT)
+		return
+	if _is_near_scooter():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(SCOOTER_MOUNT_PROMPT)
+		return
+	if _is_near_lemonade():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(LEMONADE_PROMPT)
+		return
+	if _is_near_radio():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(RADIO_PROMPT)
+		return
+	if _is_near_shower():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(SHOWER_PROMPT)
+		return
+	if not _nearby_bench().is_empty():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(BENCH_PROMPT)
 		return
 	if _swimmer.has_method("can_vault_pool_edge") and bool(_swimmer.can_vault_pool_edge()):
 		_discovery_label.text = ""
@@ -443,6 +514,37 @@ func show_toast(message: String, duration: float = 2.4) -> void:
 func _on_hoop_goal_scored(total_goals: int) -> void:
 	SaveGame.unlock_memory(&"hoop_goal")
 	show_toast(Locale.fmt("Nice shot! Goals: %d", [total_goals]))
+
+
+func _on_soccer_goal_scored(total_goals: int) -> void:
+	SaveGame.unlock_memory(&"beach_soccer")
+	show_toast(Locale.fmt("GOAL! Beach soccer: %d", [total_goals]))
+
+
+func interact_lemonade() -> void:
+	var holding: bool = not _swimmer.is_holding_lemonade()
+	_swimmer.set_holding_lemonade(holding)
+	if holding:
+		SaveGame.unlock_memory(&"lemonade_break")
+		_play_encounter_cue(_pickup_audio, &"lemonade")
+		show_toast(Locale.t("Refreshing chilled lemonade!"))
+	else:
+		show_toast(Locale.t("Set cup down at the bar."))
+
+
+func interact_radio() -> void:
+	var muted: bool = not PoolMusic.is_radio_muted()
+	PoolMusic.set_radio_muted(muted)
+	if _resort_world and _resort_world.has_method("set_radio_playing"):
+		_resort_world.set_radio_playing(not muted)
+	show_toast(Locale.t("Radio off") if muted else Locale.t("Radio on"))
+
+
+func interact_shower() -> void:
+	if _resort_world == null or not _resort_world.has_method("toggle_shower"):
+		return
+	var is_on: bool = bool(_resort_world.toggle_shower())
+	show_toast(Locale.t("Outdoor shower on") if is_on else Locale.t("Outdoor shower off"))
 
 
 func _unlock_memory(memory_id: StringName) -> void:
@@ -499,17 +601,70 @@ func _nearby_lounger() -> Dictionary:
 	return {}
 
 
+func _nearby_bench() -> Dictionary:
+	if not _swimmer.is_walking_on_deck() or _resort_world == null or not _resort_world.has_method("get_benches"):
+		return {}
+	for bench in _resort_world.get_benches():
+		var s: Vector3 = bench["seat"]
+		var dist_xz := Vector2(_swimmer.global_position.x - s.x, _swimmer.global_position.z - s.z).length()
+		if dist_xz <= 1.85:
+			return bench
+	return {}
+
+
+func _is_near_scooter() -> bool:
+	if not _swimmer.is_walking_on_deck() or _resort_world == null or not _resort_world.has_method("get_scooter"):
+		return false
+	var scooter: Node3D = _resort_world.get_scooter()
+	if scooter == null:
+		return false
+	return Vector2(_swimmer.global_position.x - scooter.global_position.x, _swimmer.global_position.z - scooter.global_position.z).length() <= 2.15
+
+
+func _is_near_lemonade() -> bool:
+	if not _swimmer.is_walking_on_deck() or _resort_world == null or not _resort_world.has_method("get_lemonade_anchor"):
+		return false
+	var a: Vector3 = _resort_world.get_lemonade_anchor()
+	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.3
+
+
+func _is_near_radio() -> bool:
+	if not _swimmer.is_walking_on_deck() or _resort_world == null or not _resort_world.has_method("get_radio_anchor"):
+		return false
+	var a: Vector3 = _resort_world.get_radio_anchor()
+	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.1
+
+
+func _is_near_shower() -> bool:
+	if not _swimmer.is_walking_on_deck() or _resort_world == null or not _resort_world.has_method("get_shower_anchor"):
+		return false
+	var a: Vector3 = _resort_world.get_shower_anchor()
+	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.1
+
+
 func _current_deck_prompt_key() -> String:
 	if _swimmer.is_airborne_from_board() and not _swimmer.has_board_flipped():
 		return FLIP_PROMPT
-	if _swimmer.is_resting_on_lounger():
+	if _swimmer.is_resting_on_lounger() or _swimmer.is_sitting_on_bench():
 		return STAND_UP_PROMPT
+	if _swimmer.is_riding_scooter():
+		return SCOOTER_DISMOUNT_PROMPT
 	if _can_use_diving_board():
 		return DIVING_BOARD_PROMPT
 	if not _nearby_ladder().is_empty():
 		return LADDER_PROMPT
 	if not _nearby_lounger().is_empty():
 		return LOUNGER_PROMPT
+	if _is_near_scooter():
+		return SCOOTER_MOUNT_PROMPT
+	if _is_near_lemonade():
+		return LEMONADE_PROMPT
+	if _is_near_radio():
+		return RADIO_PROMPT
+	if _is_near_shower():
+		return SHOWER_PROMPT
+	if not _nearby_bench().is_empty():
+		return BENCH_PROMPT
 	if _swimmer.has_method("can_vault_pool_edge") and bool(_swimmer.can_vault_pool_edge()):
 		return VAULT_PROMPT
 	return ""

@@ -33,6 +33,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-025` | Cross-platform export presets (Windows & Web) and bilingual GitHub Pages landing site | [`sdd/specs/cross-platform-and-web-showcase.spec.md`](specs/cross-platform-and-web-showcase.spec.md) | [Cross-Platform & Web Showcase](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/25) | `shipped` |
 | `FEAT-026` | Open-world 3D land physics, jumping, solid ground collision, and vault-out from any pool edge | [`sdd/specs/open-world-locomotion.spec.md`](specs/open-world-locomotion.spec.md) | [Open-World Locomotion & Vault-Out](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/26) | `shipped` |
 | `FEAT-027` | Open Beach Club & Resort world (Sunset Terrace Bar, Palm Cabanas, Beach, Turquoise Ocean, Wooden Pier) | [`sdd/specs/beach-resort-world.spec.md`](specs/beach-resort-world.spec.md) | [Open Beach Club & Resort World](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/27) | `shipped` |
+| `FEAT-028` | Interactive Resort Sandbox (rideable beach scooter, beach soccer, juice bar, outdoor shower, radio, benches) | [`sdd/specs/interactive-resort-sandbox.spec.md`](specs/interactive-resort-sandbox.spec.md) | [Interactive Resort Sandbox](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/28) | `shipped` |
 
 ## When to use SDD
 

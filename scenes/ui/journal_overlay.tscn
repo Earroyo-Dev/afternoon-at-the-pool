@@ -65,9 +65,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Memories"
 
-[node name="JournalEntries" type="VBoxContainer" parent="Center/Card/Content"]
+[node name="EntriesScroll" type="ScrollContainer" parent="Center/Card/Content"]
+layout_mode = 2
+custom_minimum_size = Vector2(610, 420)
+horizontal_scroll_mode = 0
+
+[node name="JournalEntries" type="VBoxContainer" parent="Center/Card/Content/EntriesScroll"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
 [node name="JournalBackButton" type="Button" parent="Center/Card/Content"]

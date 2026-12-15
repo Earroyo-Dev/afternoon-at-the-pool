@@ -31,6 +31,11 @@ var _foam_strip: MeshInstance3D
 var _palm_crowns: Array[Node3D] = []
 var _resort_lights: Array[OmniLight3D] = []
 var _benches: Array[Dictionary] = []
+var _scooter: Node3D
+var _soccer_ball: Node3D
+var _shower_spray: CPUParticles3D
+var _radio_notes: CPUParticles3D
+var _shower_on := false
 
 
 func _ready() -> void:
@@ -43,6 +48,7 @@ func _ready() -> void:
 	_build_golden_beach_and_ocean()
 	_build_sunset_pier()
 	_build_palm_trees()
+	_build_sandbox_actors()
 	set_evening_intensity(0.0)
 
 
@@ -75,6 +81,105 @@ func set_evening_intensity(intensity: float) -> void:
 
 func get_benches() -> Array[Dictionary]:
 	return _benches
+
+
+func get_scooter() -> Node3D:
+	return _scooter
+
+
+func get_soccer_ball() -> Node3D:
+	return _soccer_ball
+
+
+func get_lemonade_anchor() -> Vector3:
+	return Vector3(-25.4, LAWN_Y, -4.1)
+
+
+func get_radio_anchor() -> Vector3:
+	return Vector3(-25.4, LAWN_Y, -1.85)
+
+
+func get_shower_anchor() -> Vector3:
+	return Vector3(-18.6, LAWN_Y, -10.2)
+
+
+func toggle_shower() -> bool:
+	_shower_on = not _shower_on
+	if _shower_spray:
+		_shower_spray.emitting = _shower_on
+	return _shower_on
+
+
+func is_shower_on() -> bool:
+	return _shower_on
+
+
+func set_radio_playing(playing: bool) -> void:
+	if _radio_notes:
+		_radio_notes.emitting = playing
+
+
+func _build_sandbox_actors() -> void:
+	_scooter = Node3D.new()
+	_scooter.name = "ResortScooter"
+	_scooter.set_script(load("res://scripts/resort_scooter.gd"))
+	_scooter.position = Vector3(2.0, BOARDWALK_Y + 0.02, 23.2)
+	_scooter.rotation.y = PI
+	add_child(_scooter)
+
+	_soccer_ball = Node3D.new()
+	_soccer_ball.name = "SoccerBall"
+	_soccer_ball.set_script(load("res://scripts/soccer_ball.gd"))
+	add_child(_soccer_ball)
+
+	# Sparkling outdoor shower mist spray.
+	var drop_mat := StandardMaterial3D.new()
+	drop_mat.albedo_color = Color(0.84, 0.96, 1.0, 0.78)
+	drop_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var drop_mesh := SphereMesh.new()
+	drop_mesh.radius = 0.032
+	drop_mesh.height = 0.064
+	drop_mesh.radial_segments = 6
+	drop_mesh.rings = 4
+	drop_mesh.material = drop_mat
+	_shower_spray = CPUParticles3D.new()
+	_shower_spray.name = "ShowerSpray"
+	_shower_spray.position = Vector3(-18.6, LAWN_Y + 2.28, -10.24)
+	_shower_spray.amount = 34
+	_shower_spray.lifetime = 0.65
+	_shower_spray.emitting = false
+	_shower_spray.mesh = drop_mesh
+	_shower_spray.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_shower_spray.emission_sphere_radius = 0.12
+	_shower_spray.direction = Vector3(0.0, -1.0, 0.0)
+	_shower_spray.spread = 22.0
+	_shower_spray.gravity = Vector3(0.0, -6.5, 0.0)
+	_shower_spray.initial_velocity_min = 1.6
+	_shower_spray.initial_velocity_max = 2.6
+	add_child(_shower_spray)
+
+	# Cheerful golden floating note sparkles above the portable terrace radio.
+	var note_mat := StandardMaterial3D.new()
+	note_mat.albedo_color = Color(1.0, 0.90, 0.42)
+	note_mat.emission_enabled = true
+	note_mat.emission = Color(1.0, 0.86, 0.34)
+	note_mat.emission_energy_multiplier = 1.4
+	var note_mesh := BoxMesh.new()
+	note_mesh.size = Vector3(0.07, 0.07, 0.07)
+	note_mesh.material = note_mat
+	_radio_notes = CPUParticles3D.new()
+	_radio_notes.name = "RadioNotes"
+	_radio_notes.position = Vector3(-26.4, LAWN_Y + 1.56, -1.85)
+	_radio_notes.amount = 8
+	_radio_notes.lifetime = 1.4
+	_radio_notes.emitting = not PoolMusic.is_radio_muted() if PoolMusic.has_method("is_radio_muted") else true
+	_radio_notes.mesh = note_mesh
+	_radio_notes.direction = Vector3(0.0, 1.0, 0.0)
+	_radio_notes.spread = 28.0
+	_radio_notes.gravity = Vector3(0.0, 0.35, 0.0)
+	_radio_notes.initial_velocity_min = 0.45
+	_radio_notes.initial_velocity_max = 0.85
+	add_child(_radio_notes)
 
 
 func get_zone_for_position(pos: Vector3) -> String:
@@ -410,13 +515,13 @@ func _add_gateway_arch(pos: Vector3, width: float, yaw: float) -> void:
 	add_child(root)
 	var half := width * 0.5
 	for side in [-half, half]:
-		_add_solid_box_to(root, Vector3(side, 1.45, 0.0), Vector3(0.24, 2.9, 0.24), _mat_wood_dark, true)
+		_add_solid_box_to(root, Vector3(side, 1.95, 0.0), Vector3(0.24, 3.9, 0.24), _mat_wood_dark, true)
 	var lintel := MeshInstance3D.new()
 	var box := BoxMesh.new()
-	box.size = Vector3(width + 0.7, 0.20, 0.28)
+	box.size = Vector3(width + 0.7, 0.22, 0.28)
 	box.material = _mat_wood_dark
 	lintel.mesh = box
-	lintel.position = Vector3(0.0, 2.88, 0.0)
+	lintel.position = Vector3(0.0, 3.88, 0.0)
 	root.add_child(lintel)
 	for side in [-half * 0.55, half * 0.55]:
 		var bulb := MeshInstance3D.new()
@@ -427,7 +532,7 @@ func _add_gateway_arch(pos: Vector3, width: float, yaw: float) -> void:
 		sp.rings = 6
 		sp.material = _mat_lantern
 		bulb.mesh = sp
-		bulb.position = Vector3(side, 2.66, 0.0)
+		bulb.position = Vector3(side, 3.64, 0.0)
 		bulb.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(bulb)
 

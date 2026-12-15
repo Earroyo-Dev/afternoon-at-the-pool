@@ -8,6 +8,7 @@ signal diving_board_splashed
 signal board_flipped
 signal climbed_to_deck
 signal lounger_rested
+signal scooter_mounted
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -15,6 +16,8 @@ const UNDERWATER_SPEED := 2.6
 const UNDERWATER_SPRINT_SPEED := 3.8
 const WALK_SPEED := 3.8
 const JOG_SPEED := 6.0
+const SCOOTER_SPEED := 9.8
+const SCOOTER_BOOST_SPEED := 12.2
 const LAND_GRAVITY := 18.0
 const JUMP_VELOCITY := 6.6
 const VERTICAL_SPEED := 2.0
@@ -51,6 +54,8 @@ enum Locomotion {
 	LADDER_CLIMB,
 	WALKING,
 	LOUNGER_REST,
+	BENCH_SIT,
+	RIDING_SCOOTER,
 	JUMPING_IN,
 	DIVING_BOARD,
 }
@@ -87,6 +92,10 @@ var _target_yaw := 0.0
 var _lounger_stand_pos := Vector3.ZERO
 var _lounger_yaw := 0.0
 var _lounger_elapsed := 0.0
+var _scooter_ref: Node3D
+var _scooter_steer := 0.0
+var _holding_lemonade := false
+var _lemonade_prop: Node3D
 
 var _jump_vel := Vector3.ZERO
 var _jump_splashed := false
@@ -131,8 +140,54 @@ func _ready() -> void:
 	_land_shape.radius = 0.30
 	_land_shape.height = 1.56
 	_set_land_collider(false)
+	_build_lemonade_prop()
 	GameSettings.changed.connect(_apply_swimmer_style)
 	_apply_swimmer_style()
+
+
+func _build_lemonade_prop() -> void:
+	_lemonade_prop = Node3D.new()
+	_lemonade_prop.name = "LemonadeCup"
+	_lemonade_prop.position = Vector3(0.08, 0.04, -0.36)
+	_lemonade_prop.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	_lemonade_prop.visible = false
+	_right_shoulder.add_child(_lemonade_prop)
+
+	var cup_mat := StandardMaterial3D.new()
+	cup_mat.albedo_color = Color(0.99, 0.86, 0.22)
+	cup_mat.roughness = 0.25
+	var cup_mesh := CylinderMesh.new()
+	cup_mesh.top_radius = 0.058
+	cup_mesh.bottom_radius = 0.044
+	cup_mesh.height = 0.16
+	cup_mesh.radial_segments = 10
+	cup_mesh.material = cup_mat
+	var cup := MeshInstance3D.new()
+	cup.mesh = cup_mesh
+	_lemonade_prop.add_child(cup)
+
+	var straw_mat := StandardMaterial3D.new()
+	straw_mat.albedo_color = Color(0.96, 0.26, 0.24)
+	var straw_mesh := CylinderMesh.new()
+	straw_mesh.top_radius = 0.01
+	straw_mesh.bottom_radius = 0.01
+	straw_mesh.height = 0.12
+	straw_mesh.material = straw_mat
+	var straw := MeshInstance3D.new()
+	straw.mesh = straw_mesh
+	straw.position = Vector3(0.015, 0.10, 0.0)
+	straw.rotation_degrees.z = -14.0
+	_lemonade_prop.add_child(straw)
+
+
+func set_holding_lemonade(holding: bool) -> void:
+	_holding_lemonade = holding
+	if _lemonade_prop:
+		_lemonade_prop.visible = holding
+
+
+func is_holding_lemonade() -> bool:
+	return _holding_lemonade
 
 
 func _set_land_collider(on_land: bool) -> void:
@@ -176,7 +231,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.LADDER_CLIMB:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.LADDER_CLIMB:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -187,6 +242,14 @@ func is_walking_on_deck() -> bool:
 
 func is_resting_on_lounger() -> bool:
 	return _locomotion == Locomotion.LOUNGER_REST
+
+
+func is_sitting_on_bench() -> bool:
+	return _locomotion == Locomotion.BENCH_SIT
+
+
+func is_riding_scooter() -> bool:
+	return _locomotion == Locomotion.RIDING_SCOOTER
 
 
 func is_diving_from_board() -> bool:
@@ -216,7 +279,7 @@ func is_busy_in_transition() -> bool:
 
 
 func is_sprinting() -> bool:
-	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING) and Input.is_action_pressed("sprint")
+	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER) and Input.is_action_pressed("sprint")
 
 
 func can_vault_pool_edge() -> bool:
@@ -303,9 +366,69 @@ func stand_up_from_lounger() -> void:
 	_set_land_collider(true)
 
 
+func start_bench_sit(seat_pos: Vector3, face_yaw: float, stand_pos: Vector3) -> void:
+	if _locomotion != Locomotion.WALKING:
+		return
+	_set_land_collider(false)
+	_locomotion = Locomotion.BENCH_SIT
+	_lounger_yaw = face_yaw
+	_lounger_stand_pos = stand_pos
+	_lounger_elapsed = 0.0
+	global_position = seat_pos
+	velocity = Vector3.ZERO
+	_model.rotation = Vector3(deg_to_rad(86.0), face_yaw, 0.0)
+	_left_hip.rotation_degrees = Vector3(-76.0, -4.0, 0.0)
+	_right_hip.rotation_degrees = Vector3(-76.0, 4.0, 0.0)
+	_left_shoulder.rotation_degrees = Vector3(-164.0, -18.0, 0.0)
+	_right_shoulder.rotation_degrees = Vector3(-124.0 if _holding_lemonade else -164.0, 18.0, 0.0)
+
+
+func stand_up_from_bench() -> void:
+	if _locomotion != Locomotion.BENCH_SIT:
+		return
+	_locomotion = Locomotion.WALKING
+	global_position = _lounger_stand_pos
+	_walk_yaw = _lounger_yaw
+	_model.rotation = Vector3(deg_to_rad(90.0), _walk_yaw, 0.0)
+	velocity = Vector3.ZERO
+	_coyote_time = 0.12
+	_set_land_collider(true)
+
+
+func mount_scooter(scooter: Node3D) -> bool:
+	if _locomotion != Locomotion.WALKING or scooter == null:
+		return false
+	set_holding_lemonade(false)
+	_scooter_ref = scooter
+	if _scooter_ref.has_method("set_ridden"):
+		_scooter_ref.set_ridden(true)
+	_locomotion = Locomotion.RIDING_SCOOTER
+	_walk_yaw = scooter.rotation.y
+	_scooter_steer = 0.0
+	global_position = Vector3(scooter.global_position.x, scooter.global_position.y + STAND_CENTER_OFFSET + 0.14, scooter.global_position.z)
+	velocity = Vector3.ZERO
+	_coyote_time = 0.12
+	_set_land_collider(true)
+	scooter_mounted.emit()
+	return true
+
+
+func dismount_scooter() -> void:
+	if _locomotion != Locomotion.RIDING_SCOOTER:
+		return
+	if _scooter_ref and is_instance_valid(_scooter_ref) and _scooter_ref.has_method("set_ridden"):
+		_scooter_ref.set_ridden(false)
+	var side_offset := Vector3(1.05, 0.0, 0.0).rotated(Vector3.UP, _walk_yaw)
+	global_position += side_offset
+	_scooter_ref = null
+	_locomotion = Locomotion.WALKING
+	velocity = Vector3(velocity.x * 0.25, 0.0, velocity.z * 0.25)
+
+
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
+	set_holding_lemonade(false)
 	_set_land_collider(false)
 	_locomotion = Locomotion.JUMPING_IN
 	_jump_splashed = false
@@ -344,6 +467,10 @@ func _physics_process(delta: float) -> void:
 			_step_walking(delta)
 		Locomotion.LOUNGER_REST:
 			_step_lounger_rest(delta)
+		Locomotion.BENCH_SIT:
+			_step_bench_sit(delta)
+		Locomotion.RIDING_SCOOTER:
+			_step_riding_scooter(delta)
 		Locomotion.JUMPING_IN:
 			_step_jumping_in(delta)
 		Locomotion.DIVING_BOARD:
@@ -449,6 +576,7 @@ func _step_walking(delta: float) -> void:
 	# Falling or jumping into the pool basin splashes cleanly back into swimming.
 	var over_basin := absf(global_position.x) < BASIN_EDGE_X and absf(global_position.z) < BASIN_EDGE_Z
 	if over_basin and global_position.y <= Water.LEVEL + 0.55:
+		set_holding_lemonade(false)
 		_set_land_collider(false)
 		_locomotion = Locomotion.SWIMMING
 		global_position.y = minf(global_position.y, float_height())
@@ -479,7 +607,87 @@ func _step_walking(delta: float) -> void:
 		_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, stride * 24.0, anim_blend)
 		_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -stride * 24.0, anim_blend)
 		_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-172.0 - stride * 22.0, -20.0, 0.0), anim_blend)
-		_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-172.0 + stride * 22.0, 20.0, 0.0), anim_blend)
+		var right_arm_target := Vector3(-118.0, 14.0, 0.0) if _holding_lemonade else Vector3(-172.0 + stride * 22.0, 20.0, 0.0)
+		_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(right_arm_target, anim_blend)
+
+
+func _step_bench_sit(delta: float) -> void:
+	_lounger_elapsed += delta
+	_idle_phase = fmod(_idle_phase + delta * 1.4, TAU)
+	_model.rotation = Vector3(deg_to_rad(86.0 + sin(_idle_phase) * 0.8), _lounger_yaw, 0.0)
+	if not controls_enabled or _lounger_elapsed < 0.25:
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input.length_squared() > 0.05 or Input.is_action_just_pressed("rise"):
+		stand_up_from_bench()
+
+
+func _step_riding_scooter(delta: float) -> void:
+	if _scooter_ref == null or not is_instance_valid(_scooter_ref):
+		_locomotion = Locomotion.WALKING
+		return
+	if not _land_collider_active:
+		_set_land_collider(true)
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if controls_enabled else Vector2.ZERO
+	var yaw: float = camera_rig.yaw if camera_rig else 0.0
+	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+	var target_speed := SCOOTER_BOOST_SPEED if is_sprinting() else SCOOTER_SPEED
+	var grounded := is_on_floor()
+	if grounded:
+		_coyote_time = 0.10
+	else:
+		_coyote_time = maxf(0.0, _coyote_time - delta)
+
+	var accel := 8.5 if grounded else 3.5
+	var blend := 1.0 - exp(-accel * delta)
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * target_speed, blend)
+	var vy := velocity.y
+	if controls_enabled and Input.is_action_just_pressed("rise") and (grounded or _coyote_time > 0.0):
+		vy = JUMP_VELOCITY * 0.94
+		_coyote_time = 0.0
+	elif grounded and vy < 0.0:
+		vy = -0.2
+	else:
+		vy = maxf(vy - LAND_GRAVITY * delta, -22.0)
+
+	velocity = Vector3(horizontal.x, vy, horizontal.z)
+	move_and_slide()
+
+	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
+	global_position.z = clampf(global_position.z, WORLD_LIMIT_NORTH_Z, WORLD_LIMIT_SOUTH_Z)
+	if global_position.z > SHORELINE_Z and absf(global_position.x) > PIER_HALF_WIDTH:
+		global_position.z = SHORELINE_Z
+
+	# Prevent driving into the pool basin — stop neatly at the pool rim.
+	if absf(global_position.x) < BASIN_EDGE_X + 0.45 and absf(global_position.z) < BASIN_EDGE_Z + 0.45:
+		if absf(global_position.x) / (BASIN_EDGE_X + 0.45) > absf(global_position.z) / (BASIN_EDGE_Z + 0.45):
+			global_position.x = signf(global_position.x) * (BASIN_EDGE_X + 0.45)
+			velocity.x = 0.0
+		else:
+			global_position.z = signf(global_position.z) * (BASIN_EDGE_Z + 0.45)
+			velocity.z = 0.0
+
+	var move_speed := Vector2(velocity.x, velocity.z).length()
+	var prev_yaw := _walk_yaw
+	if move_speed > 0.25:
+		var desired_yaw := atan2(-velocity.x, -velocity.z)
+		_walk_yaw = lerp_angle(_walk_yaw, desired_yaw, 1.0 - exp(-9.0 * delta))
+	var yaw_delta := wrapf(_walk_yaw - prev_yaw, -PI, PI)
+	_scooter_steer = lerpf(_scooter_steer, clampf(yaw_delta * 16.0, -1.0, 1.0), 1.0 - exp(-10.0 * delta))
+
+	var anim_blend := 1.0 - exp(-12.0 * delta)
+	_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(82.0), anim_blend)
+	_model.rotation.y = _walk_yaw
+	_model.rotation.z = lerpf(_model.rotation.z, clampf(-_scooter_steer * 0.16, -0.22, 0.22), anim_blend)
+	_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, 8.0, anim_blend)
+	_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -8.0, anim_blend)
+	# Both arms reach forward to grip the scooter handlebars.
+	_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-124.0, -14.0, 0.0), anim_blend)
+	_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-124.0, 14.0, 0.0), anim_blend)
+
+	var feet_pos := Vector3(global_position.x, global_position.y - STAND_CENTER_OFFSET, global_position.z)
+	if _scooter_ref.has_method("sync_with_rider"):
+		_scooter_ref.sync_with_rider(feet_pos, _walk_yaw, move_speed, _scooter_steer, delta)
 
 
 func _step_lounger_rest(delta: float) -> void:

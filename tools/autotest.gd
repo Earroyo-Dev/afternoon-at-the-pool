@@ -315,6 +315,40 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	await _shot("05b3_resort_bar")
+	_main.interact_lemonade()
+	_main.interact_shower()
+	_main.interact_radio()
+	if not _swimmer.is_holding_lemonade() or not resort.is_shower_on() or not PoolMusic.is_radio_muted():
+		push_error("Expected resort bar lemonade, outdoor shower, and pool radio interactions to trigger cleanly.")
+		_ambience.quit_game(1)
+		return
+	_main.interact_radio()
+	_main.interact_shower()
+	var soccer: Node = resort.get_soccer_ball()
+	soccer.trigger_goal()
+	if soccer.get_goals() < 1:
+		push_error("Expected beach soccer goal to score cleanly.")
+		_ambience.quit_game(1)
+		return
+	var scooter: Node3D = resort.get_scooter()
+	_swimmer.global_position = Vector3(2.0, 1.48, 23.2)
+	if not _swimmer.mount_scooter(scooter):
+		push_error("Expected swimmer to mount the beach cruiser scooter.")
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = PI
+	_rig.pitch = -0.20
+	Input.action_press("move_forward")
+	await _wait(0.85)
+	Input.action_release("move_forward")
+	_rig.yaw = PI * 0.84
+	await _wait(0.12)
+	await _shot("05b5_resort_scooter")
+	if not _swimmer.is_riding_scooter() or _swimmer.global_position.z < 26.5:
+		push_error("Expected beach cruiser scooter to ride south along the boardwalk, got z=%.2f" % _swimmer.global_position.z)
+		_ambience.quit_game(1)
+		return
+	_swimmer.dismount_scooter()
 	_swimmer.global_position = Vector3(0.0, 1.85, 58.0)
 	_swimmer.velocity = Vector3.ZERO
 	_rig.yaw = PI * 0.92
@@ -730,21 +764,21 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	var unlocked_mems := SaveGame.get_unlocked_memories()
-	if unlocked_mems.size() < 6:
-		push_error("Expected at least 6 Summer Memories unlocked during full playthrough, got %d (%s)" % [unlocked_mems.size(), ", ".join(unlocked_mems)])
+	if unlocked_mems.size() < 9:
+		push_error("Expected at least 9 Summer Memories unlocked during full playthrough, got %d (%s)" % [unlocked_mems.size(), ", ".join(unlocked_mems)])
 		_ambience.quit_game(1)
 		return
 	await _tap_action("journal")
 	var journal_end := _main.get_node("PauseMenu/JournalOverlay")
 	journal_end.show_memories_tab()
 	await _wait(0.1)
-	if not journal_end.is_showing_memories() or journal_end.get_entry_count() != 7:
-		push_error("Expected Pool Journal Memories tab to display all 7 memories cleanly.")
+	if not journal_end.is_showing_memories() or journal_end.get_entry_count() != 10:
+		push_error("Expected Pool Journal Memories tab to display all 10 memories cleanly.")
 		_ambience.quit_game(1)
 		return
 	await _shot("09e_journal_memories")
 	await _tap_action("journal")
-	print("AUTOTEST memories unlocked=%d/7 epilogue_ok=true" % unlocked_mems.size())
+	print("AUTOTEST memories unlocked=%d/10 epilogue_ok=true" % unlocked_mems.size())
 	_encounter_complete.open()
 
 	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [
