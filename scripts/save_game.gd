@@ -13,6 +13,7 @@ const AUTOTEST_PATH := "user://autotest_save.cfg"
 const SAVE_VERSION := 1
 const DEFAULT_STATE := "looking"
 const VALID_STATES: PackedStringArray = ["looking", "carrying", "returned"]
+const VALID_PAINTS: PackedStringArray = ["mint", "coral", "pineapple", "neon"]
 
 var _save_path := PATH
 var _isolated := false
@@ -20,8 +21,14 @@ var _encounters: Dictionary[String, String] = {}
 var _resort_quests: Dictionary[String, String] = {}
 var _memories: Dictionary[String, bool] = {}
 var _caught_fish: Dictionary[String, bool] = {}
+var _collected_shells: Dictionary[String, bool] = {}
+var _shop_unlocked: Dictionary[String, bool] = {}
 var _best_scooter_time := 0.0
 var _soccer_goals := 0
+var _shell_balance := 0
+var _hat_equipped := false
+var _sunglasses_equipped := false
+var _scooter_paint := "mint"
 var _pending_load_mode: LoadMode = LoadMode.NEW
 
 
@@ -46,8 +53,14 @@ func load_save() -> void:
 	_resort_quests.clear()
 	_memories.clear()
 	_caught_fish.clear()
+	_collected_shells.clear()
+	_shop_unlocked.clear()
 	_best_scooter_time = 0.0
 	_soccer_goals = 0
+	_shell_balance = 0
+	_hat_equipped = false
+	_sunglasses_equipped = false
+	_scooter_paint = "mint"
 	if not FileAccess.file_exists(_save_path):
 		return
 
@@ -96,6 +109,30 @@ func load_save() -> void:
 			if caught is bool and bool(caught):
 				_caught_fish[key] = true
 
+	if config.has_section("shells"):
+		var raw_bal: Variant = config.get_value("shells", "balance", 0)
+		if raw_bal is int and int(raw_bal) >= 0:
+			_shell_balance = int(raw_bal)
+		for key: String in config.get_section_keys("shells"):
+			if key == "balance":
+				continue
+			var picked: Variant = config.get_value("shells", key, false)
+			if picked is bool and bool(picked):
+				_collected_shells[key] = true
+
+	if config.has_section("shop"):
+		_hat_equipped = bool(config.get_value("shop", "hat_equipped", false))
+		_sunglasses_equipped = bool(config.get_value("shop", "sunglasses_equipped", false))
+		var raw_paint: Variant = config.get_value("shop", "scooter_paint", "mint")
+		if raw_paint is String and VALID_PAINTS.has(raw_paint):
+			_scooter_paint = raw_paint
+		for key: String in config.get_section_keys("shop"):
+			if key in ["hat_equipped", "sunglasses_equipped", "scooter_paint"]:
+				continue
+			var unl: Variant = config.get_value("shop", key, false)
+			if unl is bool and bool(unl):
+				_shop_unlocked[key] = true
+
 
 func has_save() -> bool:
 	for state: String in _encounters.values():
@@ -105,6 +142,8 @@ func has_save() -> bool:
 		if state != DEFAULT_STATE:
 			return true
 	if _best_scooter_time > 0.0 or _soccer_goals > 0 or not _caught_fish.is_empty():
+		return true
+	if _shell_balance > 0 or not _collected_shells.is_empty() or not _shop_unlocked.is_empty():
 		return true
 	return not _memories.is_empty()
 
@@ -180,6 +219,94 @@ func get_caught_fish() -> PackedStringArray:
 	return list
 
 
+func get_shells() -> int:
+	return _shell_balance
+
+
+func add_shells(amount: int) -> int:
+	if amount <= 0:
+		return _shell_balance
+	_shell_balance += amount
+	_write_save()
+	changed.emit()
+	return _shell_balance
+
+
+func is_shell_collected(shell_id: StringName) -> bool:
+	return bool(_collected_shells.get(String(shell_id), false))
+
+
+func collect_shell_pickup(shell_id: StringName, value: int = 1) -> bool:
+	var key := String(shell_id).strip_edges()
+	if key.is_empty() or bool(_collected_shells.get(key, false)):
+		return false
+	_collected_shells[key] = true
+	_shell_balance += maxi(1, value)
+	_write_save()
+	changed.emit()
+	return true
+
+
+func is_shop_unlocked(item_id: StringName) -> bool:
+	var key := String(item_id)
+	if key == "scooter_mint":
+		return true
+	return bool(_shop_unlocked.get(key, false))
+
+
+func buy_shop_item(item_id: StringName, cost: int) -> bool:
+	var key := String(item_id).strip_edges()
+	if key.is_empty() or is_shop_unlocked(item_id):
+		return false
+	if _shell_balance < cost:
+		return false
+	_shell_balance -= maxi(0, cost)
+	_shop_unlocked[key] = true
+	_write_save()
+	changed.emit()
+	return true
+
+
+func is_hat_equipped() -> bool:
+	return _hat_equipped and is_shop_unlocked(&"sun_hat")
+
+
+func set_hat_equipped(enabled: bool) -> void:
+	if enabled and not is_shop_unlocked(&"sun_hat"):
+		return
+	_hat_equipped = enabled
+	_write_save()
+	changed.emit()
+
+
+func is_sunglasses_equipped() -> bool:
+	return _sunglasses_equipped and is_shop_unlocked(&"sunglasses")
+
+
+func set_sunglasses_equipped(enabled: bool) -> void:
+	if enabled and not is_shop_unlocked(&"sunglasses"):
+		return
+	_sunglasses_equipped = enabled
+	_write_save()
+	changed.emit()
+
+
+func get_scooter_paint() -> String:
+	if VALID_PAINTS.has(_scooter_paint) and is_shop_unlocked(StringName("scooter_" + _scooter_paint)):
+		return _scooter_paint
+	return "mint"
+
+
+func set_scooter_paint(paint_id: String) -> void:
+	if not VALID_PAINTS.has(paint_id):
+		return
+	if not is_shop_unlocked(StringName("scooter_" + paint_id)):
+		return
+	_scooter_paint = paint_id
+	_write_save()
+	changed.emit()
+
+
 func get_encounter_state(encounter_id: StringName) -> String:
 	var key := String(encounter_id)
 	if _encounters.has(key):
@@ -243,8 +370,14 @@ func clear_save() -> void:
 	_resort_quests.clear()
 	_memories.clear()
 	_caught_fish.clear()
+	_collected_shells.clear()
+	_shop_unlocked.clear()
 	_best_scooter_time = 0.0
 	_soccer_goals = 0
+	_shell_balance = 0
+	_hat_equipped = false
+	_sunglasses_equipped = false
+	_scooter_paint = "mint"
 	_remove_save_file()
 	if had_data:
 		changed.emit()
@@ -281,6 +414,18 @@ func _write_save() -> void:
 	for key: String in _caught_fish:
 		if _caught_fish[key]:
 			config.set_value("fish", key, true)
+	if _shell_balance > 0 or not _collected_shells.is_empty():
+		config.set_value("shells", "balance", _shell_balance)
+		for key: String in _collected_shells:
+			if _collected_shells[key]:
+				config.set_value("shells", key, true)
+	if not _shop_unlocked.is_empty() or _hat_equipped or _sunglasses_equipped or _scooter_paint != "mint":
+		config.set_value("shop", "hat_equipped", _hat_equipped)
+		config.set_value("shop", "sunglasses_equipped", _sunglasses_equipped)
+		config.set_value("shop", "scooter_paint", _scooter_paint)
+		for key: String in _shop_unlocked:
+			if _shop_unlocked[key]:
+				config.set_value("shop", key, true)
 	if config.save(_save_path) != OK:
 		push_warning("Could not save progress to %s." % _save_path)
 

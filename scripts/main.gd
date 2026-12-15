@@ -32,6 +32,9 @@ const FISHING_START_PROMPT := "Press E / X to fish from the pier"
 const FISHING_WAIT_PROMPT := "Waiting for a nibble... (E or move to stop)"
 const FISHING_BITE_DISCOVERY := "A tropical fish is tugging on the line!"
 const FISHING_BITE_PROMPT := "Press E / Space to reel in!"
+const SHOP_PROMPT := "Press E / X to browse Surf & Shell Kiosk"
+const FLAMINGO_MOUNT_PROMPT := "Press E / X to ride the pink flamingo float"
+const FLAMINGO_DISMOUNT_PROMPT := "Press E / X to get off flamingo float"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -71,6 +74,7 @@ const MEMORIES := [
 	{"id": &"resort_helper", "title": "Resort friend", "description": "Help Mateo, Sofía, and Capitán Leo recover their lost resort treasures."},
 	{"id": &"scooter_champion", "title": "Scooter time-trial racer", "description": "Finish the 6-gate scooter checkpoint circuit around the resort."},
 	{"id": &"master_angler", "title": "Pier angler", "description": "Catch a tropical reef fish from the Sunset Pier."},
+	{"id": &"flamingo_cruise", "title": "Flamingo captain", "description": "Unlock and ride the giant pink flamingo float on the ocean."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -99,12 +103,14 @@ var _pier_fishing: Node
 @onready var _discovery_label: Label = $HUD/DiscoveryLabel
 @onready var _prompt_label: Label = $HUD/PromptLabel
 @onready var _progress_label: Label = $HUD/ProgressLabel
+@onready var _shells_label: Label = $HUD/ShellsLabel
 @onready var _carrying_label: Label = $HUD/CarryingLabel
 @onready var _encounter_complete: Control = $HUD/EncounterComplete
 @onready var _pickup_audio: AudioStreamPlayer = $EncounterAudio/Pickup
 @onready var _return_audio: AudioStreamPlayer = $EncounterAudio/Return
 @onready var _complete_audio: AudioStreamPlayer = $EncounterAudio/Complete
 @onready var _pause_menu: CanvasLayer = $PauseMenu
+@onready var _shop_overlay: CanvasLayer = $ShopOverlay
 
 
 func _ready() -> void:
@@ -128,6 +134,9 @@ func _ready() -> void:
 	_swimmer.board_flipped.connect(_unlock_memory.bind(&"board_flip"))
 	_swimmer.scooter_mounted.connect(_unlock_memory.bind(&"scooter_ride"))
 	_swimmer.ocean_paddled.connect(_unlock_memory.bind(&"ocean_paddle"))
+	_swimmer.flamingo_ridden.connect(_unlock_memory.bind(&"flamingo_cruise"))
+	_shop_overlay.item_purchased.connect(_on_shop_item_purchased)
+	SaveGame.changed.connect(_refresh_shells_label)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
@@ -141,6 +150,10 @@ func _ready() -> void:
 	_resort_world = _pool_environment.get_node_or_null("PoolsideProps/ResortWorld")
 	if _resort_world and _resort_world.has_method("get_resort_quests"):
 		_resort_quests = _resort_world.get_resort_quests()
+	if _resort_world and _resort_world.has_method("get_shell_pickups"):
+		for sh: Node in _resort_world.get_shell_pickups():
+			if sh.has_signal("shell_picked_up"):
+				sh.shell_picked_up.connect(_on_shell_picked_up)
 	if _resort_world and _resort_world.has_method("get_soccer_ball"):
 		var soccer: Node = _resort_world.get_soccer_ball()
 		if soccer and soccer.has_signal("soccer_goal_scored"):
@@ -161,6 +174,7 @@ func _ready() -> void:
 	_apply_hud_preferences()
 	_refresh_carrying_label()
 	_refresh_progress_label()
+	_refresh_shells_label()
 	if "--autotest" in OS.get_cmdline_user_args():
 		add_child(load("res://tools/autotest.gd").new())
 	else:
@@ -267,6 +281,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
+		if _swimmer.has_method("is_riding_flamingo") and bool(_swimmer.is_riding_flamingo()):
+			_swimmer.dismount_flamingo_float()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 		if _can_use_diving_board():
 			_swimmer.start_diving_board_jump()
 			_was_at_board_surface = false
@@ -288,6 +307,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_near_paddleboard():
 			_swimmer.mount_paddleboard(_resort_world.get_paddleboard())
 			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_flamingo_float():
+			_swimmer.mount_flamingo_float(_resort_world.get_flamingo_float())
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_shop():
+			_shop_overlay.open_shop()
 			get_viewport().set_input_as_handled()
 			return
 		if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
@@ -476,6 +504,12 @@ func _restore_saved_state() -> void:
 			soccer.set_goals(SaveGame.get_soccer_goals())
 	if _resort_world and _resort_world.has_method("update_soccer_scoreboard"):
 		_resort_world.update_soccer_scoreboard(SaveGame.get_soccer_goals())
+	if _resort_world and _resort_world.has_method("get_shell_pickups"):
+		for sh: Node in _resort_world.get_shell_pickups():
+			if SaveGame.is_shell_collected(sh.shell_id):
+				sh.restore_collected()
+	if _resort_world and _resort_world.has_method("refresh_shop_unlocks"):
+		_resort_world.refresh_shop_unlocks()
 	for enc in _encounters:
 		var item: LostItem = enc["item"]
 		var owner: PoolsideOwner = enc["owner"]
@@ -579,6 +613,7 @@ func _return_resort_item(rq: Dictionary) -> void:
 	var r_npc: Node = rq["npc"]
 	rq["state"] = State.RETURNED
 	SaveGame.set_resort_quest_state(rq["id"], "returned")
+	SaveGame.add_shells(5)
 	r_npc.show_item_returned()
 	_refresh_carrying_label()
 	_play_encounter_cue(_return_audio, &"resort_return")
@@ -612,16 +647,24 @@ func _refresh_progress_label() -> void:
 	_progress_label.visible = true
 
 
+func _refresh_shells_label() -> void:
+	if _shells_label:
+		_shells_label.text = Locale.fmt("Shells: %d", [SaveGame.get_shells()])
+
+
 func _apply_hud_preferences() -> void:
 	var s := GameSettings.text_scale
 	_discovery_label.add_theme_font_size_override("font_size", roundi(26.0 * s))
 	_prompt_label.add_theme_font_size_override("font_size", roundi(20.0 * s))
 	_progress_label.add_theme_font_size_override("font_size", roundi(20.0 * s))
+	if _shells_label:
+		_shells_label.add_theme_font_size_override("font_size", roundi(18.0 * s))
 	_carrying_label.add_theme_font_size_override("font_size", roundi(20.0 * s))
 	_controls_label.add_theme_font_size_override("font_size", roundi(16.0 * s))
 	_controls_label.text = Locale.t(CONTROLS_HINT)
 	_refresh_carrying_label()
 	_refresh_progress_label()
+	_refresh_shells_label()
 	_refresh_active_hud()
 
 
@@ -694,6 +737,10 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
 		_prompt_label.text = Locale.t(PADDLE_DISMOUNT_PROMPT)
 		return
+	if _swimmer.has_method("is_riding_flamingo") and bool(_swimmer.is_riding_flamingo()):
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(FLAMINGO_DISMOUNT_PROMPT)
+		return
 	if _can_use_diving_board():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(DIVING_BOARD_PROMPT)
@@ -709,6 +756,14 @@ func _refresh_active_hud() -> void:
 	if _is_near_paddleboard():
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
 		_prompt_label.text = Locale.t(PADDLE_MOUNT_PROMPT)
+		return
+	if _is_near_flamingo_float():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(FLAMINGO_MOUNT_PROMPT)
+		return
+	if _is_near_shop():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(SHOP_PROMPT)
 		return
 	if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
@@ -767,9 +822,10 @@ func _on_hoop_goal_scored(total_goals: int) -> void:
 
 func _on_soccer_goal_scored(total_goals: int) -> void:
 	SaveGame.unlock_memory(&"beach_soccer")
+	SaveGame.add_shells(2)
 	if _resort_world and _resort_world.has_method("update_soccer_scoreboard"):
 		_resort_world.update_soccer_scoreboard(total_goals)
-	show_toast(Locale.fmt("GOAL! Beach soccer: %d", [total_goals]))
+	show_toast(Locale.fmt("GOAL! Beach soccer: %d (+2 shells)", [total_goals]))
 
 
 func start_scooter_time_trial() -> void:
@@ -792,8 +848,9 @@ func _on_race_gate_passed(_gate_num: int, _total_gates: int) -> void:
 
 func _on_race_finished(elapsed_seconds: float, is_new_record: bool) -> void:
 	_unlock_memory(&"scooter_champion")
+	SaveGame.add_shells(3)
 	_play_encounter_cue(_return_audio, &"race_finish")
-	var msg := "New Scooter Record! %.2fs" if is_new_record else "Scooter Race finished: %.2fs"
+	var msg := "New Scooter Record! %.2fs (+3 shells)" if is_new_record else "Scooter Race finished: %.2fs (+3 shells)"
 	show_toast(Locale.fmt(msg, [elapsed_seconds]), 3.2)
 
 
@@ -804,10 +861,20 @@ func _on_fishing_bite_ready() -> void:
 
 func _on_fish_caught(_fish_id: StringName, fish_name: String, is_new_species: bool) -> void:
 	_unlock_memory(&"master_angler")
+	SaveGame.add_shells(2)
 	_play_encounter_cue(_return_audio, &"fish_caught")
-	var tmpl := "Caught %s! (New species!)" if is_new_species else "Caught %s!"
+	var tmpl := "Caught %s! (New species! +2 shells)" if is_new_species else "Caught %s! (+2 shells)"
 	show_toast(Locale.fmt(tmpl, [Locale.t(fish_name)]), 3.0)
 	_refresh_active_hud()
+
+
+func _on_shell_picked_up(_shell_id: StringName) -> void:
+	_play_encounter_cue(_pickup_audio, &"shell_pickup")
+	show_toast(Locale.fmt("+1 Sea Shell (Total: %d)", [SaveGame.get_shells()]), 1.6)
+
+
+func _on_shop_item_purchased(_item_id: StringName) -> void:
+	_play_encounter_cue(_return_audio, &"shop_buy")
 
 
 func interact_lemonade() -> void:
@@ -911,6 +978,22 @@ func _is_near_fishing_stand() -> bool:
 	return _pier_fishing.is_player_near_stand(_swimmer)
 
 
+func _is_near_shop() -> bool:
+	if not _swimmer.is_walking_on_deck() or _resort_world == null or not _resort_world.has_method("get_shop_anchor"):
+		return false
+	var a: Vector3 = _resort_world.get_shop_anchor()
+	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.45
+
+
+func _is_near_flamingo_float() -> bool:
+	if (not _swimmer.is_walking_on_deck() and not _swimmer.is_at_surface()) or _resort_world == null or not _resort_world.has_method("get_flamingo_float"):
+		return false
+	var fl: Node3D = _resort_world.get_flamingo_float()
+	if fl == null or not fl.visible:
+		return false
+	return Vector2(_swimmer.global_position.x - fl.global_position.x, _swimmer.global_position.z - fl.global_position.z).length() <= 2.75
+
+
 func _nearby_lounger() -> Dictionary:
 	if not _swimmer.is_walking_on_deck():
 		return {}
@@ -991,6 +1074,8 @@ func _non_quest_prompt_key() -> String:
 		return RACE_START_PROMPT if (_is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active())) else SCOOTER_DISMOUNT_PROMPT
 	if _swimmer.has_method("is_riding_paddleboard") and bool(_swimmer.is_riding_paddleboard()):
 		return PADDLE_DISMOUNT_PROMPT
+	if _swimmer.has_method("is_riding_flamingo") and bool(_swimmer.is_riding_flamingo()):
+		return FLAMINGO_DISMOUNT_PROMPT
 	if _can_use_diving_board():
 		return DIVING_BOARD_PROMPT
 	if not _nearby_ladder().is_empty():
@@ -999,6 +1084,10 @@ func _non_quest_prompt_key() -> String:
 		return PIER_LADDER_PROMPT
 	if _is_near_paddleboard():
 		return PADDLE_MOUNT_PROMPT
+	if _is_near_flamingo_float():
+		return FLAMINGO_MOUNT_PROMPT
+	if _is_near_shop():
+		return SHOP_PROMPT
 	if _is_near_race_starter() and (_scooter_race == null or not _scooter_race.is_active()):
 		return RACE_START_PROMPT
 	if _is_near_fishing_stand():

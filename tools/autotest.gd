@@ -480,6 +480,39 @@ func _run() -> void:
 	print("AUTOTEST minigames race_best=%.2fs soccer_goals=%d fish=%d" % [
 		SaveGame.get_best_scooter_time(), SaveGame.get_soccer_goals(), SaveGame.get_caught_fish().size()
 	])
+	# 2b1d. Collect sea shells, shop at Surf & Shell Kiosk (Sun Hat, Sunglasses, Coral Scooter, Flamingo Float), and cruise on the Flamingo!
+	_swimmer.global_position = Vector3(-2.1, 1.40, 26.5)
+	await _wait(0.15)
+	SaveGame.add_shells(10)
+	var shop := _main.get_node("ShopOverlay")
+	shop.open_shop()
+	await _wait(0.10)
+	await _shot("05b11_surf_shop")
+	if not shop.purchase_or_toggle(&"sun_hat") or not shop.purchase_or_toggle(&"sunglasses") or not shop.purchase_or_toggle(&"scooter_coral") or not shop.purchase_or_toggle(&"flamingo_float"):
+		push_error("Expected Surf & Shell Kiosk purchases to succeed with earned shells (balance=%d)." % SaveGame.get_shells())
+		_ambience.quit_game(1)
+		return
+	shop.close_shop()
+	var flamingo: Node3D = resort.get_flamingo_float()
+	if not _swimmer.has_hat_visible() or not _swimmer.has_sunglasses_visible() or SaveGame.get_scooter_paint() != "coral" or not flamingo.visible:
+		push_error("Expected purchased Sun Hat, Sunglasses, Coral Scooter paint, and Flamingo Float to equip & appear immediately.")
+		_ambience.quit_game(1)
+		return
+	if not _swimmer.mount_flamingo_float(flamingo):
+		push_error("Expected swimmer to mount the Giant Pink Flamingo Float in the ocean.")
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = PI * 0.15
+	_rig.pitch = -0.18
+	Input.action_press("move_back")
+	await _wait(0.60)
+	Input.action_release("move_back")
+	await _shot("05b12_flamingo_float")
+	_swimmer.dismount_flamingo_float()
+	_swimmer._locomotion = _swimmer.Locomotion.WALKING
+	_swimmer._set_land_collider(true)
+	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
+	print("AUTOTEST shop_and_flamingo=ok shells=%d paint=%s" % [SaveGame.get_shells(), SaveGame.get_scooter_paint()])
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))

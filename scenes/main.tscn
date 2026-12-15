@@ -12,6 +12,7 @@
 
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="6_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/encounter_complete.tscn" id="7_complete"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_overlay.tscn" id="15_shop"]
 [ext_resource type="AudioStream" path="res://assets/audio/pickup_chime.wav" id="8_pickup"]
 [ext_resource type="AudioStream" path="res://assets/audio/return_chime.wav" id="9_return"]
 [ext_resource type="AudioStream" path="res://assets/audio/encounter_complete.wav" id="10_complete"]
@@ -132,6 +133,18 @@ theme_override_font_sizes/font_size = 20
 text = "Returned: 0 / 2"
 vertical_alignment = 1
 
+[node name="ShellsLabel" type="Label" parent="HUD"]
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 280.0
+offset_bottom = 86.0
+theme_override_colors/font_color = Color(1, 0.90, 0.56, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.85)
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 18
+text = "Shells: 0"
+vertical_alignment = 1
+
 [node name="CarryingLabel" type="Label" parent="HUD"]
 visible = false
 anchors_preset = 1
@@ -172,3 +185,5 @@ volume_db = -6.0
 bus = &"Effects"
 
 [node name="PauseMenu" parent="." instance=ExtResource("6_pause")]
+
+[node name="ShopOverlay" parent="." instance=ExtResource("15_shop")]

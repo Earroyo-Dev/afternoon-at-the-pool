@@ -10,6 +10,7 @@ signal climbed_to_deck
 signal lounger_rested
 signal scooter_mounted
 signal ocean_paddled
+signal flamingo_ridden
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -21,6 +22,8 @@ const SCOOTER_SPEED := 9.8
 const SCOOTER_BOOST_SPEED := 12.2
 const PADDLE_SPEED := 5.6
 const PADDLE_SPRINT_SPEED := 8.2
+const FLAMINGO_SPEED := 4.8
+const FLAMINGO_SPRINT_SPEED := 6.8
 const LAND_GRAVITY := 18.0
 const JUMP_VELOCITY := 6.6
 const VERTICAL_SPEED := 2.0
@@ -61,6 +64,7 @@ enum Locomotion {
 	BENCH_SIT,
 	RIDING_SCOOTER,
 	RIDING_PADDLEBOARD,
+	RIDING_FLAMINGO,
 	JUMPING_IN,
 	DIVING_BOARD,
 }
@@ -100,8 +104,11 @@ var _lounger_elapsed := 0.0
 var _scooter_ref: Node3D
 var _scooter_steer := 0.0
 var _paddleboard_ref: Node3D
+var _flamingo_ref: Node3D
 var _paddle_phase := 0.0
 var _paddle_prop: Node3D
+var _sun_hat_prop: Node3D
+var _sunglasses_prop: Node3D
 var _holding_lemonade := false
 var _lemonade_prop: Node3D
 
@@ -150,8 +157,11 @@ func _ready() -> void:
 	_set_land_collider(false)
 	_build_lemonade_prop()
 	_build_paddle_prop()
+	_build_head_accessories()
 	GameSettings.changed.connect(_apply_swimmer_style)
+	SaveGame.changed.connect(_apply_accessories)
 	_apply_swimmer_style()
+	_apply_accessories()
 
 
 func _build_lemonade_prop() -> void:
@@ -232,6 +242,100 @@ func _build_paddle_prop() -> void:
 	_paddle_prop.add_child(blade)
 
 
+func _build_head_accessories() -> void:
+	# Remember Model/Head local axes: -Z is crown (UP when upright), -Y is face (FORWARD when upright)!
+	_sun_hat_prop = Node3D.new()
+	_sun_hat_prop.name = "StrawSunHat"
+	_sun_hat_prop.position = Vector3(0.0, 0.0, -0.095)
+	_sun_hat_prop.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	_sun_hat_prop.visible = false
+	_head.add_child(_sun_hat_prop)
+
+	var straw_mat := StandardMaterial3D.new()
+	straw_mat.albedo_color = Color(0.94, 0.82, 0.52)
+	straw_mat.roughness = 0.76
+	var ribbon_mat := StandardMaterial3D.new()
+	ribbon_mat.albedo_color = Color(0.96, 0.40, 0.34)
+	ribbon_mat.roughness = 0.50
+
+	var brim := CylinderMesh.new()
+	brim.top_radius = 0.28
+	brim.bottom_radius = 0.29
+	brim.height = 0.022
+	brim.radial_segments = 16
+	brim.material = straw_mat
+	var brim_inst := MeshInstance3D.new()
+	brim_inst.mesh = brim
+	_sun_hat_prop.add_child(brim_inst)
+
+	var crown := CylinderMesh.new()
+	crown.top_radius = 0.132
+	crown.bottom_radius = 0.148
+	crown.height = 0.105
+	crown.radial_segments = 14
+	crown.material = straw_mat
+	var crown_inst := MeshInstance3D.new()
+	crown_inst.mesh = crown
+	crown_inst.position = Vector3(0.0, 0.055, 0.0)
+	_sun_hat_prop.add_child(crown_inst)
+
+	var ribbon := CylinderMesh.new()
+	ribbon.top_radius = 0.150
+	ribbon.bottom_radius = 0.152
+	ribbon.height = 0.026
+	ribbon.radial_segments = 14
+	ribbon.material = ribbon_mat
+	var rib_inst := MeshInstance3D.new()
+	rib_inst.mesh = ribbon
+	rib_inst.position = Vector3(0.0, 0.024, 0.0)
+	_sun_hat_prop.add_child(rib_inst)
+
+	_sunglasses_prop = Node3D.new()
+	_sunglasses_prop.name = "RetroSunglasses"
+	_sunglasses_prop.position = Vector3(0.0, -0.122, -0.022)
+	_sunglasses_prop.visible = false
+	_head.add_child(_sunglasses_prop)
+
+	var frame_mat := StandardMaterial3D.new()
+	frame_mat.albedo_color = Color(0.10, 0.11, 0.14)
+	frame_mat.roughness = 0.20
+	var lens_mat := StandardMaterial3D.new()
+	lens_mat.albedo_color = Color(0.06, 0.14, 0.22)
+	lens_mat.roughness = 0.08
+	lens_mat.metallic = 0.65
+
+	var bridge := BoxMesh.new()
+	bridge.size = Vector3(0.20, 0.02, 0.018)
+	bridge.material = frame_mat
+	var br_inst := MeshInstance3D.new()
+	br_inst.mesh = bridge
+	_sunglasses_prop.add_child(br_inst)
+
+	var lens_box := BoxMesh.new()
+	lens_box.size = Vector3(0.072, 0.024, 0.048)
+	lens_box.material = lens_mat
+	for sx in [-0.054, 0.054]:
+		var l_inst := MeshInstance3D.new()
+		l_inst.mesh = lens_box
+		l_inst.position = Vector3(sx, -0.004, 0.004)
+		_sunglasses_prop.add_child(l_inst)
+
+
+func _apply_accessories() -> void:
+	if _sun_hat_prop:
+		_sun_hat_prop.visible = SaveGame.is_hat_equipped()
+	if _sunglasses_prop:
+		_sunglasses_prop.visible = SaveGame.is_sunglasses_equipped()
+
+
+func has_hat_visible() -> bool:
+	return _sun_hat_prop != null and _sun_hat_prop.visible
+
+
+func has_sunglasses_visible() -> bool:
+	return _sunglasses_prop != null and _sunglasses_prop.visible
+
+
 func _set_land_collider(on_land: bool) -> void:
 	_land_collider_active = on_land
 	if _collider == null:
@@ -273,7 +377,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.LADDER_CLIMB:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.LADDER_CLIMB:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -296,6 +400,10 @@ func is_riding_scooter() -> bool:
 
 func is_riding_paddleboard() -> bool:
 	return _locomotion == Locomotion.RIDING_PADDLEBOARD
+
+
+func is_riding_flamingo() -> bool:
+	return _locomotion == Locomotion.RIDING_FLAMINGO
 
 
 func is_diving_from_board() -> bool:
@@ -325,7 +433,7 @@ func is_busy_in_transition() -> bool:
 
 
 func is_sprinting() -> bool:
-	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD) and Input.is_action_pressed("sprint")
+	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO) and Input.is_action_pressed("sprint")
 
 
 func can_vault_pool_edge() -> bool:
@@ -522,6 +630,44 @@ func dismount_paddleboard() -> void:
 		_set_land_collider(false)
 
 
+func mount_flamingo_float(flamingo: Node3D) -> bool:
+	if (_locomotion != Locomotion.WALKING and _locomotion != Locomotion.SWIMMING) or flamingo == null or not flamingo.visible:
+		return false
+	set_holding_lemonade(false)
+	_set_land_collider(false)
+	_flamingo_ref = flamingo
+	if _flamingo_ref.has_method("set_ridden"):
+		_flamingo_ref.set_ridden(true)
+	_locomotion = Locomotion.RIDING_FLAMINGO
+	_walk_yaw = flamingo.rotation.y
+	_scooter_steer = 0.0
+	global_position = Vector3(flamingo.global_position.x, Water.LEVEL + 0.42, flamingo.global_position.z)
+	velocity = Vector3.ZERO
+	flamingo_ridden.emit()
+	return true
+
+
+func dismount_flamingo_float() -> void:
+	if _locomotion != Locomotion.RIDING_FLAMINGO:
+		return
+	if _flamingo_ref and is_instance_valid(_flamingo_ref) and _flamingo_ref.has_method("set_ridden"):
+		_flamingo_ref.set_ridden(false)
+	var fpos := _flamingo_ref.global_position if (_flamingo_ref and is_instance_valid(_flamingo_ref)) else global_position
+	_flamingo_ref = null
+	if fpos.z <= 54.4 and absf(fpos.x) > PIER_HALF_WIDTH + 0.35:
+		global_position = Vector3(clampf(fpos.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.5)
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	else:
+		var side := Vector3(1.15, 0.0, 0.0).rotated(Vector3.UP, _walk_yaw)
+		global_position = Vector3(clampf(fpos.x + side.x, -WORLD_LIMIT_X, WORLD_LIMIT_X), float_height(), clampf(fpos.z + side.z, 52.8, WORLD_LIMIT_SOUTH_Z))
+		_locomotion = Locomotion.SWIMMING
+		velocity = Vector3.ZERO
+		_set_land_collider(false)
+
+
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
@@ -570,6 +716,8 @@ func _physics_process(delta: float) -> void:
 			_step_riding_scooter(delta)
 		Locomotion.RIDING_PADDLEBOARD:
 			_step_riding_paddleboard(delta)
+		Locomotion.RIDING_FLAMINGO:
+			_step_riding_flamingo(delta)
 		Locomotion.JUMPING_IN:
 			_step_jumping_in(delta)
 		Locomotion.DIVING_BOARD:
@@ -853,6 +1001,47 @@ func _step_riding_paddleboard(delta: float) -> void:
 	if _paddleboard_ref.has_method("sync_with_rider"):
 		_paddleboard_ref.sync_with_rider(feet_pos, _walk_yaw, move_speed, _scooter_steer, delta)
 	global_position.y = _paddleboard_ref.global_position.y + STAND_CENTER_OFFSET + 0.03
+
+
+func _step_riding_flamingo(delta: float) -> void:
+	if _flamingo_ref == null or not is_instance_valid(_flamingo_ref):
+		_locomotion = Locomotion.SWIMMING
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if controls_enabled else Vector2.ZERO
+	var yaw: float = camera_rig.yaw if camera_rig else 0.0
+	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+	var target_speed := FLAMINGO_SPRINT_SPEED if is_sprinting() else FLAMINGO_SPEED
+	var blend := 1.0 - exp(-4.8 * delta)
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * target_speed, blend)
+	velocity = Vector3(horizontal.x, 0.0, horizontal.z)
+	global_position += velocity * delta
+
+	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X + 1.8, WORLD_LIMIT_X - 1.8)
+	global_position.z = clampf(global_position.z, 53.0, WORLD_LIMIT_SOUTH_Z - 1.5)
+	if absf(global_position.x) < PIER_HALF_WIDTH + 0.95 and global_position.z < 70.6:
+		global_position.x = (PIER_HALF_WIDTH + 0.95) * (1.0 if global_position.x >= 0.0 else -1.0)
+		velocity.x = 0.0
+
+	var move_speed := Vector2(velocity.x, velocity.z).length()
+	var prev_yaw := _walk_yaw
+	if move_speed > 0.18:
+		var desired_yaw := atan2(-velocity.x, -velocity.z)
+		_walk_yaw = lerp_angle(_walk_yaw, desired_yaw, 1.0 - exp(-6.8 * delta))
+	var yaw_delta := wrapf(_walk_yaw - prev_yaw, -PI, PI)
+	_scooter_steer = lerpf(_scooter_steer, clampf(yaw_delta * 12.0, -1.0, 1.0), 1.0 - exp(-8.0 * delta))
+
+	var anim_blend := 1.0 - exp(-10.0 * delta)
+	_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(78.0), anim_blend)
+	_model.rotation.y = _walk_yaw
+	_model.rotation.z = lerpf(_model.rotation.z, clampf(-_scooter_steer * 0.12, -0.15, 0.15), anim_blend)
+	_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, -72.0, anim_blend)
+	_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -72.0, anim_blend)
+	_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-126.0, -34.0, 0.0), anim_blend)
+	_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-126.0, 34.0, 0.0), anim_blend)
+
+	if _flamingo_ref.has_method("sync_with_rider"):
+		_flamingo_ref.sync_with_rider(global_position, _walk_yaw, move_speed, _scooter_steer, delta)
+	global_position.y = _flamingo_ref.global_position.y + 0.44
 
 
 func _step_lounger_rest(delta: float) -> void:
