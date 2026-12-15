@@ -39,3 +39,7 @@ window/stretch/mode="canvas_items"
 
 3d_physics/layer_1="world"
 3d_physics/layer_2="swimmer"
+
+[rendering]
+
+renderer/rendering_method.web="gl_compatibility"

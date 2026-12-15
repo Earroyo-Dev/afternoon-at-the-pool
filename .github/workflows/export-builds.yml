@@ -1,0 +1,52 @@
+name: Export Cross-Platform Builds
+
+on:
+  workflow_dispatch:
+
+jobs:
+  export:
+    name: Export Linux, Windows, and Web builds
+    runs-on: ubuntu-latest
+    env:
+      GODOT_VERSION: 4.7.2-stable
+      TEMPLATE_DIR_VERSION: 4.7.2.stable
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Godot ${{ env.GODOT_VERSION }} and export templates
+        run: |
+          mkdir -p ~/.local/godot-ci ~/.local/share/godot/export_templates/${TEMPLATE_DIR_VERSION}
+          curl -fsSL -o /tmp/godot.zip \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/.local/godot-ci
+          chmod +x ~/.local/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64
+          rm -f /tmp/godot.zip
+
+          curl -fsSL -o /tmp/templates.tpz \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+          unzip -q /tmp/templates.tpz -d /tmp/templates_unpack
+          mv /tmp/templates_unpack/templates/* ~/.local/share/godot/export_templates/${TEMPLATE_DIR_VERSION}/
+          rm -rf /tmp/templates.tpz /tmp/templates_unpack
+
+      - name: Import project and export Linux, Windows, and Web builds
+        run: |
+          GODOT=~/.local/godot-ci/Godot_v${GODOT_VERSION}_linux.x86_64
+          mkdir -p build/linux build/windows build/web dist
+          "$GODOT" --headless --path . --import
+          "$GODOT" --headless --path . --export-release "Linux" build/linux/afternoon-at-the-pool.x86_64
+          "$GODOT" --headless --path . --export-release "Windows Desktop" build/windows/afternoon-at-the-pool.exe
+          "$GODOT" --headless --path . --export-release "Web" build/web/index.html
+
+          cp README.md LICENSE LICENSE-ASSETS.md CREDITS.md build/windows/
+          (cd build/windows && zip -q -r ../../dist/afternoon-at-the-pool-windows-x86_64.zip .)
+          (cd build/web && zip -q -r ../../dist/afternoon-at-the-pool-web-html5.zip .)
+
+      - name: Upload cross-platform artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: afternoon-at-the-pool-cross-platform
+          path: |
+            dist/afternoon-at-the-pool-windows-x86_64.zip
+            dist/afternoon-at-the-pool-web-html5.zip

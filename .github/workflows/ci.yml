@@ -52,7 +52,18 @@ jobs:
           if errors:
               print("\n".join(errors), file=sys.stderr)
               sys.exit(1)
-          print(f"Checked {len(files)} project/scene/resource files: all res:// references valid.")
+
+          # Verify GitHub Pages landing page local image links resolve inside docs/.
+          index_html = root / "docs" / "index.html"
+          if index_html.exists():
+              html_text = index_html.read_text(encoding="utf-8")
+              for img in re.findall(r'src="(screenshots/[^"]+)"', html_text):
+                  if not (root / "docs" / img).exists():
+                      errors.append(f"Missing image referenced in docs/index.html: docs/{img}")
+          if errors:
+              print("\n".join(errors), file=sys.stderr)
+              sys.exit(1)
+          print(f"Checked {len(files)} project/scene/resource files and docs/index.html: all references valid.")
           PY
 
       - name: Cache Godot ${{ env.GODOT_VERSION }}

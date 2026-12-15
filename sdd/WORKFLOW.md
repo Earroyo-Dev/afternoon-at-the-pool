@@ -30,6 +30,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-022` | Night Swim, time-of-day selector, underwater lamps, stars, fireflies, and swimmer outfit colors | [`sdd/specs/night-swim-and-customization.spec.md`](specs/night-swim-and-customization.spec.md) | [Night Swim & Swimmer Customization](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/22) | `shipped` |
 | `FEAT-023` | Squeaky rubber duck, floating beach-ball goal hoop, dry deck footsteps, and splash rings | [`sdd/specs/pool-toys-footsteps-and-rings.spec.md`](specs/pool-toys-footsteps-and-rings.spec.md) | [Pool Toys, Footsteps & Splash Rings](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/23) | `shipped` |
 | `FEAT-024` | Sunset epilogue dialogues and Summer Memories tab in Pool Journal | [`sdd/specs/epilogue-and-memories.spec.md`](specs/epilogue-and-memories.spec.md) | [Sunset Epilogue & Summer Memories](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/24) | `shipped` |
+| `FEAT-025` | Cross-platform export presets (Windows & Web) and bilingual GitHub Pages landing site | [`sdd/specs/cross-platform-and-web-showcase.spec.md`](specs/cross-platform-and-web-showcase.spec.md) | [Cross-Platform & Web Showcase](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/25) | `shipped` |
 
 ## When to use SDD
 
