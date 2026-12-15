@@ -42,6 +42,7 @@ var _fairy_lights: Node
 var _sky_clouds: Node
 var _night_details: Node
 var _garden_life: Node
+var _resort_world: Node
 
 @onready var _sun: DirectionalLight3D = $"../Sun"
 @onready var _world_env: WorldEnvironment = $"../WorldEnvironment"
@@ -138,6 +139,7 @@ func _cache_props() -> void:
 	_sky_clouds = props.get_node_or_null("SkyClouds")
 	_night_details = props.get_node_or_null("NightDetails")
 	_garden_life = props.get_node_or_null("GardenLife")
+	_resort_world = props.get_node_or_null("ResortWorld")
 
 
 func _apply(t: float, n: float, update_sky: bool) -> void:
@@ -157,11 +159,13 @@ func _apply(t: float, n: float, update_sky: bool) -> void:
 	if _tiles_material:
 		_tiles_material.set_shader_parameter("caustic_color", CAUSTIC_START.lerp(CAUSTIC_GOLDEN, s).lerp(CAUSTIC_NIGHT, ns))
 
-	if _fairy_lights == null or _sky_clouds == null or _night_details == null or _garden_life == null:
+	if _fairy_lights == null or _sky_clouds == null or _night_details == null or _garden_life == null or _resort_world == null:
 		_cache_props()
 	var evening := maxf(smoothstep(0.55, 1.0, t), ns)
 	if _fairy_lights and _fairy_lights.has_method("set_evening_intensity"):
 		_fairy_lights.set_evening_intensity(evening)
+	if _resort_world and _resort_world.has_method("set_evening_intensity"):
+		_resort_world.set_evening_intensity(evening)
 	if _sky_clouds and _sky_clouds.has_method("set_golden_progress"):
 		_sky_clouds.set_golden_progress(s, ns)
 	if _night_details and _night_details.has_method("set_night_intensity"):

@@ -303,6 +303,29 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	print("AUTOTEST land_jump ok y=%.2f" % _swimmer.global_position.y)
+	var resort := _main.get_node("PoolEnvironment/PoolsideProps/ResortWorld")
+	# Explore the Sunset Terrace Bar and Ocean Sunset Pier in the open resort world.
+	_swimmer.global_position = Vector3(-22.2, 1.45, -3.0)
+	_swimmer.velocity = Vector3.ZERO
+	_rig.yaw = PI * 0.45
+	_rig.pitch = -0.16
+	await _wait(0.35)
+	if resort.get_zone_for_position(_swimmer.global_position) != "Sunset Terrace Bar" or not _swimmer.is_on_floor():
+		push_error("Expected swimmer grounded in Sunset Terrace Bar, got zone=%s on_floor=%s" % [resort.get_zone_for_position(_swimmer.global_position), _swimmer.is_on_floor()])
+		_ambience.quit_game(1)
+		return
+	await _shot("05b3_resort_bar")
+	_swimmer.global_position = Vector3(0.0, 1.85, 58.0)
+	_swimmer.velocity = Vector3.ZERO
+	_rig.yaw = PI * 0.92
+	_rig.pitch = -0.18
+	await _wait(0.35)
+	if resort.get_zone_for_position(_swimmer.global_position) != "Ocean Sunset Pier" or not _swimmer.is_on_floor():
+		push_error("Expected swimmer grounded on Ocean Sunset Pier, got zone=%s on_floor=%s" % [resort.get_zone_for_position(_swimmer.global_position), _swimmer.is_on_floor()])
+		_ambience.quit_game(1)
+		return
+	await _shot("05b4_resort_pier")
+	print("AUTOTEST resort_world bar_and_pier=ok pier_y=%.2f" % _swimmer.global_position.y)
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))

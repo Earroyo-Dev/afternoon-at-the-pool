@@ -61,6 +61,8 @@ var _was_at_board_surface := false
 var _last_deck_prompt_key := ""
 var _toast_remaining := 0.0
 var _toast_text := ""
+var _current_zone := "Pool Courtyard"
+var _resort_world: Node
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -110,6 +112,7 @@ func _ready() -> void:
 	var duck := _pool_environment.get_node_or_null("PoolsideProps/RubberDuck")
 	if duck and duck.has_signal("duck_squeaked"):
 		duck.duck_squeaked.connect(_unlock_memory.bind(&"duck_squeak"))
+	_resort_world = _pool_environment.get_node_or_null("PoolsideProps/ResortWorld")
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -134,6 +137,12 @@ func _process(delta: float) -> void:
 	if deck_prompt_key != _last_deck_prompt_key:
 		_last_deck_prompt_key = deck_prompt_key
 		_refresh_active_hud()
+	if _resort_world and _resort_world.has_method("get_zone_for_position"):
+		var zone := String(_resort_world.get_zone_for_position(_swimmer.global_position))
+		if zone != _current_zone:
+			_current_zone = zone
+			if zone != "Pool Courtyard":
+				show_toast(Locale.t(zone), 2.2)
 	if _toast_remaining > 0.0:
 		_toast_remaining = maxf(0.0, _toast_remaining - delta)
 		if _toast_remaining == 0.0:
