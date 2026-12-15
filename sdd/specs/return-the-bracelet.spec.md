@@ -4,7 +4,7 @@
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
 **Status**: shipped
-**GitHub**: [First Playable milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1)
+**GitHub**: [First Playable milestone](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/1)
 **Proposal**: [`sdd/proposals/dialogue.brainstorm.md`](../proposals/dialogue.brainstorm.md) (Option B — custom `.tres` resources)
 **Verified against**: commit a011381
 **Shipped and tested**: 2026-12-07, integrated build 4b7d1ba

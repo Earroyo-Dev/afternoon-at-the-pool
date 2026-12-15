@@ -4,7 +4,7 @@
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
 **Status**: shipped
-**GitHub**: [Ubuntu Launcher milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2)
+**GitHub**: [Ubuntu Launcher milestone](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/2)
 **Verified against**: commit fa0648b
 **Shipped and tested**: 2026-12-07, integrated build dc202c4
 
@@ -242,7 +242,7 @@ System utilities present: /usr/bin/desktop-file-validate, /usr/bin/update-deskto
 
 ## 8. Open questions
 
-- [x] Milestone creation — *Owner: Emmanuel*: Approved and created the [Ubuntu Launcher milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/2) (milestone #2).
+- [x] Milestone creation — *Owner: Emmanuel*: Approved and created the [Ubuntu Launcher milestone](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/2) (milestone #2).
 - [x] Export templates download — *Owner: Emmanuel*: Authorized downloading and installing the official Godot `4.7.2.stable` export templates into `~/.local/share/godot/export_templates/4.7.2.stable/`.
 - [x] Uninstalling user settings — *Owner: Emmanuel*: Approved keeping `user://settings.cfg` intact on `--uninstall`.
 

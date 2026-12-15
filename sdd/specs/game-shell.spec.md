@@ -4,7 +4,7 @@
 **Date**: 2026-12-06
 **Author**: Emmanuel Arroyo
 **Status**: shipped
-**GitHub**: [First Playable milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1)
+**GitHub**: [First Playable milestone](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/1)
 **Design baseline**: commit c21aafd
 **Shipped and tested**: 2026-12-06, integrated build bfab23f
 

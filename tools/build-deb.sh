@@ -91,7 +91,7 @@ Architecture: amd64
 Installed-Size: ${INSTALLED_SIZE}
 Depends: libc6, libstdc++6, libvulkan1 | libgl1
 Maintainer: Emmanuel Arroyo <emmanuel@afternoon-at-the-pool.local>
-Homepage: https://github.com/Emmanuel-man/afternoon-at-the-pool
+Homepage: https://github.com/Earroyo-Dev/afternoon-at-the-pool
 Description: Cozy third-person pool exploration game for Ubuntu
  Dive into a sunlit backyard pool, spot glinting lost treasures on the pool
  floor, and return them to the swimmers waiting around the deck.

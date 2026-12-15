@@ -9,7 +9,7 @@ Larger features follow the method in [sdd/WORKFLOW.md](sdd/WORKFLOW.md): a spec 
 ## Making changes
 
 - Write player-facing text, code identifiers, comments, documentation, and commit messages in English.
-- Use the current issue's acceptance criteria to decide what belongs in a change. The [First Playable milestone](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1) describes the full encounter across issues.
+- Use the current issue's acceptance criteria to decide what belongs in a change. The [First Playable milestone](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/1) describes the full encounter across issues.
 - Follow the README's [rights and credits guidance](README.md#rights-and-credits) when introducing third-party assets.
 
 ## Checking gameplay

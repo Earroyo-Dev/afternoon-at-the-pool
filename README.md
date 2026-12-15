@@ -30,7 +30,7 @@
 - **3D Coastal Surf, Soaring Seagulls & Live Day/Night Cycle:** Spatial 3D rolling ocean waves grow louder as you approach the shore alongside 6 soaring coastal seagulls, while Settings → **Time of day** adds **`Live Cycle`** (*Ciclo vivo*) alongside `Auto / Midday / Sunset / Night` for a continuous real-time summer day-and-night loop.
 - **Five Poolside Swimmers, Lost Treasures, 15 Summer Memories & Photo Mode:** Recover the **blue fish bracelet**, **red swimming goggles**, **brass locker key**, **silver starfish**, and **painted seashell**, unlock **15 Summer Memories**, pick from 6 swimsuit palettes, capture clean PNGs in **Photo mode**, and switch live between **English / Español**.
 
-All 33 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Milestones [#1](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/1)–[#33](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/33).
+All 33 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Milestones [#1](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/1)–[#33](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/33).
 
 ## Controls
 
@@ -49,7 +49,7 @@ All 33 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Miles
 
 ### From a `.deb` package
 
-Download `afternoon-at-the-pool_3.0.0_amd64.deb` from [Releases](https://github.com/Emmanuel-man/afternoon-at-the-pool/releases) and install it with:
+Download `afternoon-at-the-pool_3.0.0_amd64.deb` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases) and install it with:
 
 ```bash
 sudo apt install ./afternoon-at-the-pool_3.0.0_amd64.deb
@@ -57,11 +57,11 @@ sudo apt install ./afternoon-at-the-pool_3.0.0_amd64.deb
 
 ### From a `.tar.gz` archive (no `sudo` required)
 
-Download `afternoon-at-the-pool-v3.0.0-ubuntu-x86_64.tar.gz` from [Releases](https://github.com/Emmanuel-man/afternoon-at-the-pool/releases), extract it, and run `./tools/install-desktop.sh` (no Godot installation or `sudo` required). Then open **Afternoon at the Pool** from the Ubuntu applications menu (`Super` key).
+Download `afternoon-at-the-pool-v3.0.0-ubuntu-x86_64.tar.gz` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases), extract it, and run `./tools/install-desktop.sh` (no Godot installation or `sudo` required). Then open **Afternoon at the Pool** from the Ubuntu applications menu (`Super` key).
 
 ### Portable Linux & Windows (itch.io ready)
 
-Download `afternoon-at-the-pool-v3.0.0-itch-linux-x86_64.zip` or `afternoon-at-the-pool-v3.0.0-windows-x86_64.zip` from [Releases](https://github.com/Emmanuel-man/afternoon-at-the-pool/releases). Ready-to-use store copy for itch.io lives in [`docs/itch-release-notes.md`](docs/itch-release-notes.md).
+Download `afternoon-at-the-pool-v3.0.0-itch-linux-x86_64.zip` or `afternoon-at-the-pool-v3.0.0-windows-x86_64.zip` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases). Ready-to-use store copy for itch.io lives in [`docs/itch-release-notes.md`](docs/itch-release-notes.md).
 
 ### Running or installing from source
 

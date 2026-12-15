@@ -4,7 +4,7 @@
 **Date**: 2026-12-07
 **Author**: Emmanuel Arroyo
 **Status**: shipped
-**GitHub**: [Pool Audio milestone #3](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/3)
+**GitHub**: [Pool Audio milestone #3](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/3)
 **Verified against**: commit ae26bb1
 **Shipped and tested**: 2026-12-07, integrated build e701786
 
