@@ -1,4 +1,4 @@
-# itch.io Store Page & Launch Kit — Afternoon at the Pool `v1.0.0`
+# itch.io Store Page & Launch Kit — Afternoon at the Pool `v1.1.0`
 
 Use this file to publish **Afternoon at the Pool** on itch.io with zero extra formatting work.
 
@@ -24,10 +24,10 @@ Spend a slow, sunlit afternoon in a backyard swimming pool.
 As you float across the water, something glints on the tiled floor below. Dive down, swim between floating pool toys and animated underwater caustics, and chat with the five swimmers lounging around the edge to find out what they lost.
 
 ### Highlights
-- **Five treasures, zero rush:** Recover a blue fish bracelet, red swimming goggles, a brass locker key, a silver starfish, and a painted seashell (with a cross-pool clue) in any order.
-- **Poolside freedom:** Climb out via either chrome pool ladder to walk or jog around the tile deck, rest on a poolside lounger, leap back into the water from any edge, or climb the diving board and press **Space / A** mid-air for a 360° flip.
-- **From bright midday to golden hour:** Every treasure returned warms the summer sky, drifting clouds, water caustics, courtyard fairy lights, and soft twilight crickets.
-- **Pool Journal & Photo Mode:** Check hints anytime with **Tab / Y**, or pause into **Photo Mode** to frame clean HUD-free sunset shots saved directly to `~/Pictures/Afternoon at the Pool/`.
+- **Five treasures & sunset epilogues:** Recover a blue fish bracelet, red swimming goggles, a brass locker key, a silver starfish, and a painted seashell (with a cross-pool clue) in any order—then chat with everyone again at golden hour for warm epilogue lines.
+- **Poolside freedom & floating toys:** Climb out via either chrome pool ladder to walk or jog around the tile deck, rest on a poolside lounger, leap back into the water with expanding foam splash rings, flip 360° off the diving board (**Space / A**), squeak the floating yellow rubber duck, and score goals with the beach ball in the floating hoop.
+- **Midday, Golden Hour & Night Swim:** Every treasure returned warms the sky, drifting clouds, caustics, fairy lights, and twilight crickets—or pick **Auto / Midday / Sunset / Night** anytime in Settings to swim under glowing underwater pool lamps, stars, and garden fireflies.
+- **Pool Journal, Summer Memories, Custom Swimsuits & Photo Mode:** Switch between **Swimmers** and 7 unlockable **Summer Memories** with **Tab / Y**, pick from 6 swimsuit + cap color palettes, or pause into **Photo Mode** to save clean HUD-free PNG snapshots to `~/Pictures/Afternoon at the Pool/`.
 - **Cozy soundscape:** Underwater muffling, looping lo-fi pool music, splashes, bubbles, springy diving board thrums, vinyl pool toy bounces, and evening crickets.
 - **Built for Linux:** Native `x86_64` Vulkan/Forward+ build tested on Ubuntu with integrated Intel graphics, keyboard + mouse, and gamepad.
 
@@ -45,16 +45,17 @@ As you float across the water, something glints on the tiled floor below. Dive d
 
 ## Upload Assets Checklist
 
-Attach these files from the `v1.0.0` GitHub Release:
-1. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v1.0.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
-2. **Optional Ubuntu package:** `afternoon-at-the-pool_1.0.0_amd64.deb` (native `.deb` installer).
-3. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/title-screen.png`.
-4. **Screenshots & GIF (from `docs/screenshots/`):**
+Attach these files from the `v1.1.0` GitHub Release:
+1. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v1.1.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
+2. **Optional Ubuntu package:** `afternoon-at-the-pool_1.1.0_amd64.deb` (native `.deb` installer).
+3. **Optional Windows / Web builds:** Available from the `Export Cross-Platform Builds` GitHub Actions workflow or `export_presets.cfg` (`Windows Desktop` / `Web`).
+4. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/title-screen.png`.
+5. **Screenshots & GIF (from `docs/screenshots/`):**
    - `gameplay-preview.gif` (featured animated banner)
-   - `title-screen.png`
+   - `pool-toys.png`
+   - `night-swim.png`
    - `deck-walk.png`
    - `lounger-rest.png`
    - `diving-board.png`
+   - `journal-memories.png`
    - `bracelet-returned.png`
-   - `underwater-bracelet.png`
-   - `pool-journal.png`
