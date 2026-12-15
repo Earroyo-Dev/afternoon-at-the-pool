@@ -218,6 +218,53 @@ def generate_evening_crickets() -> list[float]:
     return samples
 
 
+def generate_duck_squeak() -> list[float]:
+    """Cute double-chirp rubber duck squeak."""
+    duration = 0.24
+    count = int(round(duration * SAMPLE_RATE))
+    samples = [0.0] * count
+    phase = 0.0
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        # Soft upbeat chirp rising from 940 Hz to 1480 Hz then dipping slightly.
+        u = t / duration
+        env = math.sin(math.pi * u) ** 1.4
+        freq = 940.0 + 540.0 * math.sin(math.pi * min(1.0, u * 1.15))
+        phase += 2.0 * math.pi * freq / SAMPLE_RATE
+        tone = 0.78 * math.sin(phase) + 0.24 * math.sin(phase * 2.0) + 0.08 * math.sin(phase * 3.0)
+        samples[i] = tone * env
+    return samples
+
+
+def generate_hoop_score() -> list[float]:
+    """Playful sunny triad pop-chime when scoring with the beach ball."""
+    duration = 0.85
+    samples = [0.0] * int(round(duration * SAMPLE_RATE))
+    add_bell_note(samples, 0.00, 587.33, 0.45, 0.72, attack_sec=0.007, decay_rate=6.2)   # D5
+    add_bell_note(samples, 0.08, 739.99, 0.50, 0.78, attack_sec=0.007, decay_rate=5.8)   # F#5
+    add_bell_note(samples, 0.16, 880.00, 0.56, 0.85, attack_sec=0.008, decay_rate=5.0)   # A5
+    add_bell_note(samples, 0.24, 1174.66, 0.60, 0.92, attack_sec=0.009, decay_rate=4.2)  # D6
+    return samples
+
+
+def generate_deck_step() -> list[float]:
+    """Gentle barefoot tap on warm poolside tile."""
+    duration = 0.095
+    count = int(round(duration * SAMPLE_RATE))
+    samples = [0.0] * count
+    # Deterministic lightweight pseudo-noise for soft skin-on-tile texture.
+    seed = 1337
+    for i in range(count):
+        t = i / SAMPLE_RATE
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        noise = (seed / 0x7FFFFFFF) * 2.0 - 1.0
+        attack = min(1.0, t / 0.004)
+        env = attack * math.exp(-t * 48.0)
+        thump = math.sin(2.0 * math.pi * (145.0 - 55.0 * (t / duration)) * t)
+        samples[i] = (0.72 * thump + 0.28 * noise * math.exp(-t * 65.0)) * env
+    return samples
+
+
 def main() -> None:
     write_mono_wav(AUDIO_DIR / "glint_twinkle.wav", generate_glint_twinkle(), target_peak=0.45)
     write_mono_wav(AUDIO_DIR / "pickup_chime.wav", generate_pickup_chime())
@@ -226,6 +273,9 @@ def main() -> None:
     write_mono_wav(AUDIO_DIR / "board_spring.wav", generate_board_spring(), target_peak=0.62)
     write_mono_wav(AUDIO_DIR / "toy_bounce.wav", generate_toy_bounce(), target_peak=0.52)
     write_mono_wav(AUDIO_DIR / "evening_crickets.wav", generate_evening_crickets(), target_peak=0.30)
+    write_mono_wav(AUDIO_DIR / "duck_squeak.wav", generate_duck_squeak(), target_peak=0.50)
+    write_mono_wav(AUDIO_DIR / "hoop_score.wav", generate_hoop_score(), target_peak=0.68)
+    write_mono_wav(AUDIO_DIR / "deck_step.wav", generate_deck_step(), target_peak=0.32)
 
 
 if __name__ == "__main__":

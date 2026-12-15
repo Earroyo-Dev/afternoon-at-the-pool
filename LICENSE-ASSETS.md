@@ -16,8 +16,9 @@ code from creative assets and brand identity:
    (`assets/branding/`), original synthesized encounter and pool audio cues
    (`assets/audio/glint_twinkle.wav`, `assets/audio/pickup_chime.wav`,
    `assets/audio/return_chime.wav`, `assets/audio/encounter_complete.wav`,
-   `assets/audio/board_spring.wav`, `assets/audio/toy_bounce.wav`, and
-   `assets/audio/evening_crickets.wav`),
+   `assets/audio/board_spring.wav`, `assets/audio/toy_bounce.wav`,
+   `assets/audio/evening_crickets.wav`, `assets/audio/duck_squeak.wav`,
+   `assets/audio/hoop_score.wav`, and `assets/audio/deck_step.wav`),
    promotional screenshots (`docs/screenshots/`), character and poolside scene
    compositions (`scenes/`), and authored story and dialogue resources
    (`resources/dialogue/`) are proprietary original works. You may not

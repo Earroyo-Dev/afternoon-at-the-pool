@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-023
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #23 — *Pool Toys, Footsteps & Splash Rings*
 **Verified against**: commit 7c686f1
 

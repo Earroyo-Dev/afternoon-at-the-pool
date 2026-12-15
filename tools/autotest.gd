@@ -288,6 +288,16 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	await _shot("05b1_deck_walk")
+	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
+	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
+	duck.nudge(Vector2(1.2, 0.4))
+	hoop.trigger_score()
+	await _wait(0.12)
+	if duck.get_squeak_count() < 1 or hoop.get_score() < 1:
+		push_error("Expected RubberDuck squeak and PoolHoop goal scoring to trigger cleanly.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST toys duck_squeaks=%d hoop_goals=%d" % [duck.get_squeak_count(), hoop.get_score()])
 	_swimmer.start_lounger_rest(Vector3(-7.95, 0.78, -6.2), PI * 0.5, Vector3(-6.85, 1.38, -6.2))
 	_rig.yaw = -PI * 0.35
 	await _wait(0.35)
