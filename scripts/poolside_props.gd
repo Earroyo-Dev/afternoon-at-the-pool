@@ -30,6 +30,8 @@ func _ready() -> void:
 	_build_loungers_and_umbrellas()
 	_build_pool_float()
 	_build_beach_ball()
+	_build_rubber_duck()
+	_build_pool_hoop()
 	_build_courtyard_fence()
 	_build_fairy_lights()
 	_build_sky_clouds()
@@ -295,6 +297,22 @@ func _build_garden_life() -> void:
 	garden.name = "GardenLife"
 	garden.set_script(load("res://scripts/garden_life.gd"))
 	add_child(garden)
+
+
+func _build_rubber_duck() -> void:
+	var duck := Node3D.new()
+	duck.name = "RubberDuck"
+	duck.set_script(load("res://scripts/rubber_duck.gd"))
+	duck.position = Vector3(-1.5, Water.LEVEL + 0.06, 3.6)
+	add_child(duck)
+
+
+func _build_pool_hoop() -> void:
+	var hoop := Node3D.new()
+	hoop.name = "PoolHoop"
+	hoop.set_script(load("res://scripts/pool_hoop.gd"))
+	hoop.position = Vector3(2.2, Water.LEVEL + 0.03, 10.2)
+	add_child(hoop)
 
 
 func _build_fairy_lights() -> void:

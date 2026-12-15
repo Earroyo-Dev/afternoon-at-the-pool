@@ -42,6 +42,8 @@ var _completion_elapsed := 0.0
 var _near_diving_board := false
 var _was_at_board_surface := false
 var _last_deck_prompt_key := ""
+var _toast_remaining := 0.0
+var _toast_text := ""
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -81,6 +83,9 @@ func _ready() -> void:
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
 	GameSettings.changed.connect(_apply_hud_preferences)
+	var hoop := _pool_environment.get_node_or_null("PoolsideProps/PoolHoop")
+	if hoop and hoop.has_signal("goal_scored"):
+		hoop.goal_scored.connect(_on_hoop_goal_scored)
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -105,6 +110,11 @@ func _process(delta: float) -> void:
 	if deck_prompt_key != _last_deck_prompt_key:
 		_last_deck_prompt_key = deck_prompt_key
 		_refresh_active_hud()
+	if _toast_remaining > 0.0:
+		_toast_remaining = maxf(0.0, _toast_remaining - delta)
+		if _toast_remaining == 0.0:
+			_toast_text = ""
+			_refresh_active_hud()
 	if _completion_pending:
 		_completion_elapsed += delta
 		if _completion_elapsed >= COMPLETION_DELAY:
@@ -375,8 +385,22 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(LOUNGER_PROMPT)
 		return
+	if _toast_remaining > 0.0 and _toast_text != "":
+		_discovery_label.text = _toast_text
+		_prompt_label.text = ""
+		return
 	_discovery_label.text = ""
 	_prompt_label.text = ""
+
+
+func show_toast(message: String, duration: float = 2.4) -> void:
+	_toast_text = message
+	_toast_remaining = duration
+	_refresh_active_hud()
+
+
+func _on_hoop_goal_scored(total_goals: int) -> void:
+	show_toast(Locale.fmt("Nice shot! Goals: %d", [total_goals]))
 
 
 func _can_use_diving_board() -> bool:
