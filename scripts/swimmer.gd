@@ -90,10 +90,15 @@ var _diving_board_mesh: Node3D
 var _board_rest_y := 1.04
 
 @onready var _model: Node3D = $Model
+@onready var _torso: MeshInstance3D = $Model/Torso
+@onready var _head: MeshInstance3D = $Model/Head
 @onready var _left_hip: Node3D = $Model/LeftHip
 @onready var _right_hip: Node3D = $Model/RightHip
 @onready var _left_shoulder: Node3D = $Model/LeftShoulder
 @onready var _right_shoulder: Node3D = $Model/RightShoulder
+
+var _suit_mat: StandardMaterial3D
+var _cap_mat: StandardMaterial3D
 
 
 func _ready() -> void:
@@ -102,6 +107,26 @@ func _ready() -> void:
 		_diving_board_mesh = root.get_node_or_null("PoolEnvironment/Pool/DivingBoard") as Node3D
 		if _diving_board_mesh:
 			_board_rest_y = _diving_board_mesh.position.y
+	_suit_mat = StandardMaterial3D.new()
+	_suit_mat.roughness = 0.6
+	_cap_mat = StandardMaterial3D.new()
+	_cap_mat.roughness = 0.4
+	_torso.material_override = _suit_mat
+	_head.material_override = _cap_mat
+	GameSettings.changed.connect(_apply_swimmer_style)
+	_apply_swimmer_style()
+
+
+func _apply_swimmer_style() -> void:
+	var style: Dictionary = GameSettings.SWIMMER_STYLES.get(GameSettings.swimmer_style, GameSettings.SWIMMER_STYLES["classic"])
+	if _suit_mat:
+		_suit_mat.albedo_color = style["suit"]
+	if _cap_mat:
+		_cap_mat.albedo_color = style["cap"]
+
+
+func get_suit_color() -> Color:
+	return _suit_mat.albedo_color if _suit_mat else Color.WHITE
 
 
 ## Height of the body's center while floating at the surface.

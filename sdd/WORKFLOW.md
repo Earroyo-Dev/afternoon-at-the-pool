@@ -27,6 +27,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-019` | Playable pool ladders, deck walking, and lounger resting | [`sdd/specs/deck-walking-and-ladders.spec.md`](specs/deck-walking-and-ladders.spec.md) | [Deck Walking & Pool Ladders](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/19) | `shipped` |
 | `FEAT-020` | Evening magic, living swimmers, and acrobatic dive (head look-at, sunset fairy lights, clouds, board flip) | [`sdd/specs/evening-magic-and-flip.spec.md`](specs/evening-magic-and-flip.spec.md) | [Evening Magic & Acrobatic Dive](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/20) | `shipped` |
 | `FEAT-021` | Tactile summer audio (diving board spring, inflatable toy bounce, golden-hour evening crickets) | [`sdd/specs/tactile-summer-audio.spec.md`](specs/tactile-summer-audio.spec.md) | [Tactile Summer Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/21) | `shipped` |
+| `FEAT-022` | Night Swim, time-of-day selector, underwater lamps, stars, fireflies, and swimmer outfit colors | [`sdd/specs/night-swim-and-customization.spec.md`](specs/night-swim-and-customization.spec.md) | [Night Swim & Swimmer Customization](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/22) | `shipped` |
 
 ## When to use SDD
 

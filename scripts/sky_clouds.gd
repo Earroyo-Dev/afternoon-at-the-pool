@@ -6,8 +6,10 @@ const WRAP_LIMIT_X := 58.0
 
 const DAY_ALBEDO := Color(0.99, 0.99, 1.0)
 const GOLDEN_ALBEDO := Color(1.0, 0.84, 0.72)
+const NIGHT_ALBEDO := Color(0.18, 0.24, 0.40)
 const DAY_EMISSION := Color(0.92, 0.95, 1.0)
 const GOLDEN_EMISSION := Color(1.0, 0.74, 0.56)
+const NIGHT_EMISSION := Color(0.14, 0.20, 0.36)
 
 var _cloud_mat: StandardMaterial3D
 var _clouds: Array[Dictionary] = []
@@ -27,13 +29,16 @@ func _process(delta: float) -> void:
 			node.position.x = -WRAP_LIMIT_X
 
 
-func set_golden_progress(progress: float) -> void:
+func set_golden_progress(progress: float, night_mix: float = 0.0) -> void:
 	if _cloud_mat == null:
 		return
 	var t := clampf(progress, 0.0, 1.0)
-	_cloud_mat.albedo_color = DAY_ALBEDO.lerp(GOLDEN_ALBEDO, t)
-	_cloud_mat.emission = DAY_EMISSION.lerp(GOLDEN_EMISSION, t)
-	_cloud_mat.emission_energy_multiplier = lerpf(0.24, 0.34, t)
+	var n := clampf(night_mix, 0.0, 1.0)
+	var day_gold_alb := DAY_ALBEDO.lerp(GOLDEN_ALBEDO, t)
+	var day_gold_em := DAY_EMISSION.lerp(GOLDEN_EMISSION, t)
+	_cloud_mat.albedo_color = day_gold_alb.lerp(NIGHT_ALBEDO, n)
+	_cloud_mat.emission = day_gold_em.lerp(NIGHT_EMISSION, n)
+	_cloud_mat.emission_energy_multiplier = lerpf(lerpf(0.24, 0.34, t), 0.14, n)
 
 
 func _build_clouds() -> void:
