@@ -29,6 +29,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-021` | Tactile summer audio (diving board spring, inflatable toy bounce, golden-hour evening crickets) | [`sdd/specs/tactile-summer-audio.spec.md`](specs/tactile-summer-audio.spec.md) | [Tactile Summer Audio](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/21) | `shipped` |
 | `FEAT-022` | Night Swim, time-of-day selector, underwater lamps, stars, fireflies, and swimmer outfit colors | [`sdd/specs/night-swim-and-customization.spec.md`](specs/night-swim-and-customization.spec.md) | [Night Swim & Swimmer Customization](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/22) | `shipped` |
 | `FEAT-023` | Squeaky rubber duck, floating beach-ball goal hoop, dry deck footsteps, and splash rings | [`sdd/specs/pool-toys-footsteps-and-rings.spec.md`](specs/pool-toys-footsteps-and-rings.spec.md) | [Pool Toys, Footsteps & Splash Rings](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/23) | `shipped` |
+| `FEAT-024` | Sunset epilogue dialogues and Summer Memories tab in Pool Journal | [`sdd/specs/epilogue-and-memories.spec.md`](specs/epilogue-and-memories.spec.md) | [Sunset Epilogue & Summer Memories](https://github.com/Emmanuel-man/afternoon-at-the-pool/milestone/24) | `shipped` |
 
 ## When to use SDD
 

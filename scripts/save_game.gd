@@ -17,6 +17,7 @@ const VALID_STATES: PackedStringArray = ["looking", "carrying", "returned"]
 var _save_path := PATH
 var _isolated := false
 var _encounters: Dictionary[String, String] = {}
+var _memories: Dictionary[String, bool] = {}
 var _pending_load_mode: LoadMode = LoadMode.NEW
 
 
@@ -38,6 +39,7 @@ func get_save_path() -> String:
 
 func load_save() -> void:
 	_encounters.clear()
+	_memories.clear()
 	if not FileAccess.file_exists(_save_path):
 		return
 
@@ -51,23 +53,49 @@ func load_save() -> void:
 		push_warning("Unsupported save version in %s; starting fresh." % _save_path)
 		return
 
-	if not config.has_section("encounters"):
-		return
+	if config.has_section("encounters"):
+		for key: String in config.get_section_keys("encounters"):
+			var raw_state: Variant = config.get_value("encounters", key, DEFAULT_STATE)
+			if raw_state is not String or not VALID_STATES.has(raw_state):
+				push_warning("Ignoring invalid encounter state for '%s' in %s." % [key, _save_path])
+				continue
+			if raw_state != DEFAULT_STATE:
+				_encounters[key] = raw_state
 
-	for key: String in config.get_section_keys("encounters"):
-		var raw_state: Variant = config.get_value("encounters", key, DEFAULT_STATE)
-		if raw_state is not String or not VALID_STATES.has(raw_state):
-			push_warning("Ignoring invalid encounter state for '%s' in %s." % [key, _save_path])
-			continue
-		if raw_state != DEFAULT_STATE:
-			_encounters[key] = raw_state
+	if config.has_section("memories"):
+		for key: String in config.get_section_keys("memories"):
+			var unlocked: Variant = config.get_value("memories", key, false)
+			if unlocked is bool and bool(unlocked):
+				_memories[key] = true
 
 
 func has_save() -> bool:
 	for state: String in _encounters.values():
 		if state != DEFAULT_STATE:
 			return true
-	return false
+	return not _memories.is_empty()
+
+
+func has_memory(memory_id: StringName) -> bool:
+	return _memories.get(String(memory_id), false)
+
+
+func unlock_memory(memory_id: StringName) -> bool:
+	var key := String(memory_id).strip_edges()
+	if key.is_empty() or _memories.get(key, false):
+		return false
+	_memories[key] = true
+	_write_save()
+	changed.emit()
+	return true
+
+
+func get_unlocked_memories() -> PackedStringArray:
+	var result: PackedStringArray = []
+	for key: String in _memories:
+		if _memories[key]:
+			result.append(key)
+	return result
 
 
 func get_encounter_state(encounter_id: StringName) -> String:
@@ -103,8 +131,9 @@ func set_encounter_state(encounter_id: StringName, state: String) -> void:
 
 
 func clear_save() -> void:
-	var had_data := not _encounters.is_empty() or FileAccess.file_exists(_save_path)
+	var had_data := not _encounters.is_empty() or not _memories.is_empty() or FileAccess.file_exists(_save_path)
 	_encounters.clear()
+	_memories.clear()
 	_remove_save_file()
 	if had_data:
 		changed.emit()
@@ -129,6 +158,9 @@ func _write_save() -> void:
 	config.set_value("save", "version", SAVE_VERSION)
 	for key: String in _encounters:
 		config.set_value("encounters", key, _encounters[key])
+	for key: String in _memories:
+		if _memories[key]:
+			config.set_value("memories", key, true)
 	if config.save(_save_path) != OK:
 		push_warning("Could not save progress to %s." % _save_path)
 

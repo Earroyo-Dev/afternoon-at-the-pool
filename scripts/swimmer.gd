@@ -5,6 +5,9 @@ extends CharacterBody3D
 
 signal diving_board_launched
 signal diving_board_splashed
+signal board_flipped
+signal climbed_to_deck
+signal lounger_rested
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -172,6 +175,7 @@ func trigger_board_flip() -> bool:
 	_board_flipped = true
 	_board_flipping = true
 	_board_flip_time = 0.0
+	board_flipped.emit()
 	return true
 
 
@@ -209,6 +213,7 @@ func start_lounger_rest(seat_pos: Vector3, lounger_yaw: float, stand_pos: Vector
 	_right_hip.rotation_degrees = Vector3(11.0, 3.0, 0.0)
 	_left_shoulder.rotation_degrees = Vector3(-175.0, -26.0, 0.0)
 	_right_shoulder.rotation_degrees = Vector3(-175.0, 26.0, 0.0)
+	lounger_rested.emit()
 
 
 func stand_up_from_lounger() -> void:
@@ -319,6 +324,7 @@ func _step_ladder_climb(delta: float) -> void:
 		_walk_yaw = _target_yaw
 		_locomotion = Locomotion.WALKING
 		velocity = Vector3.ZERO
+		climbed_to_deck.emit()
 
 
 func _step_walking(delta: float) -> void:

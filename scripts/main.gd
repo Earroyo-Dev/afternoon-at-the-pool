@@ -35,6 +35,22 @@ const SWIMMER_LABELS := {
 	&"starfish_charm": "Swimmer by the northeast ladder",
 	&"painted_shell": "Swimmer by the southeast umbrella",
 }
+const EPILOGUE_LINES := {
+	&"fish_bracelet": "Look at the fairy lights coming on—everyone's staying until the stars come out!",
+	&"red_goggles": "With my red goggles back and the water turning gold, I could swim laps all evening.",
+	&"brass_key": "Glad everyone found what they dropped—the sunset reflects off the tiles so softly now.",
+	&"starfish_charm": "Listen to the evening crickets starting up by the fence. Best afternoon at the pool all summer.",
+	&"painted_shell": "The painted seashell shines even warmer in this light—thanks for bringing the whole pool together.",
+}
+const MEMORIES := [
+	{"id": &"deck_walk", "title": "Sunlit deck stroll", "description": "Climb out of the pool via a chrome ladder."},
+	{"id": &"lounger_nap", "title": "Poolside lounger rest", "description": "Stretch out and relax on a poolside lounger."},
+	{"id": &"board_flip", "title": "Acrobatic dive", "description": "Perform a mid-air flip off the diving board."},
+	{"id": &"duck_squeak", "title": "Rubber duck friend", "description": "Nudge the floating yellow rubber duck."},
+	{"id": &"hoop_goal", "title": "Beach ball goal", "description": "Push the beach ball into the floating goal hoop."},
+	{"id": &"photo_snap", "title": "Sunset photographer", "description": "Take a snapshot in Photo mode."},
+	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
+]
 
 var _encounters: Array[Dictionary] = []
 var _completion_pending := false
@@ -78,7 +94,11 @@ func _ready() -> void:
 	_encounter_complete.keep_swimming_requested.connect(_on_keep_swimming_requested)
 	_pause_menu.resumed.connect(_on_pause_resumed)
 	_pause_menu.photo_mode_changed.connect(_on_photo_mode_changed)
+	_pause_menu.photo_saved.connect(_unlock_memory.bind(&"photo_snap"))
 	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
+	_swimmer.climbed_to_deck.connect(_unlock_memory.bind(&"deck_walk"))
+	_swimmer.lounger_rested.connect(_unlock_memory.bind(&"lounger_nap"))
+	_swimmer.board_flipped.connect(_unlock_memory.bind(&"board_flip"))
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect(_stop_encounter_audio)
 	encounter_cue_played.connect(PoolMusic.duck_for_cue)
@@ -86,6 +106,9 @@ func _ready() -> void:
 	var hoop := _pool_environment.get_node_or_null("PoolsideProps/PoolHoop")
 	if hoop and hoop.has_signal("goal_scored"):
 		hoop.goal_scored.connect(_on_hoop_goal_scored)
+	var duck := _pool_environment.get_node_or_null("PoolsideProps/RubberDuck")
+	if duck and duck.has_signal("duck_squeaked"):
+		duck.duck_squeaked.connect(_unlock_memory.bind(&"duck_squeak"))
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -280,6 +303,7 @@ func _return_item(enc: Dictionary) -> void:
 	owner.show_item_returned()
 	_play_encounter_cue(_return_audio, &"return")
 	if get_returned_count() == _encounters.size():
+		SaveGame.unlock_memory(&"all_returned")
 		if _encounters.size() > 1:
 			_encounter_complete.configure(
 				"All treasures returned",
@@ -356,7 +380,10 @@ func _refresh_active_hud() -> void:
 		var owner: PoolsideOwner = enc["owner"]
 		if owner.is_swimmer_engaged_at_surface():
 			var item: LostItem = enc["item"]
-			_discovery_label.text = Locale.t(DialogueReader.line_for_surface_approach(owner.dialogue, int(enc["state"])))
+			if enc["state"] == State.RETURNED and not _completion_pending and not _encounters.is_empty() and get_returned_count() == _encounters.size() and EPILOGUE_LINES.has(enc["id"]):
+				_discovery_label.text = Locale.t(String(EPILOGUE_LINES[enc["id"]]))
+			else:
+				_discovery_label.text = Locale.t(DialogueReader.line_for_surface_approach(owner.dialogue, int(enc["state"])))
 			_prompt_label.text = Locale.t(item.handover_prompt) if enc["state"] == State.CARRYING else ""
 			return
 	for enc in _encounters:
@@ -400,7 +427,29 @@ func show_toast(message: String, duration: float = 2.4) -> void:
 
 
 func _on_hoop_goal_scored(total_goals: int) -> void:
+	SaveGame.unlock_memory(&"hoop_goal")
 	show_toast(Locale.fmt("Nice shot! Goals: %d", [total_goals]))
+
+
+func _unlock_memory(memory_id: StringName) -> void:
+	if not SaveGame.unlock_memory(memory_id):
+		return
+	for mem in MEMORIES:
+		if mem["id"] == memory_id:
+			show_toast(Locale.fmt("Memory unlocked: %s", [Locale.t(String(mem["title"]))]))
+			return
+
+
+func get_memory_entries() -> Array[Dictionary]:
+	var list: Array[Dictionary] = []
+	for mem in MEMORIES:
+		list.append({
+			"id": mem["id"],
+			"title": mem["title"],
+			"description": mem["description"],
+			"unlocked": SaveGame.has_memory(mem["id"]),
+		})
+	return list
 
 
 func _can_use_diving_board() -> bool:

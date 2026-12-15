@@ -4,6 +4,7 @@ extends CanvasLayer
 signal resumed
 signal quit_requested
 signal photo_mode_changed(active: bool)
+signal photo_saved
 
 const PHOTO_HINT_KEY := "Mouse / Right stick: orbit    Scroll: zoom    Space / F12: photo    H: hide hint    Esc / B: back"
 
@@ -153,9 +154,10 @@ func _open_journal_from_pause() -> void:
 func _populate_and_open_journal() -> void:
 	var host := get_parent()
 	var entries: Array[Dictionary] = host.get_journal_entries() if host and host.has_method("get_journal_entries") else []
+	var memories: Array[Dictionary] = host.get_memory_entries() if host and host.has_method("get_memory_entries") else []
 	var returned: int = host.get_returned_count() if host and host.has_method("get_returned_count") else 0
 	var total: int = host.get_total_encounters() if host and host.has_method("get_total_encounters") else entries.size()
-	%JournalOverlay.open(entries, returned, total)
+	%JournalOverlay.open(entries, returned, total, memories)
 
 
 func _close_journal() -> void:
@@ -211,6 +213,8 @@ func _capture_photo() -> void:
 	await RenderingServer.frame_post_draw
 	var image := get_viewport().get_texture().get_image()
 	var saved := _save_photo_image(image)
+	if saved:
+		photo_saved.emit()
 	%PhotoHint.visible = hint_was_visible
 	%PhotoToast.text = Locale.t("Photo saved!") if saved else Locale.t("Could not save photo.")
 	%PhotoToast.show()

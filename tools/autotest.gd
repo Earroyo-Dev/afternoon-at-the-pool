@@ -684,6 +684,29 @@ func _run() -> void:
 	])
 	GameSettings.set_preference("time_of_day", prev_tod)
 	GameSettings.set_preference("swimmer_style", prev_style)
+
+	# Verify sunset epilogue dialogue and Summer Memories tab in Pool Journal.
+	_main._refresh_active_hud()
+	if _discovery_label.text != "Look at the fairy lights coming on—everyone's staying until the stars come out!":
+		push_error("Expected golden-hour epilogue dialogue for BraceletOwner, got: '%s'" % _discovery_label.text)
+		_ambience.quit_game(1)
+		return
+	var unlocked_mems := SaveGame.get_unlocked_memories()
+	if unlocked_mems.size() < 6:
+		push_error("Expected at least 6 Summer Memories unlocked during full playthrough, got %d (%s)" % [unlocked_mems.size(), ", ".join(unlocked_mems)])
+		_ambience.quit_game(1)
+		return
+	await _tap_action("journal")
+	var journal_end := _main.get_node("PauseMenu/JournalOverlay")
+	journal_end.show_memories_tab()
+	await _wait(0.1)
+	if not journal_end.is_showing_memories() or journal_end.get_entry_count() != 7:
+		push_error("Expected Pool Journal Memories tab to display all 7 memories cleanly.")
+		_ambience.quit_game(1)
+		return
+	await _shot("09e_journal_memories")
+	await _tap_action("journal")
+	print("AUTOTEST memories unlocked=%d/7 epilogue_ok=true" % unlocked_mems.size())
 	_encounter_complete.open()
 
 	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [
