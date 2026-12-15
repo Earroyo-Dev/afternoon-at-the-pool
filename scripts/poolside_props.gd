@@ -33,6 +33,7 @@ func _ready() -> void:
 	_build_courtyard_fence()
 	_build_fairy_lights()
 	_build_sky_clouds()
+	_build_night_details()
 	_build_hedges_and_trees()
 	_build_garden_life()
 
@@ -308,6 +309,13 @@ func _build_sky_clouds() -> void:
 	clouds.name = "SkyClouds"
 	clouds.set_script(load("res://scripts/sky_clouds.gd"))
 	add_child(clouds)
+
+
+func _build_night_details() -> void:
+	var night := Node3D.new()
+	night.name = "NightDetails"
+	night.set_script(load("res://scripts/night_details.gd"))
+	add_child(night)
 
 
 func _build_courtyard_fence() -> void:

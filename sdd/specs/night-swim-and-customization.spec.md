@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-022
 **Date**: 2026-12-14
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #22 — *Night Swim & Swimmer Customization*
 **Verified against**: commit b2756bf
 

@@ -13,6 +13,22 @@ const MAX_FOV := 100.0
 const MIN_TEXT_SCALE := 0.85
 const MAX_TEXT_SCALE := 1.35
 const SUPPORTED_LANGUAGES: PackedStringArray = ["en", "es"]
+const SUPPORTED_TIME_OF_DAY: PackedStringArray = ["auto", "midday", "sunset", "night"]
+const SUPPORTED_SWIMMER_STYLES: PackedStringArray = ["classic", "ocean", "coral", "mint", "lavender", "sunflower"]
+const SWIMMER_STYLES := {
+	"classic": {"label": "Classic", "suit": Color(0.85, 0.20, 0.25), "cap": Color(0.98, 0.85, 0.20)},
+	"ocean": {"label": "Ocean", "suit": Color(0.14, 0.44, 0.82), "cap": Color(0.48, 0.92, 0.96)},
+	"coral": {"label": "Coral", "suit": Color(0.96, 0.44, 0.36), "cap": Color(1.0, 0.94, 0.80)},
+	"mint": {"label": "Mint", "suit": Color(0.18, 0.72, 0.62), "cap": Color(0.98, 0.86, 0.38)},
+	"lavender": {"label": "Lavender", "suit": Color(0.56, 0.40, 0.82), "cap": Color(0.98, 0.72, 0.84)},
+	"sunflower": {"label": "Sunflower", "suit": Color(0.95, 0.72, 0.14), "cap": Color(0.18, 0.52, 0.78)},
+}
+const TIME_OF_DAY_LABELS := {
+	"auto": "Auto",
+	"midday": "Midday",
+	"sunset": "Sunset",
+	"night": "Night",
+}
 const VOLUME_BUSES := {
 	"master_volume": &"Master",
 	"music_volume": &"Music",
@@ -33,6 +49,8 @@ const DEFAULTS := {
 	"effects_volume": 0.8,
 	"language": "en",
 	"text_scale": 1.0,
+	"time_of_day": "auto",
+	"swimmer_style": "classic",
 }
 
 var _values := DEFAULTS.duplicate()
@@ -63,6 +81,10 @@ var language: String:
 	get: return _values.language
 var text_scale: float:
 	get: return _values.text_scale
+var time_of_day: String:
+	get: return _values.time_of_day
+var swimmer_style: String:
+	get: return _values.swimmer_style
 
 
 func _ready() -> void:
@@ -111,8 +133,15 @@ func _validated(key: String, value: Variant) -> Variant:
 	if DEFAULTS[key] is bool:
 		return value if value is bool else DEFAULTS[key]
 	if DEFAULTS[key] is String:
-		if value is String and SUPPORTED_LANGUAGES.has(value):
-			return value
+		if value is not String:
+			return DEFAULTS[key]
+		match key:
+			"language":
+				return value if SUPPORTED_LANGUAGES.has(value) else DEFAULTS[key]
+			"time_of_day":
+				return value if SUPPORTED_TIME_OF_DAY.has(value) else DEFAULTS[key]
+			"swimmer_style":
+				return value if SUPPORTED_SWIMMER_STYLES.has(value) else DEFAULTS[key]
 		return DEFAULTS[key]
 	if value is not float and value is not int:
 		return DEFAULTS[key]

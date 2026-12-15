@@ -32,6 +32,8 @@ func _ready() -> void:
 	%EffectsVolume.value_changed.connect(func(value: float): GameSettings.set_preference("effects_volume", value / 100.0))
 	text_size.value_changed.connect(func(value: float): GameSettings.set_preference("text_scale", value / 100.0))
 	%LanguageButton.pressed.connect(_toggle_language)
+	%TimeOfDayButton.pressed.connect(_cycle_time_of_day)
+	%SwimsuitButton.pressed.connect(_cycle_swimmer_style)
 	%InvertLook.toggled.connect(func(value: bool): GameSettings.set_preference("invert_look", value))
 	%Fullscreen.toggled.connect(func(value: bool): GameSettings.set_preference("fullscreen", value))
 	%Shadows.toggled.connect(func(value: bool): GameSettings.set_preference("shadows", value))
@@ -58,6 +60,18 @@ func _input(event: InputEvent) -> void:
 func _toggle_language() -> void:
 	var next_lang := "es" if GameSettings.language == "en" else "en"
 	GameSettings.set_preference("language", next_lang)
+
+
+func _cycle_time_of_day() -> void:
+	var options := GameSettings.SUPPORTED_TIME_OF_DAY
+	var idx := options.find(GameSettings.time_of_day)
+	GameSettings.set_preference("time_of_day", options[(idx + 1) % options.size()])
+
+
+func _cycle_swimmer_style() -> void:
+	var options := GameSettings.SUPPORTED_SWIMMER_STYLES
+	var idx := options.find(GameSettings.swimmer_style)
+	GameSettings.set_preference("swimmer_style", options[(idx + 1) % options.size()])
 
 
 func _close() -> void:
@@ -94,6 +108,8 @@ func _refresh_locale() -> void:
 	%Fullscreen.text = Locale.t("Fullscreen")
 	%Shadows.text = Locale.t("Shadows")
 	%GlintAssist.text = Locale.t("Glint assist")
+	$Center/Panel/Options/Columns/ControlsColumn/TimeOfDayRow/Label.text = Locale.t("Time of day")
+	%TimeOfDayButton.text = Locale.t(str(GameSettings.TIME_OF_DAY_LABELS.get(GameSettings.time_of_day, "Auto")))
 
 	$Center/Panel/Options/Columns/AudioColumn/AudioHeading.text = Locale.t("Audio & Language")
 	$Center/Panel/Options/Columns/AudioColumn/MasterVolumeRow/Label.text = Locale.t("Master volume")
@@ -103,6 +119,9 @@ func _refresh_locale() -> void:
 	$Center/Panel/Options/Columns/AudioColumn/TextSizeRow/Label.text = Locale.t("Text size")
 	$Center/Panel/Options/Columns/AudioColumn/LanguageRow/Label.text = Locale.t("Language")
 	%LanguageButton.text = Locale.language_display_name(Locale.current_language())
+	$Center/Panel/Options/Columns/AudioColumn/SwimsuitRow/Label.text = Locale.t("Swimsuit")
+	var style_info: Dictionary = GameSettings.SWIMMER_STYLES.get(GameSettings.swimmer_style, GameSettings.SWIMMER_STYLES["classic"])
+	%SwimsuitButton.text = Locale.t(str(style_info["label"]))
 	%BackButton.text = Locale.t("Back")
 
 

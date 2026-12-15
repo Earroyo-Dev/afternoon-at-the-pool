@@ -73,6 +73,18 @@ const ES := {
 	"Effects volume": "Volumen de efectos",
 	"Language": "Idioma",
 	"Text size": "Tamaño de texto",
+	"Time of day": "Hora del día",
+	"Auto": "Automática",
+	"Midday": "Mediodía",
+	"Sunset": "Atardecer",
+	"Night": "Noche",
+	"Swimsuit": "Traje de baño",
+	"Classic": "Clásico",
+	"Ocean": "Océano",
+	"Coral": "Coral",
+	"Mint": "Menta",
+	"Lavender": "Lavanda",
+	"Sunflower": "Girasol",
 
 	# HUD & prompts
 	"WASD / arrows: swim    Shift / LT: fast    Mouse: look\nCtrl or C: dive    Space: rise    E / X: interact\nTab / Y: journal    Esc / Start: pause": "WASD / flechas: nadar    Shift / LT: rápido    Ratón: mirar\nCtrl o C: bucear    Espacio: subir    E / X: interactuar\nTab / Y: diario    Esc / Start: pausa",

@@ -79,8 +79,11 @@ func _process(delta: float) -> void:
 
 	var target_mix := 1.0 if submerged else 0.0
 	var target_attenuation := PAUSE_ATTENUATION_DB if get_tree().paused else 0.0
-	var atmo_progress: float = float(_atmosphere.get_progress()) if (_atmosphere and _atmosphere.has_method("get_progress")) else 0.0
-	var target_evening := smoothstep(0.55, 1.0, atmo_progress)
+	var target_evening := 0.0
+	if _atmosphere and _atmosphere.has_method("get_evening_factor"):
+		target_evening = float(_atmosphere.get_evening_factor())
+	elif _atmosphere and _atmosphere.has_method("get_progress"):
+		target_evening = smoothstep(0.55, 1.0, float(_atmosphere.get_progress()))
 	var new_mix := move_toward(_underwater_mix, target_mix, delta / CROSSFADE_SECONDS)
 	var new_attenuation := move_toward(_attenuation_db, target_attenuation, delta * PAUSE_ATTENUATION_DB / PAUSE_FADE_SECONDS)
 	var new_evening := move_toward(_evening_mix, target_evening, delta * 0.8)

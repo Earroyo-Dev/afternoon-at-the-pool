@@ -645,6 +645,37 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 
+	# Verify Night Swim mode (underwater lamps, stars, fireflies) and swimmer style customization.
+	var prev_tod := GameSettings.time_of_day
+	var prev_style := GameSettings.swimmer_style
+	GameSettings.set_preference("time_of_day", "night")
+	GameSettings.set_preference("swimmer_style", "ocean")
+	_encounter_complete.close()
+	_rig.yaw = PI * 0.22
+	_rig.pitch = -0.22
+	await _wait(1.05)
+	var night_details := _main.get_node("PoolEnvironment/PoolsideProps/NightDetails")
+	if _atmosphere.get_night_mix() < 0.85 or night_details.get_night_intensity() < 0.85:
+		push_error("Expected Night Swim mode to activate underwater lamps and night atmosphere.")
+		GameSettings.set_preference("time_of_day", prev_tod)
+		GameSettings.set_preference("swimmer_style", prev_style)
+		_ambience.quit_game(1)
+		return
+	var expected_ocean: Color = GameSettings.SWIMMER_STYLES["ocean"]["suit"]
+	if not _swimmer.get_suit_color().is_equal_approx(expected_ocean):
+		push_error("Expected swimmer suit color to update immediately to Ocean preset.")
+		GameSettings.set_preference("time_of_day", prev_tod)
+		GameSettings.set_preference("swimmer_style", prev_style)
+		_ambience.quit_game(1)
+		return
+	await _shot("09d_night_swim")
+	print("AUTOTEST night_swim mix=%.2f lamps=%.2f style=%s" % [
+		_atmosphere.get_night_mix(), night_details.get_night_intensity(), GameSettings.swimmer_style,
+	])
+	GameSettings.set_preference("time_of_day", prev_tod)
+	GameSettings.set_preference("swimmer_style", prev_style)
+	_encounter_complete.open()
+
 	print("AUTOTEST audio 09_all_treasures_returned pickup=%d return=%d complete=%d" % [
 		_encounter_cues.count(&"pickup"),
 		_encounter_cues.count(&"return"),
