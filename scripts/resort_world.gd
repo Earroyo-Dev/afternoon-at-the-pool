@@ -40,6 +40,7 @@ var _flamingo_float: Node3D
 var _soccer_ball: Node3D
 var _scooter_race: Node3D
 var _pier_fishing: Node3D
+var _coastal_life: Node3D
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
 var _resort_quests: Array[Dictionary] = []
@@ -102,6 +103,8 @@ func set_evening_intensity(intensity: float) -> void:
 		var grazing := Color(0.05, 0.36, 0.56).lerp(Color(0.02, 0.14, 0.28), _evening_intensity * 0.78)
 		_ocean_shader_mat.set_shader_parameter("shallow_color", shallow)
 		_ocean_shader_mat.set_shader_parameter("grazing_color", grazing)
+	if _coastal_life and _coastal_life.has_method("set_night_intensity"):
+		_coastal_life.set_night_intensity(_evening_intensity)
 
 
 func get_benches() -> Array[Dictionary]:
@@ -157,6 +160,10 @@ func get_scooter_race() -> Node3D:
 
 func get_pier_fishing() -> Node3D:
 	return _pier_fishing
+
+
+func get_coastal_life() -> Node3D:
+	return _coastal_life
 
 
 func update_soccer_scoreboard(goals: int) -> void:
@@ -234,6 +241,11 @@ func _build_sandbox_actors() -> void:
 	_pier_fishing.name = "PierFishing"
 	_pier_fishing.set_script(load("res://scripts/pier_fishing.gd"))
 	add_child(_pier_fishing)
+
+	_coastal_life = Node3D.new()
+	_coastal_life.name = "CoastalLife"
+	_coastal_life.set_script(load("res://scripts/coastal_life.gd"))
+	add_child(_coastal_life)
 
 	# Sparkling outdoor shower mist spray.
 	var drop_mat := StandardMaterial3D.new()

@@ -5,6 +5,7 @@ extends Node
 
 const TRANSITION_SPEED := 0.38
 const NIGHT_TRANSITION_SPEED := 1.15
+const CYCLE_DURATION_SECONDS := 150.0
 
 const SUN_COLOR_START := Color(1.0, 0.93, 0.80, 1.0)
 const SUN_COLOR_GOLDEN := Color(1.0, 0.72, 0.44, 1.0)
@@ -32,6 +33,7 @@ var _current := 0.0
 var _target := 0.0
 var _night_current := 0.0
 var _night_target := 0.0
+var _cycle_phase := 0.0
 var _sky_accum := 0.0
 var _base_sun_rot := Vector3.ZERO
 var _golden_sun_rot := Vector3.ZERO
@@ -72,6 +74,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if GameSettings.time_of_day == "cycle":
+		_step_live_cycle(delta)
+		return
 	if is_equal_approx(_current, _target) and is_equal_approx(_night_current, _night_target):
 		return
 	var prog_speed := TRANSITION_SPEED if GameSettings.time_of_day == "auto" else NIGHT_TRANSITION_SPEED
@@ -80,6 +85,44 @@ func _process(delta: float) -> void:
 	_sky_accum += delta
 	var done := is_equal_approx(_current, _target) and is_equal_approx(_night_current, _night_target)
 	var update_sky := _sky_accum >= 0.15 or done
+	if update_sky:
+		_sky_accum = 0.0
+	_apply(_current, _night_current, update_sky)
+
+
+func advance_cycle_for_test(seconds: float) -> void:
+	_step_live_cycle(seconds, true)
+
+
+func get_cycle_phase() -> float:
+	return _cycle_phase
+
+
+func _step_live_cycle(delta: float, force_sky: bool = false) -> void:
+	_cycle_phase = fmod(_cycle_phase + delta / CYCLE_DURATION_SECONDS, 1.0)
+	if _cycle_phase < 0.0:
+		_cycle_phase += 1.0
+	var p := _cycle_phase
+	var golden := 0.0
+	var night := 0.0
+	if p < 0.30:
+		golden = smoothstep(0.08, 0.30, p)
+		night = 0.0
+	elif p < 0.50:
+		golden = 1.0
+		night = smoothstep(0.34, 0.50, p)
+	elif p < 0.74:
+		golden = 1.0
+		night = 1.0
+	else:
+		night = 1.0 - smoothstep(0.74, 0.86, p)
+		golden = 1.0 - smoothstep(0.80, 0.96, p)
+	_target = golden
+	_night_target = night
+	_current = golden
+	_night_current = night
+	_sky_accum += delta
+	var update_sky := force_sky or _sky_accum >= 0.12
 	if update_sky:
 		_sky_accum = 0.0
 	_apply(_current, _night_current, update_sky)
@@ -121,6 +164,9 @@ func _resolve_targets(immediate: bool) -> void:
 		"night":
 			_target = 1.0
 			_night_target = 1.0
+		"cycle":
+			_step_live_cycle(0.0, true)
+			return
 		_:
 			_target = _story_progress
 			_night_target = 0.0

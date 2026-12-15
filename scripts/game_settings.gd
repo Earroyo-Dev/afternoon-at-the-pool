@@ -13,7 +13,7 @@ const MAX_FOV := 100.0
 const MIN_TEXT_SCALE := 0.85
 const MAX_TEXT_SCALE := 1.35
 const SUPPORTED_LANGUAGES: PackedStringArray = ["en", "es"]
-const SUPPORTED_TIME_OF_DAY: PackedStringArray = ["auto", "midday", "sunset", "night"]
+const SUPPORTED_TIME_OF_DAY: PackedStringArray = ["auto", "midday", "sunset", "night", "cycle"]
 const SUPPORTED_SWIMMER_STYLES: PackedStringArray = ["classic", "ocean", "coral", "mint", "lavender", "sunflower"]
 const SWIMMER_STYLES := {
 	"classic": {"label": "Classic", "suit": Color(0.85, 0.20, 0.25), "cap": Color(0.98, 0.85, 0.20)},
@@ -28,6 +28,7 @@ const TIME_OF_DAY_LABELS := {
 	"midday": "Midday",
 	"sunset": "Sunset",
 	"night": "Night",
+	"cycle": "Live Cycle",
 }
 const VOLUME_BUSES := {
 	"master_volume": &"Master",

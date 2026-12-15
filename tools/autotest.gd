@@ -513,6 +513,12 @@ func _run() -> void:
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
 	print("AUTOTEST shop_and_flamingo=ok shells=%d paint=%s" % [SaveGame.get_shells(), SaveGame.get_scooter_paint()])
+	var coastal: Node = resort.get_coastal_life()
+	if coastal == null or coastal.get_seagull_count() != 6 or not coastal.is_ocean_surf_playing():
+		push_error("Expected CoastalLife 3D ocean surf audio and 6 soaring seagulls to be active.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST coastal_life seagulls=%d surf_playing=true" % coastal.get_seagull_count())
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))
@@ -907,6 +913,17 @@ func _run() -> void:
 	print("AUTOTEST night_swim mix=%.2f lamps=%.2f style=%s" % [
 		_atmosphere.get_night_mix(), night_details.get_night_intensity(), GameSettings.swimmer_style,
 	])
+	# Verify Live Continuous Day/Night Cycle ("cycle") advances smoothly through night & dawn.
+	GameSettings.set_preference("time_of_day", "cycle")
+	_atmosphere.advance_cycle_for_test(82.0)
+	if _atmosphere.get_cycle_phase() <= 0.4 or _atmosphere.get_night_mix() < 0.8:
+		push_error("Expected Live Cycle mode to advance smoothly into starry night phase.")
+		GameSettings.set_preference("time_of_day", prev_tod)
+		GameSettings.set_preference("swimmer_style", prev_style)
+		_ambience.quit_game(1)
+		return
+	_atmosphere.advance_cycle_for_test(68.0)
+	print("AUTOTEST live_cycle phase=%.2f night_mix=%.2f" % [_atmosphere.get_cycle_phase(), _atmosphere.get_night_mix()])
 	GameSettings.set_preference("time_of_day", prev_tod)
 	GameSettings.set_preference("swimmer_style", prev_style)
 

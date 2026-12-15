@@ -18,7 +18,8 @@ code from creative assets and brand identity:
    `assets/audio/return_chime.wav`, `assets/audio/encounter_complete.wav`,
    `assets/audio/board_spring.wav`, `assets/audio/toy_bounce.wav`,
    `assets/audio/evening_crickets.wav`, `assets/audio/duck_squeak.wav`,
-   `assets/audio/hoop_score.wav`, and `assets/audio/deck_step.wav`),
+   `assets/audio/hoop_score.wav`, `assets/audio/deck_step.wav`,
+   `assets/audio/ocean_waves.wav`, and `assets/audio/seagull_call.wav`),
    promotional screenshots (`docs/screenshots/`), character and poolside scene
    compositions (`scenes/`), and authored story and dialogue resources
    (`resources/dialogue/`) are proprietary original works. You may not
