@@ -607,9 +607,44 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	_swimmer.dismount_scooter()
+	scooter_for_pet.global_position = Vector3(2.0, 0.34, 23.2)
+	# 2b1h. Test GTA-style circular coastal Minimap (M) and Tropical Rain & 7-band Ocean Rainbow!
+	var minimap: Control = _main.get_node_or_null("HUD/MinimapHud")
+	var weather_node: Node = resort.get_tropical_weather()
+	if minimap == null or not minimap.visible or weather_node == null:
+		push_error("Expected MinimapHud (visible by default) and TropicalWeather nodes to exist.")
+		_ambience.quit_game(1)
+		return
+	await _tap_action("toggle_minimap")
+	if minimap.visible or GameSettings.minimap_enabled:
+		push_error("Expected M (toggle_minimap) to hide MinimapHud.")
+		_ambience.quit_game(1)
+		return
+	await _tap_action("toggle_minimap")
+	if not minimap.visible or not GameSettings.minimap_enabled:
+		push_error("Expected second M (toggle_minimap) to restore MinimapHud.")
+		_ambience.quit_game(1)
+		return
+	_swimmer._locomotion = _swimmer.Locomotion.WALKING
+	_swimmer._set_land_collider(true)
+	_swimmer.global_position = Vector3(-9.8, 1.38, 33.7)
+	_swimmer._walk_yaw = PI * 0.94
+	_rig.yaw = PI * 0.94
+	_rig.pitch = 0.08
+	await _wait(0.12)
+	await _tap_action("interact")
+	await _wait(0.30)
+	if not weather_node.is_rain_active() or not weather_node.is_rainbow_visible() or not SaveGame.has_memory(&"rainbow_chaser"):
+		push_error("Expected ringing Tropical Weather Bell to summon sun-shower rain and 7-band ocean rainbow.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b16_rainbow_and_minimap")
+	GameSettings.set_preference("weather", "sunny")
+	await _wait(0.05)
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
+	print("AUTOTEST minimap_and_weather=ok")
 	print("AUTOTEST vip_cabana_and_pet=ok trophies=%d/4 theme=%s" % [vip_cabana.get_visible_trophy_count(), vip_cabana.get_current_theme()])
 	print("AUTOTEST jetski_and_lighthouse=ok shells=%d" % SaveGame.get_shells())
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")

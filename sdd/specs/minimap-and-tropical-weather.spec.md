@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-037
 **Date**: 2026-12-17
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #37 — *Sandbox Minimap & Tropical Rain/Rainbow*
 **Verified against**: commit 769dadb
 

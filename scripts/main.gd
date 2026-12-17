@@ -39,6 +39,7 @@ const JET_SKI_MOUNT_PROMPT := "Press E / X to ride the Jet Ski"
 const JET_SKI_DISMOUNT_PROMPT := "Press E / X to get off Jet Ski    Space / A: wave hop"
 const ISLAND_LADDER_PROMPT := "Press E / X to climb onto Lighthouse Island"
 const CAVE_CHEST_PROMPT := "Press E / X to open the Sea Cave Treasure Chest"
+const WEATHER_BELL_PROMPT := "Press E / X to ring the Tropical Weather Bell"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -83,6 +84,7 @@ const MEMORIES := [
 	{"id": &"lighthouse_explorer", "title": "Lighthouse explorer", "description": "Discover the Bioluminescent Sea Cave chest beneath Lighthouse Island."},
 	{"id": &"reef_naturalist", "title": "Reef naturalist", "description": "Spot all 4 marine wonders across the coral reef and sea cave."},
 	{"id": &"beach_companion", "title": "Crab companion", "description": "Adopt Coralito the beach crab pet at the Surf & Shell Kiosk."},
+	{"id": &"rainbow_chaser", "title": "Rainbow chaser", "description": "Experience a warm tropical sun-shower and ocean rainbow."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -101,6 +103,8 @@ var _scooter_race: Node
 var _pier_fishing: Node
 var _lighthouse_island: Node
 var _marine_life: Node
+var _tropical_weather: Node
+var _minimap_hud: Control
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -191,6 +195,16 @@ func _ready() -> void:
 		var pet: Node = _resort_world.get_beach_pet()
 		if pet and pet.has_method("set_swimmer"):
 			pet.set_swimmer(_swimmer)
+	if _resort_world and _resort_world.has_method("get_tropical_weather"):
+		_tropical_weather = _resort_world.get_tropical_weather()
+		if _tropical_weather and _tropical_weather.has_method("set_camera"):
+			_tropical_weather.set_camera(_camera_rig.camera)
+	_minimap_hud = Control.new()
+	_minimap_hud.set_script(load("res://scripts/ui/minimap_hud.gd"))
+	$HUD.add_child(_minimap_hud)
+	_minimap_hud.configure(_swimmer, _camera_rig, _resort_world)
+	GameSettings.changed.connect(_on_weather_preference_changed)
+	_on_weather_preference_changed()
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -246,6 +260,10 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _encounter_complete.visible:
+		return
+	if event.is_action_pressed("toggle_minimap", false):
+		GameSettings.set_preference("minimap_enabled", not GameSettings.minimap_enabled)
+		get_viewport().set_input_as_handled()
 		return
 	if _pier_fishing and _pier_fishing.is_fishing() and _pier_fishing.has_bite() and event.is_action_pressed("rise", false):
 		_pier_fishing.reel_in()
@@ -393,6 +411,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _is_near_shower():
 			interact_shower()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_weather_bell():
+			interact_weather_bell()
 			get_viewport().set_input_as_handled()
 			return
 		var bench := _nearby_bench()
@@ -1003,6 +1025,23 @@ func interact_radio() -> void:
 	show_toast(Locale.t("Radio off") if muted else Locale.t("Radio on"))
 
 
+func interact_weather_bell() -> void:
+	if _tropical_weather == null or not _tropical_weather.has_method("toggle_weather"):
+		return
+	var next_w := String(_tropical_weather.toggle_weather())
+	_play_encounter_cue(_pickup_audio, &"weather_bell")
+	if next_w == "rain":
+		_unlock_memory(&"rainbow_chaser")
+		show_toast(Locale.t("Tropical sun-shower & ocean rainbow!"), 2.8)
+	else:
+		show_toast(Locale.t("Clear sunny skies returned!"), 2.4)
+
+
+func _on_weather_preference_changed() -> void:
+	if GameSettings.weather == "rain":
+		_unlock_memory(&"rainbow_chaser")
+
+
 func interact_shower() -> void:
 	if _resort_world == null or not _resort_world.has_method("toggle_shower"):
 		return
@@ -1178,6 +1217,13 @@ func _is_near_shower() -> bool:
 	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.1
 
 
+func _is_near_weather_bell() -> bool:
+	if not _swimmer.is_walking_on_deck() or _tropical_weather == null or not _tropical_weather.has_method("get_weather_bell_anchor"):
+		return false
+	var a: Vector3 = _tropical_weather.get_weather_bell_anchor()
+	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 1.95
+
+
 func _current_deck_prompt_key() -> String:
 	for rq in _resort_quests:
 		var r_item: Node = rq["item"]
@@ -1242,6 +1288,8 @@ func _non_quest_prompt_key() -> String:
 		return RADIO_PROMPT
 	if _is_near_shower():
 		return SHOWER_PROMPT
+	if _is_near_weather_bell():
+		return WEATHER_BELL_PROMPT
 	if not _nearby_bench().is_empty():
 		return BENCH_PROMPT
 	if _swimmer.has_method("can_vault_pool_edge") and bool(_swimmer.can_vault_pool_edge()):
