@@ -306,6 +306,17 @@ const ES := {
 	"Marine Sighting: %s! (+2 shells)": "¡Avistamiento marino: %s! (+2 conchas)",
 	"Reef naturalist": "Naturalista del arrecife",
 	"Spot all 4 marine wonders across the coral reef and sea cave.": "Avista las 4 maravillas marinas en el arrecife de coral y la cueva marina.",
+	"Coralito Beach Crab Pet": "Mascota Cangrejo Coralito",
+	"Loyal coral hermit crab who trots beside you on land and rides on your vehicles!": "¡Fiel cangrejo ermitaño coral que trota a tu lado en tierra y viaja en tus vehículos!",
+	"Ocean Breeze VIP Cabana": "Cabaña VIP Brisa Marina",
+	"Turquoise-aqua canopy, seafoam cushions, and pearl lantern for your VIP Cabana.": "Toldo turquesa, cojines espuma de mar y farol perlado para tu Cabaña VIP.",
+	"Neon Party VIP Cabana": "Cabaña VIP Fiesta Neón",
+	"Twilight-violet canopy, electric-cyan trim, and glowing neon lantern!": "¡Toldo violeta crepuscular, bordes cian eléctrico y farol de neón brillante!",
+	"Sunset Gold VIP Cabana": "Cabaña VIP Oro Atardecer",
+	"Warm coral-and-gold tropical VIP Cabana finish.": "Acabado tropical cálido en coral y dorado para tu Cabaña VIP.",
+	"Coralito the Beach Crab joined you!": "¡El cangrejo playero Coralito ahora te acompaña!",
+	"Crab companion": "Compañero cangrejo",
+	"Adopt Coralito the beach crab pet at the Surf & Shell Kiosk.": "Adopta a Coralito el cangrejo ermitaño en el kiosco Surf & Shell.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",

@@ -30,6 +30,37 @@ const CATALOG := [
 		"description": "Moors a rideable giant pink flamingo float in the turquoise ocean cove.",
 	},
 	{
+		"id": &"crab_pet",
+		"kind": "pet",
+		"cost": 5,
+		"title": "Coralito Beach Crab Pet",
+		"description": "Loyal coral hermit crab who trots beside you on land and rides on your vehicles!",
+	},
+	{
+		"id": &"cabana_ocean_breeze",
+		"kind": "cabana_theme",
+		"theme": "ocean_breeze",
+		"cost": 4,
+		"title": "Ocean Breeze VIP Cabana",
+		"description": "Turquoise-aqua canopy, seafoam cushions, and pearl lantern for your VIP Cabana.",
+	},
+	{
+		"id": &"cabana_neon_party",
+		"kind": "cabana_theme",
+		"theme": "neon_party",
+		"cost": 5,
+		"title": "Neon Party VIP Cabana",
+		"description": "Twilight-violet canopy, electric-cyan trim, and glowing neon lantern!",
+	},
+	{
+		"id": &"cabana_sunset_gold",
+		"kind": "cabana_theme",
+		"theme": "sunset_gold",
+		"cost": 0,
+		"title": "Sunset Gold VIP Cabana",
+		"description": "Warm coral-and-gold tropical VIP Cabana finish.",
+	},
+	{
 		"id": &"scooter_coral",
 		"kind": "paint",
 		"paint": "coral",
@@ -180,10 +211,16 @@ func _add_shop_row(entry: Dictionary) -> void:
 				btn.text = Locale.t("Unequip") if SaveGame.is_hat_equipped() else Locale.t("Equip")
 			"glasses":
 				btn.text = Locale.t("Unequip") if SaveGame.is_sunglasses_equipped() else Locale.t("Equip")
+			"pet":
+				btn.text = Locale.t("Unequip") if SaveGame.is_pet_equipped() else Locale.t("Equip")
 			"paint":
 				var active_paint := SaveGame.get_scooter_paint() == String(entry["paint"])
 				btn.text = Locale.t("Equipped") if active_paint else Locale.t("Equip")
 				btn.disabled = active_paint
+			"cabana_theme":
+				var active_theme := SaveGame.get_cabana_theme() == String(entry["theme"])
+				btn.text = Locale.t("Equipped") if active_theme else Locale.t("Equip")
+				btn.disabled = active_theme
 			"float":
 				btn.text = Locale.t("Moored at beach")
 				btn.disabled = true
@@ -208,8 +245,12 @@ func _activate_entry(entry: Dictionary) -> bool:
 				SaveGame.set_hat_equipped(true)
 			"glasses":
 				SaveGame.set_sunglasses_equipped(true)
+			"pet":
+				SaveGame.set_pet_equipped(true)
 			"paint":
 				SaveGame.set_scooter_paint(String(entry["paint"]))
+			"cabana_theme":
+				SaveGame.set_cabana_theme(String(entry["theme"]))
 		item_purchased.emit(id)
 		outfit_updated.emit()
 		_render_if_open()
@@ -222,8 +263,14 @@ func _activate_entry(entry: Dictionary) -> bool:
 		"glasses":
 			SaveGame.set_sunglasses_equipped(not SaveGame.is_sunglasses_equipped())
 			outfit_updated.emit()
+		"pet":
+			SaveGame.set_pet_equipped(not SaveGame.is_pet_equipped())
+			outfit_updated.emit()
 		"paint":
 			SaveGame.set_scooter_paint(String(entry["paint"]))
+			outfit_updated.emit()
+		"cabana_theme":
+			SaveGame.set_cabana_theme(String(entry["theme"]))
 			outfit_updated.emit()
 		_:
 			return false
