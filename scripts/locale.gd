@@ -285,6 +285,18 @@ const ES := {
 	"Flamingo captain": "Capitán del flamenco",
 	"Unlock and ride the giant pink flamingo float on the ocean.": "Desbloquea y navega el flotador gigante de flamenco rosa en el océano.",
 	"Live Cycle": "Ciclo vivo",
+	"Lighthouse Island": "Isla del Faro",
+	"Press E / X to ride the Jet Ski": "Pulsa E / X para subir a la moto de agua",
+	"Press E / X to get off Jet Ski    Space / A: wave hop": "Pulsa E / X para bajar de la moto de agua    Espacio / A: saltar ola",
+	"Press E / X to climb onto Lighthouse Island": "Pulsa E / X para subir a la Isla del Faro",
+	"A sunken captain's chest glowing inside the sea cave!": "¡Un cofre hundido del capitán brillando en la cueva marina!",
+	"Press E / X to open the Sea Cave Treasure Chest": "Pulsa E / X para abrir el cofre de la cueva marina",
+	"Big air off the ocean wave ramp!": "¡Gran salto en la rampa de olas!",
+	"Sea Cave Treasure! +12 Sea Shells!": "¡Tesoro de la cueva marina! ¡+12 conchas!",
+	"Ocean wave jumper": "Saltador de olas",
+	"Ride the Jet Ski and launch off a floating ocean wave ramp.": "Conduce la moto de agua y salta por una rampa flotante en el mar.",
+	"Lighthouse explorer": "Explorador del faro",
+	"Discover the Bioluminescent Sea Cave chest beneath Lighthouse Island.": "Descubre el cofre de la cueva marina bioluminiscente bajo la Isla del Faro.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",

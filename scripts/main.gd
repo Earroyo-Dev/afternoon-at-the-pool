@@ -35,6 +35,10 @@ const FISHING_BITE_PROMPT := "Press E / Space to reel in!"
 const SHOP_PROMPT := "Press E / X to browse Surf & Shell Kiosk"
 const FLAMINGO_MOUNT_PROMPT := "Press E / X to ride the pink flamingo float"
 const FLAMINGO_DISMOUNT_PROMPT := "Press E / X to get off flamingo float"
+const JET_SKI_MOUNT_PROMPT := "Press E / X to ride the Jet Ski"
+const JET_SKI_DISMOUNT_PROMPT := "Press E / X to get off Jet Ski    Space / A: wave hop"
+const ISLAND_LADDER_PROMPT := "Press E / X to climb onto Lighthouse Island"
+const CAVE_CHEST_PROMPT := "Press E / X to open the Sea Cave Treasure Chest"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -75,6 +79,8 @@ const MEMORIES := [
 	{"id": &"scooter_champion", "title": "Scooter time-trial racer", "description": "Finish the 6-gate scooter checkpoint circuit around the resort."},
 	{"id": &"master_angler", "title": "Pier angler", "description": "Catch a tropical reef fish from the Sunset Pier."},
 	{"id": &"flamingo_cruise", "title": "Flamingo captain", "description": "Unlock and ride the giant pink flamingo float on the ocean."},
+	{"id": &"wave_jumper", "title": "Ocean wave jumper", "description": "Ride the Jet Ski and launch off a floating ocean wave ramp."},
+	{"id": &"lighthouse_explorer", "title": "Lighthouse explorer", "description": "Discover the Bioluminescent Sea Cave chest beneath Lighthouse Island."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -91,6 +97,7 @@ var _current_zone := "Pool Courtyard"
 var _resort_world: Node
 var _scooter_race: Node
 var _pier_fishing: Node
+var _lighthouse_island: Node
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -135,6 +142,7 @@ func _ready() -> void:
 	_swimmer.scooter_mounted.connect(_unlock_memory.bind(&"scooter_ride"))
 	_swimmer.ocean_paddled.connect(_unlock_memory.bind(&"ocean_paddle"))
 	_swimmer.flamingo_ridden.connect(_unlock_memory.bind(&"flamingo_cruise"))
+	_swimmer.wave_ramp_jumped.connect(_on_wave_ramp_jumped)
 	_shop_overlay.item_purchased.connect(_on_shop_item_purchased)
 	SaveGame.changed.connect(_refresh_shells_label)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
@@ -169,6 +177,8 @@ func _ready() -> void:
 			_pier_fishing.bite_ready.connect(_on_fishing_bite_ready)
 			_pier_fishing.fish_caught.connect(_on_fish_caught)
 			_pier_fishing.fishing_stopped.connect(_refresh_active_hud)
+	if _resort_world and _resort_world.has_method("get_lighthouse_island"):
+		_lighthouse_island = _resort_world.get_lighthouse_island()
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -286,6 +296,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
+		if _swimmer.has_method("is_riding_jet_ski") and bool(_swimmer.is_riding_jet_ski()):
+			_swimmer.dismount_jet_ski()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_cave_chest():
+			_open_cave_chest()
+			get_viewport().set_input_as_handled()
+			return
 		if _can_use_diving_board():
 			_swimmer.start_diving_board_jump()
 			_was_at_board_surface = false
@@ -301,6 +320,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		var pier_ladder := _nearby_pier_ladder()
 		if not pier_ladder.is_empty():
 			_swimmer.start_ladder_climb(pier_ladder["deck"], float(pier_ladder["yaw"]))
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		var island_ladder := _nearby_island_ladder()
+		if not island_ladder.is_empty():
+			_swimmer.start_ladder_climb(island_ladder["deck"], float(island_ladder["yaw"]))
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_jet_ski():
+			_swimmer.mount_jet_ski(_resort_world.get_jet_ski())
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
@@ -510,6 +540,8 @@ func _restore_saved_state() -> void:
 				sh.restore_collected()
 	if _resort_world and _resort_world.has_method("refresh_shop_unlocks"):
 		_resort_world.refresh_shop_unlocks()
+	if _lighthouse_island and SaveGame.is_cave_chest_opened() and _lighthouse_island.has_method("restore_chest_opened"):
+		_lighthouse_island.restore_chest_opened()
 	for enc in _encounters:
 		var item: LostItem = enc["item"]
 		var owner: PoolsideOwner = enc["owner"]
@@ -741,6 +773,14 @@ func _refresh_active_hud() -> void:
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
 		_prompt_label.text = Locale.t(FLAMINGO_DISMOUNT_PROMPT)
 		return
+	if _swimmer.has_method("is_riding_jet_ski") and bool(_swimmer.is_riding_jet_ski()):
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(JET_SKI_DISMOUNT_PROMPT)
+		return
+	if _is_near_cave_chest():
+		_discovery_label.text = Locale.t("A sunken captain's chest glowing inside the sea cave!")
+		_prompt_label.text = Locale.t(CAVE_CHEST_PROMPT)
+		return
 	if _can_use_diving_board():
 		_discovery_label.text = ""
 		_prompt_label.text = Locale.t(DIVING_BOARD_PROMPT)
@@ -752,6 +792,14 @@ func _refresh_active_hud() -> void:
 	if not _nearby_pier_ladder().is_empty():
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
 		_prompt_label.text = Locale.t(PIER_LADDER_PROMPT)
+		return
+	if not _nearby_island_ladder().is_empty():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(ISLAND_LADDER_PROMPT)
+		return
+	if _is_near_jet_ski():
+		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
+		_prompt_label.text = Locale.t(JET_SKI_MOUNT_PROMPT)
 		return
 	if _is_near_paddleboard():
 		_discovery_label.text = _toast_text if _toast_remaining > 0.0 else ""
@@ -877,6 +925,22 @@ func _on_shop_item_purchased(_item_id: StringName) -> void:
 	_play_encounter_cue(_return_audio, &"shop_buy")
 
 
+func _on_wave_ramp_jumped() -> void:
+	_unlock_memory(&"wave_jumper")
+	_play_encounter_cue(_pickup_audio, &"wave_jump")
+	show_toast(Locale.t("Big air off the ocean wave ramp!"), 2.2)
+
+
+func _open_cave_chest() -> void:
+	if _lighthouse_island == null or not _lighthouse_island.open_treasure_chest():
+		return
+	SaveGame.add_shells(12)
+	_unlock_memory(&"lighthouse_explorer")
+	_play_encounter_cue(_return_audio, &"cave_chest")
+	show_toast(Locale.t("Sea Cave Treasure! +12 Sea Shells!"), 3.2)
+	_refresh_active_hud()
+
+
 func interact_lemonade() -> void:
 	var holding: bool = not _swimmer.is_holding_lemonade()
 	_swimmer.set_holding_lemonade(holding)
@@ -994,6 +1058,31 @@ func _is_near_flamingo_float() -> bool:
 	return Vector2(_swimmer.global_position.x - fl.global_position.x, _swimmer.global_position.z - fl.global_position.z).length() <= 2.75
 
 
+func _is_near_jet_ski() -> bool:
+	if (not _swimmer.is_walking_on_deck() and not _swimmer.is_at_surface()) or _resort_world == null or not _resort_world.has_method("get_jet_ski"):
+		return false
+	var js: Node3D = _resort_world.get_jet_ski()
+	if js == null:
+		return false
+	return Vector2(_swimmer.global_position.x - js.global_position.x, _swimmer.global_position.z - js.global_position.z).length() <= 3.6
+
+
+func _nearby_island_ladder() -> Dictionary:
+	if not _swimmer.is_at_surface() or _lighthouse_island == null or not _lighthouse_island.has_method("get_island_ladder"):
+		return {}
+	var ladder: Dictionary = _lighthouse_island.get_island_ladder()
+	var w: Vector3 = ladder["water"]
+	if Vector2(_swimmer.global_position.x - w.x, _swimmer.global_position.z - w.z).length() <= 2.25:
+		return ladder
+	return {}
+
+
+func _is_near_cave_chest() -> bool:
+	if _lighthouse_island == null or not _lighthouse_island.has_method("is_player_near_chest"):
+		return false
+	return bool(_lighthouse_island.is_player_near_chest(_swimmer))
+
+
 func _nearby_lounger() -> Dictionary:
 	if not _swimmer.is_walking_on_deck():
 		return {}
@@ -1076,12 +1165,20 @@ func _non_quest_prompt_key() -> String:
 		return PADDLE_DISMOUNT_PROMPT
 	if _swimmer.has_method("is_riding_flamingo") and bool(_swimmer.is_riding_flamingo()):
 		return FLAMINGO_DISMOUNT_PROMPT
+	if _swimmer.has_method("is_riding_jet_ski") and bool(_swimmer.is_riding_jet_ski()):
+		return JET_SKI_DISMOUNT_PROMPT
+	if _is_near_cave_chest():
+		return CAVE_CHEST_PROMPT
 	if _can_use_diving_board():
 		return DIVING_BOARD_PROMPT
 	if not _nearby_ladder().is_empty():
 		return LADDER_PROMPT
 	if not _nearby_pier_ladder().is_empty():
 		return PIER_LADDER_PROMPT
+	if not _nearby_island_ladder().is_empty():
+		return ISLAND_LADDER_PROMPT
+	if _is_near_jet_ski():
+		return JET_SKI_MOUNT_PROMPT
 	if _is_near_paddleboard():
 		return PADDLE_MOUNT_PROMPT
 	if _is_near_flamingo_float():

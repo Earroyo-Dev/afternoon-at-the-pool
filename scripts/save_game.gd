@@ -29,6 +29,7 @@ var _shell_balance := 0
 var _hat_equipped := false
 var _sunglasses_equipped := false
 var _scooter_paint := "mint"
+var _cave_chest_opened := false
 var _pending_load_mode: LoadMode = LoadMode.NEW
 
 
@@ -61,6 +62,7 @@ func load_save() -> void:
 	_hat_equipped = false
 	_sunglasses_equipped = false
 	_scooter_paint = "mint"
+	_cave_chest_opened = false
 	if not FileAccess.file_exists(_save_path):
 		return
 
@@ -102,6 +104,7 @@ func load_save() -> void:
 		var raw_goals: Variant = config.get_value("records", "soccer_goals", 0)
 		if raw_goals is int and int(raw_goals) > 0:
 			_soccer_goals = int(raw_goals)
+		_cave_chest_opened = bool(config.get_value("records", "cave_chest_opened", false))
 
 	if config.has_section("fish"):
 		for key: String in config.get_section_keys("fish"):
@@ -141,7 +144,7 @@ func has_save() -> bool:
 	for state: String in _resort_quests.values():
 		if state != DEFAULT_STATE:
 			return true
-	if _best_scooter_time > 0.0 or _soccer_goals > 0 or not _caught_fish.is_empty():
+	if _best_scooter_time > 0.0 or _soccer_goals > 0 or _cave_chest_opened or not _caught_fish.is_empty():
 		return true
 	if _shell_balance > 0 or not _collected_shells.is_empty() or not _shop_unlocked.is_empty():
 		return true
@@ -297,6 +300,18 @@ func get_scooter_paint() -> String:
 	return "mint"
 
 
+func is_cave_chest_opened() -> bool:
+	return _cave_chest_opened
+
+
+func set_cave_chest_opened(opened: bool) -> void:
+	if _cave_chest_opened == opened:
+		return
+	_cave_chest_opened = opened
+	_write_save()
+	changed.emit()
+
+
 func set_scooter_paint(paint_id: String) -> void:
 	if not VALID_PAINTS.has(paint_id):
 		return
@@ -378,6 +393,7 @@ func clear_save() -> void:
 	_hat_equipped = false
 	_sunglasses_equipped = false
 	_scooter_paint = "mint"
+	_cave_chest_opened = false
 	_remove_save_file()
 	if had_data:
 		changed.emit()
@@ -411,6 +427,8 @@ func _write_save() -> void:
 		config.set_value("records", "best_scooter_time", _best_scooter_time)
 	if _soccer_goals > 0:
 		config.set_value("records", "soccer_goals", _soccer_goals)
+	if _cave_chest_opened:
+		config.set_value("records", "cave_chest_opened", true)
 	for key: String in _caught_fish:
 		if _caught_fish[key]:
 			config.set_value("fish", key, true)

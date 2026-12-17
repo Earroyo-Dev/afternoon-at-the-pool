@@ -37,6 +37,8 @@ var _benches: Array[Dictionary] = []
 var _scooter: Node3D
 var _paddleboard: Node3D
 var _flamingo_float: Node3D
+var _jet_ski: Node3D
+var _lighthouse_island: Node3D
 var _soccer_ball: Node3D
 var _scooter_race: Node3D
 var _pier_fishing: Node3D
@@ -105,6 +107,8 @@ func set_evening_intensity(intensity: float) -> void:
 		_ocean_shader_mat.set_shader_parameter("grazing_color", grazing)
 	if _coastal_life and _coastal_life.has_method("set_night_intensity"):
 		_coastal_life.set_night_intensity(_evening_intensity)
+	if _lighthouse_island and _lighthouse_island.has_method("set_evening_intensity"):
+		_lighthouse_island.set_evening_intensity(_evening_intensity)
 
 
 func get_benches() -> Array[Dictionary]:
@@ -121,6 +125,14 @@ func get_paddleboard() -> Node3D:
 
 func get_flamingo_float() -> Node3D:
 	return _flamingo_float
+
+
+func get_jet_ski() -> Node3D:
+	return _jet_ski
+
+
+func get_lighthouse_island() -> Node3D:
+	return _lighthouse_island
 
 
 func get_shop_anchor() -> Vector3:
@@ -226,6 +238,21 @@ func _build_sandbox_actors() -> void:
 	_flamingo_float.rotation.y = PI
 	_flamingo_float.visible = false
 	add_child(_flamingo_float)
+
+	_jet_ski = Node3D.new()
+	_jet_ski.name = "JetSki"
+	_jet_ski.set_script(load("res://scripts/jet_ski.gd"))
+	_jet_ski.position = Vector3(5.2, OCEAN_Y + 0.08, 66.8)
+	_jet_ski.rotation.y = PI
+	add_child(_jet_ski)
+
+	_lighthouse_island = Node3D.new()
+	_lighthouse_island.name = "LighthouseIsland"
+	_lighthouse_island.set_script(load("res://scripts/lighthouse_island.gd"))
+	add_child(_lighthouse_island)
+	var island_bench: Dictionary = _lighthouse_island.get_island_bench()
+	if not island_bench.is_empty():
+		_benches.append(island_bench)
 
 	_soccer_ball = Node3D.new()
 	_soccer_ball.name = "SoccerBall"
@@ -467,6 +494,8 @@ func _build_resort_npcs_and_quests() -> void:
 
 
 func get_zone_for_position(pos: Vector3) -> String:
+	if _lighthouse_island and _lighthouse_island.has_method("is_on_island") and bool(_lighthouse_island.is_on_island(pos)) and pos.y >= 0.15:
+		return "Lighthouse Island"
 	if pos.z >= 47.0 and absf(pos.x) <= 3.1 and pos.y >= 0.35:
 		return "Ocean Sunset Pier"
 	if pos.z >= 52.0:
@@ -692,19 +721,19 @@ func _build_golden_beach_and_ocean() -> void:
 	var shore_slope := _add_solid_box(Vector3(0.0, -1.18, 54.8), Vector3(128.0, 0.22, 8.6), _mat_sand, true)
 	shore_slope.rotation_degrees.x = 18.95
 
-	# Solid sunlit sandy ocean seabed floor for diving & coral exploration.
-	_add_solid_box(Vector3(0.0, SEABED_Y - 0.10, 78.0), Vector3(128.0, 0.20, 56.0), _mat_sand, true)
+	# Solid sunlit sandy ocean seabed floor for diving, coral exploration & Lighthouse Island.
+	_add_solid_box(Vector3(0.0, SEABED_Y - 0.10, 99.0), Vector3(136.0, 0.20, 98.0), _mat_sand, true)
 
 	# Sparkling swimmable turquoise ocean at Water.LEVEL (0.0) using animated wave shader.
 	var ocean_mesh := PlaneMesh.new()
-	ocean_mesh.size = Vector2(320.0, 160.0)
+	ocean_mesh.size = Vector2(320.0, 180.0)
 	ocean_mesh.subdivide_width = 64
-	ocean_mesh.subdivide_depth = 64
+	ocean_mesh.subdivide_depth = 72
 	ocean_mesh.material = _ocean_shader_mat
 	var ocean := MeshInstance3D.new()
 	ocean.name = "OceanWater"
 	ocean.mesh = ocean_mesh
-	ocean.position = Vector3(0.0, OCEAN_Y, 131.5)
+	ocean.position = Vector3(0.0, OCEAN_Y, 141.5)
 	ocean.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ocean)
 

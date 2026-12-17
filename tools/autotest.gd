@@ -518,7 +518,46 @@ func _run() -> void:
 		push_error("Expected CoastalLife 3D ocean surf audio and 6 soaring seagulls to be active.")
 		_ambience.quit_game(1)
 		return
-	print("AUTOTEST coastal_life seagulls=%d surf_playing=true" % coastal.get_seagull_count())
+	print("AUTOTEST coastal_life seagulls=6 surf_playing=true")
+	# 2b1e. Ride the Jet Ski over a floating ocean wave ramp out to Lighthouse Island and open the Bioluminescent Sea Cave chest!
+	var jet_ski: Node3D = resort.get_jet_ski()
+	var island: Node = resort.get_lighthouse_island()
+	if not _swimmer.mount_jet_ski(jet_ski):
+		push_error("Expected swimmer to mount the Jet Ski beside the Sunset Pier.")
+		_ambience.quit_game(1)
+		return
+	_swimmer.global_position = Vector3(10.5, _swimmer.global_position.y, 79.8)
+	_rig.yaw = PI * 0.92
+	_rig.pitch = -0.18
+	Input.action_press("move_forward")
+	await _wait(0.25)
+	Input.action_release("move_forward")
+	await _shot("05b13_jetski_lighthouse")
+	if not SaveGame.has_memory(&"wave_jumper"):
+		push_error("Expected riding Jet Ski across floating wave ramp to launch airborne and unlock wave_jumper.")
+		_ambience.quit_game(1)
+		return
+	_swimmer.global_position = Vector3(17.5, _swimmer.global_position.y, 98.5)
+	_swimmer.dismount_jet_ski()
+	await _wait(0.2)
+	if not _swimmer.is_walking_on_deck() or resort.get_zone_for_position(_swimmer.global_position) != "Lighthouse Island":
+		push_error("Expected dismounting Jet Ski at Lighthouse Island cove to step ashore, got zone=%s" % resort.get_zone_for_position(_swimmer.global_position))
+		_ambience.quit_game(1)
+		return
+	# Dive into the Bioluminescent Sea Cave and open the Captain's Treasure Chest (+12 shells).
+	_swimmer._set_land_collider(false)
+	_swimmer._locomotion = _swimmer.Locomotion.SWIMMING
+	_swimmer.global_position = island.get_chest_position() + Vector3(-1.2, 0.4, 0.0)
+	await _wait(0.15)
+	await _tap_action("interact")
+	if not island.is_chest_opened() or not SaveGame.is_cave_chest_opened() or not SaveGame.has_memory(&"lighthouse_explorer"):
+		push_error("Expected Bioluminescent Sea Cave chest to open and persist in SaveGame.")
+		_ambience.quit_game(1)
+		return
+	_swimmer._locomotion = _swimmer.Locomotion.WALKING
+	_swimmer._set_land_collider(true)
+	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
+	print("AUTOTEST jetski_and_lighthouse=ok shells=%d" % SaveGame.get_shells())
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
 	duck.nudge(Vector2(1.2, 0.4))
