@@ -43,6 +43,7 @@ var _soccer_ball: Node3D
 var _scooter_race: Node3D
 var _pier_fishing: Node3D
 var _coastal_life: Node3D
+var _marine_life: Node3D
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
 var _resort_quests: Array[Dictionary] = []
@@ -178,6 +179,10 @@ func get_coastal_life() -> Node3D:
 	return _coastal_life
 
 
+func get_marine_life() -> Node3D:
+	return _marine_life
+
+
 func update_soccer_scoreboard(goals: int) -> void:
 	_soccer_score_count = maxi(0, goals)
 	_refresh_soccer_scoreboard()
@@ -273,6 +278,11 @@ func _build_sandbox_actors() -> void:
 	_coastal_life.name = "CoastalLife"
 	_coastal_life.set_script(load("res://scripts/coastal_life.gd"))
 	add_child(_coastal_life)
+
+	_marine_life = Node3D.new()
+	_marine_life.name = "MarineLife"
+	_marine_life.set_script(load("res://scripts/marine_life.gd"))
+	add_child(_marine_life)
 
 	# Sparkling outdoor shower mist spray.
 	var drop_mat := StandardMaterial3D.new()

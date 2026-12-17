@@ -81,6 +81,7 @@ const MEMORIES := [
 	{"id": &"flamingo_cruise", "title": "Flamingo captain", "description": "Unlock and ride the giant pink flamingo float on the ocean."},
 	{"id": &"wave_jumper", "title": "Ocean wave jumper", "description": "Ride the Jet Ski and launch off a floating ocean wave ramp."},
 	{"id": &"lighthouse_explorer", "title": "Lighthouse explorer", "description": "Discover the Bioluminescent Sea Cave chest beneath Lighthouse Island."},
+	{"id": &"reef_naturalist", "title": "Reef naturalist", "description": "Spot all 4 marine wonders across the coral reef and sea cave."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -98,6 +99,7 @@ var _resort_world: Node
 var _scooter_race: Node
 var _pier_fishing: Node
 var _lighthouse_island: Node
+var _marine_life: Node
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
 @onready var _pool_atmosphere: Node = $PoolEnvironment/PoolAtmosphere
@@ -135,6 +137,7 @@ func _ready() -> void:
 	_pause_menu.resumed.connect(_on_pause_resumed)
 	_pause_menu.photo_mode_changed.connect(_on_photo_mode_changed)
 	_pause_menu.photo_saved.connect(_unlock_memory.bind(&"photo_snap"))
+	_pause_menu.photo_saved.connect(_on_photo_saved_marine_check)
 	_pause_menu.quit_requested.connect($PoolEnvironment/PoolAmbience.quit_game)
 	_swimmer.climbed_to_deck.connect(_unlock_memory.bind(&"deck_walk"))
 	_swimmer.lounger_rested.connect(_unlock_memory.bind(&"lounger_nap"))
@@ -179,6 +182,10 @@ func _ready() -> void:
 			_pier_fishing.fishing_stopped.connect(_refresh_active_hud)
 	if _resort_world and _resort_world.has_method("get_lighthouse_island"):
 		_lighthouse_island = _resort_world.get_lighthouse_island()
+	if _resort_world and _resort_world.has_method("get_marine_life"):
+		_marine_life = _resort_world.get_marine_life()
+		if _marine_life and _marine_life.has_signal("marine_sighted"):
+			_marine_life.marine_sighted.connect(_on_marine_sighted)
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -212,6 +219,8 @@ func _process(delta: float) -> void:
 			_scooter_race.get_gate_index() + 1,
 			_scooter_race.get_total_gates(),
 		])
+	if _marine_life and _marine_life.has_method("check_sightings"):
+		_marine_life.check_sightings(_swimmer.global_position)
 	if _resort_world and _resort_world.has_method("get_zone_for_position"):
 		var zone := String(_resort_world.get_zone_for_position(_swimmer.global_position))
 		if zone != _current_zone:
@@ -459,6 +468,13 @@ func get_resort_records() -> Array[Dictionary]:
 			if SaveGame.has_caught_fish(sp["id"]):
 				species_names.append(Locale.t(String(sp["name"])))
 	var fish_note := (", ".join(species_names)) if not species_names.is_empty() else Locale.t("Cast a bamboo rod near the tip of the Sunset Pier.")
+	var marine_seen := SaveGame.get_marine_sightings()
+	var marine_names: PackedStringArray = []
+	if _marine_life:
+		for mw in _marine_life.MARINE_WONDERS:
+			if SaveGame.has_marine_sighting(mw["id"]):
+				marine_names.append(Locale.t(String(mw["name"])))
+	var marine_note := (", ".join(marine_names)) if not marine_names.is_empty() else Locale.t("Dive the coral reef and sea cave to spot 4 marine wonders.")
 	return [
 		{
 			"title": "Scooter Time Trial",
@@ -477,6 +493,12 @@ func get_resort_records() -> Array[Dictionary]:
 			"badge": "%d / 5" % caught.size(),
 			"color": Color(0.58, 0.95, 0.72) if not caught.is_empty() else Color(0.62, 0.74, 0.78),
 			"note": fish_note,
+		},
+		{
+			"title": "Marine Reef Life",
+			"badge": "%d / 4" % marine_seen.size(),
+			"color": Color(0.58, 0.95, 0.72) if not marine_seen.is_empty() else Color(0.62, 0.74, 0.78),
+			"note": marine_note,
 		},
 	]
 
@@ -929,6 +951,19 @@ func _on_wave_ramp_jumped() -> void:
 	_unlock_memory(&"wave_jumper")
 	_play_encounter_cue(_pickup_audio, &"wave_jump")
 	show_toast(Locale.t("Big air off the ocean wave ramp!"), 2.2)
+
+
+func _on_marine_sighted(_wonder_id: StringName, wonder_name: String) -> void:
+	SaveGame.add_shells(2)
+	_play_encounter_cue(_pickup_audio, &"marine_sight")
+	show_toast(Locale.fmt("Marine Sighting: %s! (+2 shells)", [Locale.t(wonder_name)]), 2.8)
+	if SaveGame.get_marine_sightings().size() >= 4:
+		_unlock_memory(&"reef_naturalist")
+
+
+func _on_photo_saved_marine_check() -> void:
+	if _marine_life and _marine_life.has_method("check_photo_sightings"):
+		_marine_life.check_photo_sightings(_camera_rig.camera.global_position)
 
 
 func _open_cave_chest() -> void:

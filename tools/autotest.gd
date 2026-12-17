@@ -554,6 +554,27 @@ func _run() -> void:
 		push_error("Expected Bioluminescent Sea Cave chest to open and persist in SaveGame.")
 		_ambience.quit_game(1)
 		return
+	# 2b1f. Spot all 4 animated underwater marine wonders (Sea Turtle, Manta Ray, Reef School, Cave Starfish)!
+	var marine: Node = resort.get_marine_life()
+	if marine == null:
+		push_error("Expected MarineLife underwater reef node to exist.")
+		_ambience.quit_game(1)
+		return
+	var turtle_pos: Vector3 = marine.get_turtle_position()
+	_swimmer.global_position = Vector3(turtle_pos.x - 0.9, -1.92, turtle_pos.z + 1.8)
+	_rig.yaw = -0.35
+	_rig.pitch = -0.10
+	await _wait(0.25)
+	await _shot("05b14_sea_turtle")
+	_swimmer.global_position = marine.get_manta_position(0) + Vector3(0.0, 0.3, 1.8)
+	await _wait(0.15)
+	_swimmer.global_position = Vector3(10.5, -1.75, 61.5)
+	await _wait(0.15)
+	if SaveGame.get_marine_sightings().size() != 4 or not SaveGame.has_memory(&"reef_naturalist"):
+		push_error("Expected all 4 marine wonders to be sighted and unlock reef_naturalist, got %d" % SaveGame.get_marine_sightings().size())
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST marine_life sightings=%d/4 shells=%d" % [SaveGame.get_marine_sightings().size(), SaveGame.get_shells()])
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)

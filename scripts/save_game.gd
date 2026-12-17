@@ -21,6 +21,7 @@ var _encounters: Dictionary[String, String] = {}
 var _resort_quests: Dictionary[String, String] = {}
 var _memories: Dictionary[String, bool] = {}
 var _caught_fish: Dictionary[String, bool] = {}
+var _marine_sightings: Dictionary[String, bool] = {}
 var _collected_shells: Dictionary[String, bool] = {}
 var _shop_unlocked: Dictionary[String, bool] = {}
 var _best_scooter_time := 0.0
@@ -54,6 +55,7 @@ func load_save() -> void:
 	_resort_quests.clear()
 	_memories.clear()
 	_caught_fish.clear()
+	_marine_sightings.clear()
 	_collected_shells.clear()
 	_shop_unlocked.clear()
 	_best_scooter_time = 0.0
@@ -112,6 +114,12 @@ func load_save() -> void:
 			if caught is bool and bool(caught):
 				_caught_fish[key] = true
 
+	if config.has_section("marine"):
+		for key: String in config.get_section_keys("marine"):
+			var seen: Variant = config.get_value("marine", key, false)
+			if seen is bool and bool(seen):
+				_marine_sightings[key] = true
+
 	if config.has_section("shells"):
 		var raw_bal: Variant = config.get_value("shells", "balance", 0)
 		if raw_bal is int and int(raw_bal) >= 0:
@@ -144,7 +152,7 @@ func has_save() -> bool:
 	for state: String in _resort_quests.values():
 		if state != DEFAULT_STATE:
 			return true
-	if _best_scooter_time > 0.0 or _soccer_goals > 0 or _cave_chest_opened or not _caught_fish.is_empty():
+	if _best_scooter_time > 0.0 or _soccer_goals > 0 or _cave_chest_opened or not _caught_fish.is_empty() or not _marine_sightings.is_empty():
 		return true
 	if _shell_balance > 0 or not _collected_shells.is_empty() or not _shop_unlocked.is_empty():
 		return true
@@ -218,6 +226,28 @@ func get_caught_fish() -> PackedStringArray:
 	var list: PackedStringArray = []
 	for key: String in _caught_fish:
 		if _caught_fish[key]:
+			list.append(key)
+	return list
+
+
+func has_marine_sighting(wonder_id: StringName) -> bool:
+	return bool(_marine_sightings.get(String(wonder_id), false))
+
+
+func record_marine_sighting(wonder_id: StringName) -> bool:
+	var key := String(wonder_id).strip_edges()
+	if key.is_empty() or bool(_marine_sightings.get(key, false)):
+		return false
+	_marine_sightings[key] = true
+	_write_save()
+	changed.emit()
+	return true
+
+
+func get_marine_sightings() -> PackedStringArray:
+	var list: PackedStringArray = []
+	for key: String in _marine_sightings:
+		if _marine_sightings[key]:
 			list.append(key)
 	return list
 
@@ -385,6 +415,7 @@ func clear_save() -> void:
 	_resort_quests.clear()
 	_memories.clear()
 	_caught_fish.clear()
+	_marine_sightings.clear()
 	_collected_shells.clear()
 	_shop_unlocked.clear()
 	_best_scooter_time = 0.0
@@ -432,6 +463,9 @@ func _write_save() -> void:
 	for key: String in _caught_fish:
 		if _caught_fish[key]:
 			config.set_value("fish", key, true)
+	for key: String in _marine_sightings:
+		if _marine_sightings[key]:
+			config.set_value("marine", key, true)
 	if _shell_balance > 0 or not _collected_shells.is_empty():
 		config.set_value("shells", "balance", _shell_balance)
 		for key: String in _collected_shells:
