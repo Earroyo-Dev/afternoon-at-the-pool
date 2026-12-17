@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-035
 **Date**: 2026-12-17
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #35 — *Animated Reef Life & Marine Sightings*
 **Verified against**: commit 769dadb
 

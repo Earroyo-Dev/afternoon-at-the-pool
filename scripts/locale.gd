@@ -297,6 +297,15 @@ const ES := {
 	"Ride the Jet Ski and launch off a floating ocean wave ramp.": "Conduce la moto de agua y salta por una rampa flotante en el mar.",
 	"Lighthouse explorer": "Explorador del faro",
 	"Discover the Bioluminescent Sea Cave chest beneath Lighthouse Island.": "Descubre el cofre de la cueva marina bioluminiscente bajo la Isla del Faro.",
+	"Marine Reef Life": "Fauna marina del arrecife",
+	"Dive the coral reef and sea cave to spot 4 marine wonders.": "Bucea por el arrecife de coral y la cueva marina para avistar 4 especies marinas.",
+	"Friendly Sea Turtle": "Tortuga marina amigable",
+	"Coastal Manta Ray": "Mantarraya costera",
+	"Tropical Reef School": "Cardumen tropical de arrecife",
+	"Starlight Cave Starfish": "Estrellas bioluminiscentes",
+	"Marine Sighting: %s! (+2 shells)": "¡Avistamiento marino: %s! (+2 conchas)",
+	"Reef naturalist": "Naturalista del arrecife",
+	"Spot all 4 marine wonders across the coral reef and sea cave.": "Avista las 4 maravillas marinas en el arrecife de coral y la cueva marina.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",
