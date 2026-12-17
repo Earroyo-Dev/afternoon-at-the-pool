@@ -14,6 +14,7 @@ const MIN_TEXT_SCALE := 0.85
 const MAX_TEXT_SCALE := 1.35
 const SUPPORTED_LANGUAGES: PackedStringArray = ["en", "es"]
 const SUPPORTED_TIME_OF_DAY: PackedStringArray = ["auto", "midday", "sunset", "night", "cycle"]
+const SUPPORTED_WEATHER: PackedStringArray = ["sunny", "rain"]
 const SUPPORTED_SWIMMER_STYLES: PackedStringArray = ["classic", "ocean", "coral", "mint", "lavender", "sunflower"]
 const SWIMMER_STYLES := {
 	"classic": {"label": "Classic", "suit": Color(0.85, 0.20, 0.25), "cap": Color(0.98, 0.85, 0.20)},
@@ -29,6 +30,10 @@ const TIME_OF_DAY_LABELS := {
 	"sunset": "Sunset",
 	"night": "Night",
 	"cycle": "Live Cycle",
+}
+const WEATHER_LABELS := {
+	"sunny": "Sunny",
+	"rain": "Tropical Rain",
 }
 const VOLUME_BUSES := {
 	"master_volume": &"Master",
@@ -51,6 +56,8 @@ const DEFAULTS := {
 	"language": "en",
 	"text_scale": 1.0,
 	"time_of_day": "auto",
+	"weather": "sunny",
+	"minimap_enabled": true,
 	"swimmer_style": "classic",
 }
 
@@ -84,6 +91,10 @@ var text_scale: float:
 	get: return _values.text_scale
 var time_of_day: String:
 	get: return _values.time_of_day
+var weather: String:
+	get: return _values.weather
+var minimap_enabled: bool:
+	get: return _values.minimap_enabled
 var swimmer_style: String:
 	get: return _values.swimmer_style
 
@@ -141,6 +152,8 @@ func _validated(key: String, value: Variant) -> Variant:
 				return value if SUPPORTED_LANGUAGES.has(value) else DEFAULTS[key]
 			"time_of_day":
 				return value if SUPPORTED_TIME_OF_DAY.has(value) else DEFAULTS[key]
+			"weather":
+				return value if SUPPORTED_WEATHER.has(value) else DEFAULTS[key]
 			"swimmer_style":
 				return value if SUPPORTED_SWIMMER_STYLES.has(value) else DEFAULTS[key]
 		return DEFAULTS[key]

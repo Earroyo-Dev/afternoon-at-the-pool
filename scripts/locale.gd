@@ -317,6 +317,15 @@ const ES := {
 	"Coralito the Beach Crab joined you!": "¡El cangrejo playero Coralito ahora te acompaña!",
 	"Crab companion": "Compañero cangrejo",
 	"Adopt Coralito the beach crab pet at the Surf & Shell Kiosk.": "Adopta a Coralito el cangrejo ermitaño en el kiosco Surf & Shell.",
+	"Weather": "Clima",
+	"Sunny": "Soleado",
+	"Tropical Rain": "Lluvia tropical",
+	"Coastal minimap (M)": "Minimapa costero (M)",
+	"Press E / X to ring the Tropical Weather Bell": "Pulsa E / X para tocar la campana del clima tropical",
+	"Tropical sun-shower & ocean rainbow!": "¡Lluvia tropical con sol y arcoíris sobre el mar!",
+	"Clear sunny skies returned!": "¡Volvió el cielo despejado y soleado!",
+	"Rainbow chaser": "Cazador de arcoíris",
+	"Experience a warm tropical sun-shower and ocean rainbow.": "Vive una cálida lluvia tropical con arcoíris frente al océano.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",

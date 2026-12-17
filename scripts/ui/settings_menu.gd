@@ -33,11 +33,13 @@ func _ready() -> void:
 	text_size.value_changed.connect(func(value: float): GameSettings.set_preference("text_scale", value / 100.0))
 	%LanguageButton.pressed.connect(_toggle_language)
 	%TimeOfDayButton.pressed.connect(_cycle_time_of_day)
+	%WeatherButton.pressed.connect(_cycle_weather)
 	%SwimsuitButton.pressed.connect(_cycle_swimmer_style)
 	%InvertLook.toggled.connect(func(value: bool): GameSettings.set_preference("invert_look", value))
 	%Fullscreen.toggled.connect(func(value: bool): GameSettings.set_preference("fullscreen", value))
 	%Shadows.toggled.connect(func(value: bool): GameSettings.set_preference("shadows", value))
 	%GlintAssist.toggled.connect(func(value: bool): GameSettings.set_preference("glint_assist", value))
+	%MinimapCheck.toggled.connect(func(value: bool): GameSettings.set_preference("minimap_enabled", value))
 	%BackButton.pressed.connect(_close)
 	GameSettings.changed.connect(_refresh)
 	_refresh()
@@ -68,6 +70,12 @@ func _cycle_time_of_day() -> void:
 	GameSettings.set_preference("time_of_day", options[(idx + 1) % options.size()])
 
 
+func _cycle_weather() -> void:
+	var options := GameSettings.SUPPORTED_WEATHER
+	var idx := options.find(GameSettings.weather)
+	GameSettings.set_preference("weather", options[(idx + 1) % options.size()])
+
+
 func _cycle_swimmer_style() -> void:
 	var options := GameSettings.SUPPORTED_SWIMMER_STYLES
 	var idx := options.find(GameSettings.swimmer_style)
@@ -95,6 +103,7 @@ func _refresh() -> void:
 	%Fullscreen.set_pressed_no_signal(GameSettings.fullscreen)
 	%Shadows.set_pressed_no_signal(GameSettings.shadows)
 	%GlintAssist.set_pressed_no_signal(GameSettings.glint_assist)
+	%MinimapCheck.set_pressed_no_signal(GameSettings.minimap_enabled)
 	_refresh_locale()
 
 
@@ -110,6 +119,8 @@ func _refresh_locale() -> void:
 	%GlintAssist.text = Locale.t("Glint assist")
 	$Center/Panel/Options/Columns/ControlsColumn/TimeOfDayRow/Label.text = Locale.t("Time of day")
 	%TimeOfDayButton.text = Locale.t(str(GameSettings.TIME_OF_DAY_LABELS.get(GameSettings.time_of_day, "Auto")))
+	$Center/Panel/Options/Columns/ControlsColumn/WeatherRow/Label.text = Locale.t("Weather")
+	%WeatherButton.text = Locale.t(str(GameSettings.WEATHER_LABELS.get(GameSettings.weather, "Sunny")))
 
 	$Center/Panel/Options/Columns/AudioColumn/AudioHeading.text = Locale.t("Audio & Language")
 	$Center/Panel/Options/Columns/AudioColumn/MasterVolumeRow/Label.text = Locale.t("Master volume")
@@ -122,6 +133,7 @@ func _refresh_locale() -> void:
 	$Center/Panel/Options/Columns/AudioColumn/SwimsuitRow/Label.text = Locale.t("Swimsuit")
 	var style_info: Dictionary = GameSettings.SWIMMER_STYLES.get(GameSettings.swimmer_style, GameSettings.SWIMMER_STYLES["classic"])
 	%SwimsuitButton.text = Locale.t(str(style_info["label"]))
+	%MinimapCheck.text = Locale.t("Coastal minimap (M)")
 	%BackButton.text = Locale.t("Back")
 
 
