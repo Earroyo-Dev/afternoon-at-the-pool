@@ -123,9 +123,9 @@ operation = 2
 size = Vector3(20, 1, 33)
 
 [node name="OceanOpening" type="CSGBox3D" parent="Lawn"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 102)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 121)
 operation = 2
-size = Vector3(220, 1, 102)
+size = Vector3(240, 1, 140)
 
 [node name="Water" type="MeshInstance3D" parent="." unique_id=545607684]
 cast_shadow = 0

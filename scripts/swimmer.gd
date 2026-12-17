@@ -11,6 +11,8 @@ signal lounger_rested
 signal scooter_mounted
 signal ocean_paddled
 signal flamingo_ridden
+signal jet_ski_ridden
+signal wave_ramp_jumped
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -24,6 +26,9 @@ const PADDLE_SPEED := 5.6
 const PADDLE_SPRINT_SPEED := 8.2
 const FLAMINGO_SPEED := 4.8
 const FLAMINGO_SPRINT_SPEED := 6.8
+const JET_SKI_SPEED := 13.5
+const JET_SKI_TURBO_SPEED := 17.2
+const JET_SKI_GRAVITY := 17.0
 const LAND_GRAVITY := 18.0
 const JUMP_VELOCITY := 6.6
 const VERTICAL_SPEED := 2.0
@@ -40,11 +45,12 @@ const BOARD_TOP_Y := 1.08
 ## Vertical offset from the feet to Swimmer origin when standing upright (+90 deg pitch).
 const STAND_CENTER_OFFSET := 1.08
 const BOARD_GRAVITY := 9.8
-const WORLD_LIMIT_X := 54.0
+const WORLD_LIMIT_X := 58.0
 const WORLD_LIMIT_NORTH_Z := -35.0
-const WORLD_LIMIT_SOUTH_Z := 92.0
+const WORLD_LIMIT_SOUTH_Z := 136.0
 const SHORELINE_Z := 51.5
 const BEACH_STAND_Y := 0.295
+const ISLAND_STAND_Y := 0.38
 const PIER_HALF_WIDTH := 2.85
 const BASIN_EDGE_X := 5.76
 const BASIN_EDGE_Z := 12.26
@@ -65,6 +71,7 @@ enum Locomotion {
 	RIDING_SCOOTER,
 	RIDING_PADDLEBOARD,
 	RIDING_FLAMINGO,
+	RIDING_JET_SKI,
 	JUMPING_IN,
 	DIVING_BOARD,
 }
@@ -105,6 +112,11 @@ var _scooter_ref: Node3D
 var _scooter_steer := 0.0
 var _paddleboard_ref: Node3D
 var _flamingo_ref: Node3D
+var _jet_ski_ref: Node3D
+var _jet_ski_height := 0.0
+var _jet_ski_vy := 0.0
+var _ramp_cooldown := 0.0
+var _lighthouse_ref: Node
 var _paddle_phase := 0.0
 var _paddle_prop: Node3D
 var _sun_hat_prop: Node3D
@@ -144,6 +156,7 @@ func _ready() -> void:
 		_diving_board_mesh = root.get_node_or_null("PoolEnvironment/Pool/DivingBoard") as Node3D
 		if _diving_board_mesh:
 			_board_rest_y = _diving_board_mesh.position.y
+		_lighthouse_ref = root.get_node_or_null("PoolEnvironment/PoolsideProps/ResortWorld/LighthouseIsland")
 	_suit_mat = StandardMaterial3D.new()
 	_suit_mat.roughness = 0.6
 	_cap_mat = StandardMaterial3D.new()
@@ -377,7 +390,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.LADDER_CLIMB:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -404,6 +417,10 @@ func is_riding_paddleboard() -> bool:
 
 func is_riding_flamingo() -> bool:
 	return _locomotion == Locomotion.RIDING_FLAMINGO
+
+
+func is_riding_jet_ski() -> bool:
+	return _locomotion == Locomotion.RIDING_JET_SKI
 
 
 func is_diving_from_board() -> bool:
@@ -433,7 +450,7 @@ func is_busy_in_transition() -> bool:
 
 
 func is_sprinting() -> bool:
-	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO) and Input.is_action_pressed("sprint")
+	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI) and Input.is_action_pressed("sprint")
 
 
 func can_vault_pool_edge() -> bool:
@@ -457,6 +474,12 @@ func _get_rim_vault_target() -> Dictionary:
 		return {
 			"deck": Vector3(clampf(p.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.4),
 			"yaw": 0.0,
+		}
+	# Lighthouse Island cove climb-out onto sandy island beach.
+	if p.x >= 11.2 and p.x <= 25.8 and p.z >= 95.8 and p.z <= 101.2:
+		return {
+			"deck": Vector3(clampf(p.x, 12.5, 24.5), ISLAND_STAND_Y + STAND_CENTER_OFFSET, 102.2),
+			"yaw": PI,
 		}
 	# Keep clear of the north diving board stand and ocean outside the pool basin.
 	if absf(p.x) > 6.1 or absf(p.z) > 12.6:
@@ -612,12 +635,20 @@ func dismount_paddleboard() -> void:
 		return
 	if _paddle_prop:
 		_paddle_prop.visible = false
-	if _paddleboard_ref and is_instance_valid(_paddleboard_ref) and _paddleboard_ref.has_method("set_ridden"):
-		_paddleboard_ref.set_ridden(false)
-	var board_pos := _paddleboard_ref.global_position if (_paddleboard_ref and is_instance_valid(_paddleboard_ref)) else global_position
+	var board_pos := global_position
+	if _paddleboard_ref and is_instance_valid(_paddleboard_ref):
+		if _paddleboard_ref.has_method("set_ridden"):
+			_paddleboard_ref.set_ridden(false)
+		_paddleboard_ref.global_position = Vector3(board_pos.x, Water.LEVEL + 0.05, board_pos.z)
 	_paddleboard_ref = null
 	if board_pos.z <= 54.4 and absf(board_pos.x) > PIER_HALF_WIDTH + 0.35:
 		global_position = Vector3(clampf(board_pos.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.5)
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	elif board_pos.x >= 9.0 and board_pos.x <= 28.0 and board_pos.z >= 93.0 and board_pos.z <= 116.5:
+		global_position = Vector3(17.5, ISLAND_STAND_Y + STAND_CENTER_OFFSET, 102.2)
 		_locomotion = Locomotion.WALKING
 		velocity = Vector3.ZERO
 		_coyote_time = 0.12
@@ -650,12 +681,20 @@ func mount_flamingo_float(flamingo: Node3D) -> bool:
 func dismount_flamingo_float() -> void:
 	if _locomotion != Locomotion.RIDING_FLAMINGO:
 		return
-	if _flamingo_ref and is_instance_valid(_flamingo_ref) and _flamingo_ref.has_method("set_ridden"):
-		_flamingo_ref.set_ridden(false)
-	var fpos := _flamingo_ref.global_position if (_flamingo_ref and is_instance_valid(_flamingo_ref)) else global_position
+	var fpos := global_position
+	if _flamingo_ref and is_instance_valid(_flamingo_ref):
+		if _flamingo_ref.has_method("set_ridden"):
+			_flamingo_ref.set_ridden(false)
+		_flamingo_ref.global_position = Vector3(fpos.x, Water.LEVEL + 0.06, fpos.z)
 	_flamingo_ref = null
 	if fpos.z <= 54.4 and absf(fpos.x) > PIER_HALF_WIDTH + 0.35:
 		global_position = Vector3(clampf(fpos.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.5)
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	elif fpos.x >= 9.0 and fpos.x <= 28.0 and fpos.z >= 93.0 and fpos.z <= 116.5:
+		global_position = Vector3(17.5, ISLAND_STAND_Y + STAND_CENTER_OFFSET, 102.2)
 		_locomotion = Locomotion.WALKING
 		velocity = Vector3.ZERO
 		_coyote_time = 0.12
@@ -666,6 +705,71 @@ func dismount_flamingo_float() -> void:
 		_locomotion = Locomotion.SWIMMING
 		velocity = Vector3.ZERO
 		_set_land_collider(false)
+
+
+func mount_jet_ski(jet_ski: Node3D) -> bool:
+	if (_locomotion != Locomotion.WALKING and _locomotion != Locomotion.SWIMMING) or jet_ski == null:
+		return false
+	set_holding_lemonade(false)
+	_set_land_collider(false)
+	_jet_ski_ref = jet_ski
+	if _jet_ski_ref.has_method("set_ridden"):
+		_jet_ski_ref.set_ridden(true)
+	_locomotion = Locomotion.RIDING_JET_SKI
+	_walk_yaw = jet_ski.rotation.y
+	_scooter_steer = 0.0
+	_jet_ski_height = 0.0
+	_jet_ski_vy = 0.0
+	_ramp_cooldown = 0.0
+	global_position = Vector3(jet_ski.global_position.x, Water.LEVEL + 0.86, jet_ski.global_position.z)
+	velocity = Vector3.ZERO
+	jet_ski_ridden.emit()
+	return true
+
+
+func dismount_jet_ski() -> void:
+	if _locomotion != Locomotion.RIDING_JET_SKI:
+		return
+	var jpos := global_position
+	if _jet_ski_ref and is_instance_valid(_jet_ski_ref):
+		if _jet_ski_ref.has_method("set_ridden"):
+			_jet_ski_ref.set_ridden(false)
+		_jet_ski_ref.global_position = Vector3(jpos.x, Water.LEVEL + 0.08, jpos.z)
+	_jet_ski_ref = null
+	_jet_ski_height = 0.0
+	_jet_ski_vy = 0.0
+	if jpos.z <= 54.4 and absf(jpos.x) > PIER_HALF_WIDTH + 0.35:
+		global_position = Vector3(clampf(jpos.x, -WORLD_LIMIT_X + 1.0, WORLD_LIMIT_X - 1.0), BEACH_STAND_Y + STAND_CENTER_OFFSET, 50.5)
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	elif jpos.x >= 9.0 and jpos.x <= 28.0 and jpos.z >= 93.0 and jpos.z <= 116.5:
+		global_position = Vector3(17.5, ISLAND_STAND_Y + STAND_CENTER_OFFSET, 102.2)
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	elif absf(jpos.x) <= 6.8 and jpos.z >= 49.0 and jpos.z <= 69.8:
+		global_position = Vector3(1.4, 0.62 + STAND_CENTER_OFFSET, clampf(jpos.z, 52.0, 68.0))
+		_locomotion = Locomotion.WALKING
+		velocity = Vector3.ZERO
+		_coyote_time = 0.12
+		_set_land_collider(true)
+	else:
+		var side := Vector3(1.2, 0.0, 0.0).rotated(Vector3.UP, _walk_yaw)
+		global_position = Vector3(clampf(jpos.x + side.x, -WORLD_LIMIT_X, WORLD_LIMIT_X), float_height(), clampf(jpos.z + side.z, 52.8, WORLD_LIMIT_SOUTH_Z))
+		_locomotion = Locomotion.SWIMMING
+		velocity = Vector3.ZERO
+		_set_land_collider(false)
+
+
+func launch_jet_ski_ramp() -> void:
+	if _locomotion != Locomotion.RIDING_JET_SKI:
+		return
+	_jet_ski_vy = 8.4
+	_ramp_cooldown = 0.9
+	wave_ramp_jumped.emit()
 
 
 func jump_into_pool(dir_xz: Vector2) -> void:
@@ -718,6 +822,8 @@ func _physics_process(delta: float) -> void:
 			_step_riding_paddleboard(delta)
 		Locomotion.RIDING_FLAMINGO:
 			_step_riding_flamingo(delta)
+		Locomotion.RIDING_JET_SKI:
+			_step_riding_jet_ski(delta)
 		Locomotion.JUMPING_IN:
 			_step_jumping_in(delta)
 		Locomotion.DIVING_BOARD:
@@ -761,6 +867,9 @@ func _step_swimming(delta: float) -> void:
 		global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
 		global_position.z = clampf(global_position.z, 51.4, WORLD_LIMIT_SOUTH_Z)
 		if at_surface and global_position.z <= 52.2 and absf(global_position.x) > PIER_HALF_WIDTH + 0.2 and direction.z < -0.2:
+			start_edge_vault()
+			return
+		if at_surface and global_position.x >= 11.2 and global_position.x <= 25.8 and global_position.z >= 96.5 and global_position.z <= 101.2 and direction.z > 0.2:
 			start_edge_vault()
 			return
 
@@ -1042,6 +1151,80 @@ func _step_riding_flamingo(delta: float) -> void:
 	if _flamingo_ref.has_method("sync_with_rider"):
 		_flamingo_ref.sync_with_rider(global_position, _walk_yaw, move_speed, _scooter_steer, delta)
 	global_position.y = _flamingo_ref.global_position.y + 0.44
+
+
+func _step_riding_jet_ski(delta: float) -> void:
+	if _jet_ski_ref == null or not is_instance_valid(_jet_ski_ref):
+		_locomotion = Locomotion.SWIMMING
+		return
+	if _lighthouse_ref == null:
+		var root := get_parent()
+		if root:
+			_lighthouse_ref = root.get_node_or_null("PoolEnvironment/PoolsideProps/ResortWorld/LighthouseIsland")
+	_ramp_cooldown = maxf(0.0, _ramp_cooldown - delta)
+
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back") if controls_enabled else Vector2.ZERO
+	var yaw: float = camera_rig.yaw if camera_rig else 0.0
+	var direction := Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, yaw)
+	var target_speed := JET_SKI_TURBO_SPEED if is_sprinting() else JET_SKI_SPEED
+	var blend := 1.0 - exp(-6.2 * delta)
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).lerp(direction * target_speed, blend)
+
+	if controls_enabled and Input.is_action_just_pressed("rise") and _jet_ski_height <= 0.04:
+		_jet_ski_vy = 5.4
+	if _ramp_cooldown <= 0.0 and _jet_ski_height <= 0.25 and _lighthouse_ref and _lighthouse_ref.has_method("is_near_wave_ramp") and bool(_lighthouse_ref.is_near_wave_ramp(global_position)):
+		launch_jet_ski_ramp()
+
+	if _jet_ski_height > 0.0 or _jet_ski_vy > 0.0:
+		var prev_h := _jet_ski_height
+		_jet_ski_vy -= JET_SKI_GRAVITY * delta
+		_jet_ski_height += _jet_ski_vy * delta
+		if _jet_ski_height <= 0.0:
+			_jet_ski_height = 0.0
+			if prev_h > 0.45 or _jet_ski_vy < -4.5:
+				diving_board_splashed.emit()
+			_jet_ski_vy = 0.0
+
+	velocity = Vector3(horizontal.x, _jet_ski_vy, horizontal.z)
+	global_position += Vector3(horizontal.x, 0.0, horizontal.z) * delta
+
+	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X + 1.5, WORLD_LIMIT_X - 1.5)
+	global_position.z = clampf(global_position.z, 53.0, WORLD_LIMIT_SOUTH_Z - 1.5)
+	# Keep clear of the Sunset Pier pilings & Lighthouse Island dry plateau.
+	if absf(global_position.x) < PIER_HALF_WIDTH + 0.95 and global_position.z < 70.6:
+		global_position.x = (PIER_HALF_WIDTH + 0.95) * (1.0 if global_position.x >= 0.0 else -1.0)
+		velocity.x = 0.0
+	if global_position.x > 9.8 and global_position.x < 27.2 and global_position.z > 99.6 and global_position.z < 115.2:
+		if global_position.z < 103.0:
+			global_position.z = 99.6
+			velocity.z = 0.0
+		elif global_position.x < 18.5:
+			global_position.x = 9.8
+			velocity.x = 0.0
+		else:
+			global_position.x = 27.2
+			velocity.x = 0.0
+
+	var move_speed := Vector2(velocity.x, velocity.z).length()
+	var prev_yaw := _walk_yaw
+	if move_speed > 0.25:
+		var desired_yaw := atan2(-velocity.x, -velocity.z)
+		_walk_yaw = lerp_angle(_walk_yaw, desired_yaw, 1.0 - exp(-8.5 * delta))
+	var yaw_delta := wrapf(_walk_yaw - prev_yaw, -PI, PI)
+	_scooter_steer = lerpf(_scooter_steer, clampf(yaw_delta * 14.0, -1.0, 1.0), 1.0 - exp(-10.0 * delta))
+
+	var anim_blend := 1.0 - exp(-11.0 * delta)
+	_model.rotation.x = lerpf(_model.rotation.x, deg_to_rad(74.0), anim_blend)
+	_model.rotation.y = _walk_yaw
+	_model.rotation.z = lerpf(_model.rotation.z, clampf(-_scooter_steer * 0.20, -0.25, 0.25), anim_blend)
+	_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, -56.0, anim_blend)
+	_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -56.0, anim_blend)
+	_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-120.0, -16.0, 0.0), anim_blend)
+	_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(Vector3(-120.0, 16.0, 0.0), anim_blend)
+
+	if _jet_ski_ref.has_method("sync_with_rider"):
+		_jet_ski_ref.sync_with_rider(global_position, _walk_yaw, move_speed, _scooter_steer, _jet_ski_height, _jet_ski_vy, delta)
+	global_position.y = _jet_ski_ref.global_position.y + 0.78
 
 
 func _step_lounger_rest(delta: float) -> void:

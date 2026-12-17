@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-034
 **Date**: 2026-12-17
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #34 — *Jet Ski, Wave Ramps & Lighthouse Island*
 **Verified against**: commit 769dadb
 
