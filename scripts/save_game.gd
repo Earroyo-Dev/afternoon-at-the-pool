@@ -14,6 +14,7 @@ const SAVE_VERSION := 1
 const DEFAULT_STATE := "looking"
 const VALID_STATES: PackedStringArray = ["looking", "carrying", "returned"]
 const VALID_PAINTS: PackedStringArray = ["mint", "coral", "pineapple", "neon"]
+const VALID_CABANA_THEMES: PackedStringArray = ["sunset_gold", "ocean_breeze", "neon_party"]
 
 var _save_path := PATH
 var _isolated := false
@@ -29,7 +30,9 @@ var _soccer_goals := 0
 var _shell_balance := 0
 var _hat_equipped := false
 var _sunglasses_equipped := false
+var _pet_equipped := false
 var _scooter_paint := "mint"
+var _cabana_theme := "sunset_gold"
 var _cave_chest_opened := false
 var _pending_load_mode: LoadMode = LoadMode.NEW
 
@@ -63,7 +66,9 @@ func load_save() -> void:
 	_shell_balance = 0
 	_hat_equipped = false
 	_sunglasses_equipped = false
+	_pet_equipped = false
 	_scooter_paint = "mint"
+	_cabana_theme = "sunset_gold"
 	_cave_chest_opened = false
 	if not FileAccess.file_exists(_save_path):
 		return
@@ -134,11 +139,15 @@ func load_save() -> void:
 	if config.has_section("shop"):
 		_hat_equipped = bool(config.get_value("shop", "hat_equipped", false))
 		_sunglasses_equipped = bool(config.get_value("shop", "sunglasses_equipped", false))
+		_pet_equipped = bool(config.get_value("shop", "pet_equipped", false))
 		var raw_paint: Variant = config.get_value("shop", "scooter_paint", "mint")
 		if raw_paint is String and VALID_PAINTS.has(raw_paint):
 			_scooter_paint = raw_paint
+		var raw_theme: Variant = config.get_value("shop", "cabana_theme", "sunset_gold")
+		if raw_theme is String and VALID_CABANA_THEMES.has(raw_theme):
+			_cabana_theme = raw_theme
 		for key: String in config.get_section_keys("shop"):
-			if key in ["hat_equipped", "sunglasses_equipped", "scooter_paint"]:
+			if key in ["hat_equipped", "sunglasses_equipped", "pet_equipped", "scooter_paint", "cabana_theme"]:
 				continue
 			var unl: Variant = config.get_value("shop", key, false)
 			if unl is bool and bool(unl):
@@ -282,7 +291,7 @@ func collect_shell_pickup(shell_id: StringName, value: int = 1) -> bool:
 
 func is_shop_unlocked(item_id: StringName) -> bool:
 	var key := String(item_id)
-	if key == "scooter_mint":
+	if key == "scooter_mint" or key == "cabana_sunset_gold":
 		return true
 	return bool(_shop_unlocked.get(key, false))
 
@@ -320,6 +329,34 @@ func set_sunglasses_equipped(enabled: bool) -> void:
 	if enabled and not is_shop_unlocked(&"sunglasses"):
 		return
 	_sunglasses_equipped = enabled
+	_write_save()
+	changed.emit()
+
+
+func is_pet_equipped() -> bool:
+	return _pet_equipped and is_shop_unlocked(&"crab_pet")
+
+
+func set_pet_equipped(enabled: bool) -> void:
+	if enabled and not is_shop_unlocked(&"crab_pet"):
+		return
+	_pet_equipped = enabled
+	_write_save()
+	changed.emit()
+
+
+func get_cabana_theme() -> String:
+	if VALID_CABANA_THEMES.has(_cabana_theme) and is_shop_unlocked(StringName("cabana_" + _cabana_theme)):
+		return _cabana_theme
+	return "sunset_gold"
+
+
+func set_cabana_theme(theme_id: String) -> void:
+	if not VALID_CABANA_THEMES.has(theme_id):
+		return
+	if not is_shop_unlocked(StringName("cabana_" + theme_id)):
+		return
+	_cabana_theme = theme_id
 	_write_save()
 	changed.emit()
 
@@ -423,7 +460,9 @@ func clear_save() -> void:
 	_shell_balance = 0
 	_hat_equipped = false
 	_sunglasses_equipped = false
+	_pet_equipped = false
 	_scooter_paint = "mint"
+	_cabana_theme = "sunset_gold"
 	_cave_chest_opened = false
 	_remove_save_file()
 	if had_data:
@@ -471,10 +510,12 @@ func _write_save() -> void:
 		for key: String in _collected_shells:
 			if _collected_shells[key]:
 				config.set_value("shells", key, true)
-	if not _shop_unlocked.is_empty() or _hat_equipped or _sunglasses_equipped or _scooter_paint != "mint":
+	if not _shop_unlocked.is_empty() or _hat_equipped or _sunglasses_equipped or _pet_equipped or _scooter_paint != "mint" or _cabana_theme != "sunset_gold":
 		config.set_value("shop", "hat_equipped", _hat_equipped)
 		config.set_value("shop", "sunglasses_equipped", _sunglasses_equipped)
+		config.set_value("shop", "pet_equipped", _pet_equipped)
 		config.set_value("shop", "scooter_paint", _scooter_paint)
+		config.set_value("shop", "cabana_theme", _cabana_theme)
 		for key: String in _shop_unlocked:
 			if _shop_unlocked[key]:
 				config.set_value("shop", key, true)

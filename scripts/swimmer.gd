@@ -423,6 +423,40 @@ func is_riding_jet_ski() -> bool:
 	return _locomotion == Locomotion.RIDING_JET_SKI
 
 
+func get_heading_yaw() -> float:
+	if _locomotion == Locomotion.SWIMMING:
+		return _model.rotation.y
+	return _walk_yaw
+
+
+func get_pet_vehicle_perch() -> Dictionary:
+	if _locomotion == Locomotion.RIDING_SCOOTER and _scooter_ref and is_instance_valid(_scooter_ref):
+		return {
+			"active": true,
+			"position": _scooter_ref.global_position + Vector3(0.0, 0.20, -0.30).rotated(Vector3.UP, _walk_yaw),
+			"yaw": _walk_yaw,
+		}
+	if _locomotion == Locomotion.RIDING_PADDLEBOARD and _paddleboard_ref and is_instance_valid(_paddleboard_ref):
+		return {
+			"active": true,
+			"position": _paddleboard_ref.global_position + Vector3(0.0, 0.10, -0.82).rotated(Vector3.UP, _walk_yaw),
+			"yaw": _walk_yaw,
+		}
+	if _locomotion == Locomotion.RIDING_FLAMINGO and _flamingo_ref and is_instance_valid(_flamingo_ref):
+		return {
+			"active": true,
+			"position": _flamingo_ref.global_position + Vector3(0.32, 0.42, -0.34).rotated(Vector3.UP, _walk_yaw),
+			"yaw": _walk_yaw,
+		}
+	if _locomotion == Locomotion.RIDING_JET_SKI and _jet_ski_ref and is_instance_valid(_jet_ski_ref):
+		return {
+			"active": true,
+			"position": _jet_ski_ref.global_position + Vector3(0.0, 0.56, -0.78).rotated(Vector3.UP, _walk_yaw),
+			"yaw": _walk_yaw,
+		}
+	return {"active": false}
+
+
 func is_diving_from_board() -> bool:
 	return _locomotion == Locomotion.DIVING_BOARD
 

@@ -575,9 +575,42 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	print("AUTOTEST marine_life sightings=%d/4 shells=%d" % [SaveGame.get_marine_sightings().size(), SaveGame.get_shells()])
+	# 2b1g. Adopt Coralito the Beach Crab Pet & Ocean Breeze VIP Cabana theme, verify 3D trophies and pet vehicle perch!
+	_swimmer._locomotion = _swimmer.Locomotion.WALKING
+	_swimmer._set_land_collider(true)
+	_swimmer.global_position = Vector3(-11.4, 1.50, 33.2)
+	_swimmer._walk_yaw = 0.22
+	_rig.yaw = 0.22
+	_rig.pitch = -0.18
+	if not shop.purchase_or_toggle(&"crab_pet") or not shop.purchase_or_toggle(&"cabana_ocean_breeze"):
+		push_error("Expected purchasing Coralito Crab Pet and Ocean Breeze VIP Cabana theme to succeed.")
+		_ambience.quit_game(1)
+		return
+	var vip_cabana: Node = resort.get_vip_cabana()
+	var beach_pet: Node3D = resort.get_beach_pet()
+	await _wait(0.35)
+	if vip_cabana == null or vip_cabana.get_current_theme() != "ocean_breeze" or vip_cabana.get_visible_trophy_count() != 3:
+		push_error("Expected VIP Cabana theme=ocean_breeze and 3 earned 3D trophies before 5/5 pool completion, got count=%s" % (vip_cabana.get_visible_trophy_count() if vip_cabana else -1))
+		_ambience.quit_game(1)
+		return
+	if beach_pet == null or not beach_pet.visible or not SaveGame.has_memory(&"beach_companion"):
+		push_error("Expected Coralito Beach Crab Pet to be visible beside player and unlock beach_companion.")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b15_vip_cabana_and_pet")
+	var scooter_for_pet: Node3D = resort.get_scooter()
+	scooter_for_pet.global_position = Vector3(-10.5, 0.31, 35.6)
+	_swimmer.mount_scooter(scooter_for_pet)
+	await _wait(0.12)
+	if not beach_pet.is_riding_with_player():
+		push_error("Expected Coralito Beach Crab Pet to perch on the Scooter while riding.")
+		_ambience.quit_game(1)
+		return
+	_swimmer.dismount_scooter()
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
+	print("AUTOTEST vip_cabana_and_pet=ok trophies=%d/4 theme=%s" % [vip_cabana.get_visible_trophy_count(), vip_cabana.get_current_theme()])
 	print("AUTOTEST jetski_and_lighthouse=ok shells=%d" % SaveGame.get_shells())
 	var duck := _main.get_node("PoolEnvironment/PoolsideProps/RubberDuck")
 	var hoop := _main.get_node("PoolEnvironment/PoolsideProps/PoolHoop")
@@ -1038,6 +1071,10 @@ func _run() -> void:
 		_encounter_complete.visible,
 		Engine.get_frames_per_second(),
 	])
+	if vip_cabana.get_visible_trophy_count() != 4:
+		push_error("Expected all 4 physical 3D trophies in VIP Cabana after returning all 5 pool items, got %d" % vip_cabana.get_visible_trophy_count())
+		_ambience.quit_game(1)
+		return
 	_ambience.quit_game()
 
 

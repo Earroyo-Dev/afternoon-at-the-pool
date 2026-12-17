@@ -82,6 +82,7 @@ const MEMORIES := [
 	{"id": &"wave_jumper", "title": "Ocean wave jumper", "description": "Ride the Jet Ski and launch off a floating ocean wave ramp."},
 	{"id": &"lighthouse_explorer", "title": "Lighthouse explorer", "description": "Discover the Bioluminescent Sea Cave chest beneath Lighthouse Island."},
 	{"id": &"reef_naturalist", "title": "Reef naturalist", "description": "Spot all 4 marine wonders across the coral reef and sea cave."},
+	{"id": &"beach_companion", "title": "Crab companion", "description": "Adopt Coralito the beach crab pet at the Surf & Shell Kiosk."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -186,6 +187,10 @@ func _ready() -> void:
 		_marine_life = _resort_world.get_marine_life()
 		if _marine_life and _marine_life.has_signal("marine_sighted"):
 			_marine_life.marine_sighted.connect(_on_marine_sighted)
+	if _resort_world and _resort_world.has_method("get_beach_pet"):
+		var pet: Node = _resort_world.get_beach_pet()
+		if pet and pet.has_method("set_swimmer"):
+			pet.set_swimmer(_swimmer)
 	_restore_saved_state()
 	_update_atmosphere(true)
 	_apply_hud_preferences()
@@ -943,8 +948,11 @@ func _on_shell_picked_up(_shell_id: StringName) -> void:
 	show_toast(Locale.fmt("+1 Sea Shell (Total: %d)", [SaveGame.get_shells()]), 1.6)
 
 
-func _on_shop_item_purchased(_item_id: StringName) -> void:
+func _on_shop_item_purchased(item_id: StringName) -> void:
 	_play_encounter_cue(_return_audio, &"shop_buy")
+	if item_id == &"crab_pet":
+		_unlock_memory(&"beach_companion")
+		show_toast(Locale.t("Coralito the Beach Crab joined you!"), 2.8)
 
 
 func _on_wave_ramp_jumped() -> void:

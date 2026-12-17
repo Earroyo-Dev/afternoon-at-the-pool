@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-036
 **Date**: 2026-12-17
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #36 — *VIP Player Cabana, 3D Trophies & Beach Pet*
 **Verified against**: commit 769dadb
 

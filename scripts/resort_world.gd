@@ -44,6 +44,8 @@ var _scooter_race: Node3D
 var _pier_fishing: Node3D
 var _coastal_life: Node3D
 var _marine_life: Node3D
+var _vip_cabana: Node3D
+var _beach_pet: Node3D
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
 var _resort_quests: Array[Dictionary] = []
@@ -110,6 +112,8 @@ func set_evening_intensity(intensity: float) -> void:
 		_coastal_life.set_night_intensity(_evening_intensity)
 	if _lighthouse_island and _lighthouse_island.has_method("set_evening_intensity"):
 		_lighthouse_island.set_evening_intensity(_evening_intensity)
+	if _vip_cabana and _vip_cabana.has_method("set_evening_intensity"):
+		_vip_cabana.set_evening_intensity(_evening_intensity)
 
 
 func get_benches() -> Array[Dictionary]:
@@ -149,6 +153,10 @@ func refresh_shop_unlocks() -> void:
 		_flamingo_float.visible = SaveGame.is_shop_unlocked(&"flamingo_float")
 	if _scooter and _scooter.has_method("apply_paint"):
 		_scooter.apply_paint(SaveGame.get_scooter_paint())
+	if _vip_cabana and _vip_cabana.has_method("apply_theme"):
+		_vip_cabana.apply_theme(SaveGame.get_cabana_theme())
+	if _vip_cabana and _vip_cabana.has_method("refresh_trophies"):
+		_vip_cabana.refresh_trophies()
 
 
 func get_pier_ladder() -> Dictionary:
@@ -181,6 +189,14 @@ func get_coastal_life() -> Node3D:
 
 func get_marine_life() -> Node3D:
 	return _marine_life
+
+
+func get_vip_cabana() -> Node3D:
+	return _vip_cabana
+
+
+func get_beach_pet() -> Node3D:
+	return _beach_pet
 
 
 func update_soccer_scoreboard(goals: int) -> void:
@@ -283,6 +299,19 @@ func _build_sandbox_actors() -> void:
 	_marine_life.name = "MarineLife"
 	_marine_life.set_script(load("res://scripts/marine_life.gd"))
 	add_child(_marine_life)
+
+	_vip_cabana = Node3D.new()
+	_vip_cabana.name = "VipCabana"
+	_vip_cabana.set_script(load("res://scripts/vip_cabana.gd"))
+	add_child(_vip_cabana)
+	var vip_bench: Dictionary = _vip_cabana.get_vip_bench()
+	if not vip_bench.is_empty():
+		_benches.append(vip_bench)
+
+	_beach_pet = Node3D.new()
+	_beach_pet.name = "BeachPet"
+	_beach_pet.set_script(load("res://scripts/beach_pet.gd"))
+	add_child(_beach_pet)
 
 	# Sparkling outdoor shower mist spray.
 	var drop_mat := StandardMaterial3D.new()
