@@ -40,6 +40,11 @@ const JET_SKI_DISMOUNT_PROMPT := "Press E / X to get off Jet Ski    Space / A: w
 const ISLAND_LADDER_PROMPT := "Press E / X to climb onto Lighthouse Island"
 const CAVE_CHEST_PROMPT := "Press E / X to open the Sea Cave Treasure Chest"
 const WEATHER_BELL_PROMPT := "Press E / X to ring the Tropical Weather Bell"
+const BONFIRE_ROAST_PROMPT := "Press E / X to roast a marshmallow"
+const BONFIRE_PUT_AWAY_PROMPT := "Press E / X to put away marshmallow skewer"
+const SANDCASTLE_START_PROMPT := "Press E / X to start building a sandcastle"
+const SANDCASTLE_TOWER_PROMPT := "Press E / X to add sandcastle towers (1 / 3)"
+const SANDCASTLE_CROWN_PROMPT := "Press E / X to crown the royal sandcastle (2 / 3)"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -85,6 +90,8 @@ const MEMORIES := [
 	{"id": &"reef_naturalist", "title": "Reef naturalist", "description": "Spot all 4 marine wonders across the coral reef and sea cave."},
 	{"id": &"beach_companion", "title": "Crab companion", "description": "Adopt Coralito the beach crab pet at the Surf & Shell Kiosk."},
 	{"id": &"rainbow_chaser", "title": "Rainbow chaser", "description": "Experience a warm tropical sun-shower and ocean rainbow."},
+	{"id": &"bonfire_night", "title": "Bonfire night", "description": "Roast a golden marshmallow by the crackling beach bonfire."},
+	{"id": &"sandcastle_architect", "title": "Sandcastle architect", "description": "Sculpt a grand 3-stage royal sandcastle on Golden Beach."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -104,6 +111,8 @@ var _pier_fishing: Node
 var _lighthouse_island: Node
 var _marine_life: Node
 var _tropical_weather: Node
+var _beach_bonfire: Node
+var _sandcastle_spots: Array[Node] = []
 var _minimap_hud: Control
 
 @onready var _pool_environment: Node3D = $PoolEnvironment
@@ -199,6 +208,10 @@ func _ready() -> void:
 		_tropical_weather = _resort_world.get_tropical_weather()
 		if _tropical_weather and _tropical_weather.has_method("set_camera"):
 			_tropical_weather.set_camera(_camera_rig.camera)
+	if _resort_world and _resort_world.has_method("get_beach_bonfire"):
+		_beach_bonfire = _resort_world.get_beach_bonfire()
+	if _resort_world and _resort_world.has_method("get_sandcastle_spots"):
+		_sandcastle_spots = _resort_world.get_sandcastle_spots()
 	_minimap_hud = Control.new()
 	_minimap_hud.set_script(load("res://scripts/ui/minimap_hud.gd"))
 	$HUD.add_child(_minimap_hud)
@@ -415,6 +428,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _is_near_weather_bell():
 			interact_weather_bell()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_bonfire():
+			interact_bonfire()
+			get_viewport().set_input_as_handled()
+			return
+		var castle := _nearby_sandcastle()
+		if castle != null:
+			interact_sandcastle(castle)
 			get_viewport().set_input_as_handled()
 			return
 		var bench := _nearby_bench()
@@ -1042,6 +1064,37 @@ func _on_weather_preference_changed() -> void:
 		_unlock_memory(&"rainbow_chaser")
 
 
+func interact_bonfire() -> void:
+	if _swimmer.has_method("is_holding_marshmallow") and bool(_swimmer.is_holding_marshmallow()):
+		_swimmer.set_holding_marshmallow(false)
+		show_toast(Locale.t("Enjoyed the warm toasted marshmallow!"), 2.2)
+		_refresh_active_hud()
+		return
+	_swimmer.set_holding_marshmallow(true)
+	_unlock_memory(&"bonfire_night")
+	_play_encounter_cue(_pickup_audio, &"bonfire_roast")
+	if _beach_bonfire and _beach_bonfire.has_method("mark_roasted") and bool(_beach_bonfire.mark_roasted()):
+		SaveGame.add_shells(2)
+		show_toast(Locale.t("Toasted a golden beach marshmallow! (+2 shells)"), 2.8)
+	else:
+		show_toast(Locale.t("Toasting a golden beach marshmallow!"), 2.4)
+	_refresh_active_hud()
+
+
+func interact_sandcastle(spot: Node) -> void:
+	if spot == null or not spot.has_method("advance_stage"):
+		return
+	var stage := int(spot.advance_stage())
+	_play_encounter_cue(_pickup_audio, &"sandcastle")
+	if stage >= 3:
+		_unlock_memory(&"sandcastle_architect")
+		SaveGame.add_shells(2)
+		show_toast(Locale.t("Grand Royal Sandcastle complete! (+2 shells)"), 2.8)
+	else:
+		show_toast(Locale.fmt("Sandcastle sculpted! (Stage %d / 3)", [stage]), 2.2)
+	_refresh_active_hud()
+
+
 func interact_shower() -> void:
 	if _resort_world == null or not _resort_world.has_method("toggle_shower"):
 		return
@@ -1224,6 +1277,22 @@ func _is_near_weather_bell() -> bool:
 	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 1.95
 
 
+func _is_near_bonfire() -> bool:
+	if (not _swimmer.is_walking_on_deck() and not _swimmer.is_sitting_on_bench()) or _beach_bonfire == null or not _beach_bonfire.has_method("get_bonfire_anchor"):
+		return false
+	var a: Vector3 = _beach_bonfire.get_bonfire_anchor()
+	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.15
+
+
+func _nearby_sandcastle() -> Node:
+	if not _swimmer.is_walking_on_deck():
+		return null
+	for spot: Node in _sandcastle_spots:
+		if spot and spot.has_method("is_player_near") and bool(spot.is_player_near(_swimmer)) and not bool(spot.is_complete()):
+			return spot
+	return null
+
+
 func _current_deck_prompt_key() -> String:
 	for rq in _resort_quests:
 		var r_item: Node = rq["item"]
@@ -1290,6 +1359,16 @@ func _non_quest_prompt_key() -> String:
 		return SHOWER_PROMPT
 	if _is_near_weather_bell():
 		return WEATHER_BELL_PROMPT
+	if _is_near_bonfire():
+		return BONFIRE_PUT_AWAY_PROMPT if (_swimmer.has_method("is_holding_marshmallow") and bool(_swimmer.is_holding_marshmallow())) else BONFIRE_ROAST_PROMPT
+	var castle := _nearby_sandcastle()
+	if castle != null:
+		var st := int(castle.get_stage())
+		if st == 0:
+			return SANDCASTLE_START_PROMPT
+		elif st == 1:
+			return SANDCASTLE_TOWER_PROMPT
+		return SANDCASTLE_CROWN_PROMPT
 	if not _nearby_bench().is_empty():
 		return BENCH_PROMPT
 	if _swimmer.has_method("can_vault_pool_edge") and bool(_swimmer.can_vault_pool_edge()):

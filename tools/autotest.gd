@@ -641,9 +641,47 @@ func _run() -> void:
 	await _shot("05b16_rainbow_and_minimap")
 	GameSettings.set_preference("weather", "sunny")
 	await _wait(0.05)
+	# 2b1i. Sculpt a 3-stage Grand Royal Sandcastle and roast a golden marshmallow at the Evening Beach Bonfire!
+	var castles: Array[Node] = resort.get_sandcastle_spots()
+	var bonfire: Node = resort.get_beach_bonfire()
+	if castles.size() != 3 or bonfire == null or not bonfire.is_embers_emitting():
+		push_error("Expected 3 shoreline SandcastleSpots and crackling BeachBonfire to exist.")
+		_ambience.quit_game(1)
+		return
+	_swimmer.global_position = Vector3(5.8, 1.38, 45.4)
+	await _wait(0.10)
+	for expected_stage in [1, 2, 3]:
+		await _tap_action("interact")
+		await _wait(0.08)
+		if SaveGame.get_sandcastle_stage(&"central") != expected_stage:
+			push_error("Expected central sandcastle stage=%d, got %d" % [expected_stage, SaveGame.get_sandcastle_stage(&"central")])
+			_ambience.quit_game(1)
+			return
+	if not SaveGame.has_memory(&"sandcastle_architect"):
+		push_error("Expected completing Stage 3 sandcastle to unlock sandcastle_architect.")
+		_ambience.quit_game(1)
+		return
+	GameSettings.set_preference("time_of_day", "sunset")
+	_swimmer.global_position = Vector3(12.0, 1.38, 44.6)
+	_swimmer._walk_yaw = -PI * 0.72
+	_rig.yaw = -PI * 0.78
+	_rig.pitch = -0.18
+	await _wait(0.55)
+	await _tap_action("interact")
+	await _wait(0.20)
+	if not _swimmer.is_holding_marshmallow() or not SaveGame.has_memory(&"bonfire_night"):
+		push_error("Expected bonfire interaction to hold marshmallow skewer and unlock bonfire_night.")
+		GameSettings.set_preference("time_of_day", "auto")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b17_bonfire_and_sandcastle")
+	_swimmer.set_holding_marshmallow(false)
+	GameSettings.set_preference("time_of_day", "auto")
+	await _wait(0.30)
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
+	print("AUTOTEST bonfire_and_sandcastles=ok shells=%d" % SaveGame.get_shells())
 	print("AUTOTEST minimap_and_weather=ok")
 	print("AUTOTEST vip_cabana_and_pet=ok trophies=%d/4 theme=%s" % [vip_cabana.get_visible_trophy_count(), vip_cabana.get_current_theme()])
 	print("AUTOTEST jetski_and_lighthouse=ok shells=%d" % SaveGame.get_shells())
