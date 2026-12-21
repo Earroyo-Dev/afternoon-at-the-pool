@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-040
 **Date**: 2026-12-21
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #40 — *Lighthouse Tropical Hang Glider*
 **Verified against**: commit 058bc66
 

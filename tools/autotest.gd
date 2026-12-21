@@ -705,6 +705,40 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	print("AUTOTEST waterslide=ok end_pos=%s shells=%d" % [_swimmer.global_position, SaveGame.get_shells()])
+	# 2b1k. Launch the Tropical Hang Glider atop Lighthouse Island and soar back over the resort!
+	var glider: Node = resort.get_hang_glider()
+	if glider == null:
+		push_error("Expected HangGlider node atop Lighthouse Island.")
+		_ambience.quit_game(1)
+		return
+	_swimmer._locomotion = _swimmer.Locomotion.WALKING
+	_swimmer._set_land_collider(true)
+	var g_launch: Vector3 = glider.get_launch_anchor()
+	_swimmer.global_position = Vector3(g_launch.x, 1.52 + 1.08, g_launch.z)
+	await _wait(0.12)
+	await _tap_action("interact")
+	if not _swimmer.is_hang_gliding() or not glider.is_flying():
+		push_error("Expected pressing interact at Lighthouse Glider Ramp to take off.")
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = 0.20
+	_rig.pitch = -0.22
+	await _wait(1.65)
+	Input.action_press("move_left")
+	await _wait(0.25)
+	Input.action_release("move_left")
+	await _shot("05b19_hang_glider")
+	if _swimmer.global_position.y < 6.0 or not SaveGame.has_memory(&"sky_glider"):
+		push_error("Expected Hang Glider thermal launch to soar above 6m and unlock sky_glider, got y=%.2f" % _swimmer.global_position.y)
+		_ambience.quit_game(1)
+		return
+	await _tap_action("interact")
+	await _wait(0.10)
+	if _swimmer.is_hang_gliding() or glider.is_flying():
+		push_error("Expected pressing interact while hang gliding to release glider cleanly.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST hang_glider=ok shells=%d" % SaveGame.get_shells())
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)

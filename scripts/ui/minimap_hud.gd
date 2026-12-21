@@ -139,6 +139,7 @@ func _draw_map_contents(canvas: Control) -> void:
 	_draw_blip(canvas, -12.5, 31.5, px, pz, 4.2, Color(0.98, 0.72, 0.96), true) # VIP Cabana
 	_draw_blip(canvas, -14.5, 49.5, px, pz, 4.0, Color(0.24, 0.88, 1.0), true) # Spiral Waterslide
 	_draw_blip(canvas, 13.5, 45.5, px, pz, 3.8, Color(1.0, 0.52, 0.16), true) # Beach Bonfire
+	_draw_blip(canvas, 21.2, 105.6, px, pz, 3.8, Color(1.0, 0.88, 0.24), false) # Lighthouse Hang Glider
 	_draw_blip(canvas, 22.8, 110.2, px, pz, 4.2, Color(1.0, 0.34, 0.30), true) # Lighthouse
 
 	if _resort_world:

@@ -14,6 +14,7 @@ signal flamingo_ridden
 signal jet_ski_ridden
 signal wave_ramp_jumped
 signal waterslide_finished
+signal hang_glider_launched
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -30,6 +31,9 @@ const FLAMINGO_SPRINT_SPEED := 6.8
 const JET_SKI_SPEED := 13.5
 const JET_SKI_TURBO_SPEED := 17.2
 const JET_SKI_GRAVITY := 17.0
+const GLIDER_SPEED := 12.2
+const GLIDER_BOOST_SPEED := 16.0
+const GLIDER_MAX_ALT := 21.0
 const LAND_GRAVITY := 18.0
 const JUMP_VELOCITY := 6.6
 const VERTICAL_SPEED := 2.0
@@ -76,6 +80,7 @@ enum Locomotion {
 	JUMPING_IN,
 	DIVING_BOARD,
 	WATERSLIDE,
+	HANG_GLIDING,
 }
 
 enum BoardPhase {
@@ -123,6 +128,10 @@ var _slide_ref: Node3D
 var _slide_t := 0.0
 var _slide_airborne := false
 var _slide_vel := Vector3.ZERO
+var _glider_ref: Node3D
+var _glider_vy := 0.0
+var _glider_roll := 0.0
+var _glider_flight_time := 0.0
 var _paddle_phase := 0.0
 var _paddle_prop: Node3D
 var _sun_hat_prop: Node3D
@@ -457,7 +466,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.WATERSLIDE:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.WATERSLIDE or _locomotion == Locomotion.HANG_GLIDING:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -492,6 +501,10 @@ func is_riding_jet_ski() -> bool:
 
 func is_riding_waterslide() -> bool:
 	return _locomotion == Locomotion.WATERSLIDE
+
+
+func is_hang_gliding() -> bool:
+	return _locomotion == Locomotion.HANG_GLIDING
 
 
 func get_waterslide_progress() -> float:
@@ -559,7 +572,7 @@ func is_busy_in_transition() -> bool:
 
 
 func is_sprinting() -> bool:
-	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI) and Input.is_action_pressed("sprint")
+	return controls_enabled and (_locomotion == Locomotion.SWIMMING or _locomotion == Locomotion.WALKING or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.HANG_GLIDING) and Input.is_action_pressed("sprint")
 
 
 func can_vault_pool_edge() -> bool:
@@ -898,6 +911,48 @@ func start_waterslide_ride(slide: Node3D) -> bool:
 	return true
 
 
+func launch_hang_glider(glider: Node3D) -> bool:
+	if (_locomotion != Locomotion.WALKING and _locomotion != Locomotion.SWIMMING) or glider == null or not glider.has_method("get_takeoff_position"):
+		return false
+	set_holding_lemonade(false)
+	_set_land_collider(false)
+	_glider_ref = glider
+	_glider_ref.set_flying(true)
+	_locomotion = Locomotion.HANG_GLIDING
+	_walk_yaw = 0.0
+	_glider_vy = 6.4
+	_glider_roll = 0.0
+	_glider_flight_time = 0.0
+	global_position = _glider_ref.get_takeoff_position()
+	velocity = Vector3(0.0, _glider_vy, -GLIDER_SPEED)
+	_glider_ref.sync_with_rider(global_position, _walk_yaw, 0.0, 0.14)
+	hang_glider_launched.emit()
+	return true
+
+
+func release_hang_glider() -> void:
+	if _locomotion != Locomotion.HANG_GLIDING:
+		return
+	if _glider_ref and is_instance_valid(_glider_ref):
+		_glider_ref.set_flying(false)
+	_glider_ref = null
+	var on_island := global_position.x >= 9.0 and global_position.x <= 27.5 and global_position.z >= 93.0 and global_position.z <= 116.5
+	var over_ocean := global_position.z >= 52.0 and not on_island
+	var over_pool := absf(global_position.x) < BASIN_EDGE_X and absf(global_position.z) < BASIN_EDGE_Z
+	if over_ocean or over_pool:
+		_set_land_collider(false)
+		_locomotion = Locomotion.SWIMMING
+		global_position.y = float_height()
+		velocity = Vector3(velocity.x * 0.35, -1.4, velocity.z * 0.35)
+		diving_board_splashed.emit()
+	else:
+		_set_land_collider(true)
+		_locomotion = Locomotion.WALKING
+		global_position.y = maxf(global_position.y, 1.40)
+		velocity = Vector3(velocity.x * 0.3, -0.5, velocity.z * 0.3)
+		_coyote_time = 0.12
+
+
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
@@ -956,6 +1011,8 @@ func _physics_process(delta: float) -> void:
 			_step_diving_board(delta)
 		Locomotion.WATERSLIDE:
 			_step_waterslide(delta)
+		Locomotion.HANG_GLIDING:
+			_step_hang_gliding(delta)
 
 
 func _step_swimming(delta: float) -> void:
@@ -1555,6 +1612,50 @@ func _step_waterslide(delta: float) -> void:
 			return
 	if delta > 0.0:
 		velocity = (global_position - prev) / delta
+
+
+func _step_hang_gliding(delta: float) -> void:
+	if _glider_ref == null or not is_instance_valid(_glider_ref):
+		release_hang_glider()
+		return
+	_glider_flight_time += delta
+	var steer_in := Input.get_axis("move_right", "move_left") if controls_enabled else 0.0
+	_walk_yaw = fmod(_walk_yaw + steer_in * 1.45 * delta, TAU)
+	_glider_roll = lerpf(_glider_roll, steer_in * deg_to_rad(24.0), 1.0 - exp(-6.0 * delta))
+
+	var target_vy := -0.85
+	if _glider_flight_time < 1.15:
+		target_vy = 5.4
+	elif controls_enabled and Input.is_action_pressed("rise"):
+		target_vy = 2.8 if global_position.y < GLIDER_MAX_ALT else 0.0
+	elif controls_enabled and Input.is_action_pressed("dive"):
+		target_vy = -5.4
+	_glider_vy = lerpf(_glider_vy, target_vy, 1.0 - exp(-4.5 * delta))
+
+	var speed := GLIDER_BOOST_SPEED if is_sprinting() else GLIDER_SPEED
+	var fwd := Vector3(0.0, 0.0, -1.0).rotated(Vector3.UP, _walk_yaw) * speed
+	velocity = Vector3(fwd.x, _glider_vy, fwd.z)
+	global_position += velocity * delta
+	global_position.x = clampf(global_position.x, -WORLD_LIMIT_X, WORLD_LIMIT_X)
+	global_position.z = clampf(global_position.z, WORLD_LIMIT_NORTH_Z, WORLD_LIMIT_SOUTH_Z)
+	global_position.y = clampf(global_position.y, Water.LEVEL + 0.25, GLIDER_MAX_ALT)
+
+	var pitch_ang := clampf(_glider_vy * 0.04, -0.24, 0.24)
+	_model.rotation = Vector3(deg_to_rad(14.0) + pitch_ang, _walk_yaw, _glider_roll)
+	_left_hip.rotation_degrees.x = -8.0
+	_right_hip.rotation_degrees.x = -8.0
+	_left_shoulder.rotation_degrees = Vector3(-42.0, 14.0, 0.0)
+	_right_shoulder.rotation_degrees = Vector3(-42.0, -14.0, 0.0)
+	_glider_ref.sync_with_rider(global_position, _walk_yaw, _glider_roll, pitch_ang)
+
+	if _glider_flight_time > 0.85:
+		var on_island := global_position.x >= 9.0 and global_position.x <= 27.5 and global_position.z >= 93.0 and global_position.z <= 116.5
+		var over_ocean := global_position.z >= 52.0 and not on_island
+		var over_pool := absf(global_position.x) < BASIN_EDGE_X and absf(global_position.z) < BASIN_EDGE_Z
+		if (over_ocean or over_pool) and global_position.y <= Water.LEVEL + 0.55:
+			release_hang_glider()
+		elif not over_ocean and not over_pool and global_position.y <= 1.50:
+			release_hang_glider()
 
 
 func _orient_model(horizontal: Vector3, delta: float) -> void:

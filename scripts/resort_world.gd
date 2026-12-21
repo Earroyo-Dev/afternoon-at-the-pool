@@ -49,6 +49,7 @@ var _beach_pet: Node3D
 var _tropical_weather: Node3D
 var _beach_bonfire: Node3D
 var _waterslide: Node3D
+var _hang_glider: Node3D
 var _sandcastle_spots: Array[Node] = []
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
@@ -217,6 +218,10 @@ func get_waterslide() -> Node3D:
 	return _waterslide
 
 
+func get_hang_glider() -> Node3D:
+	return _hang_glider
+
+
 func get_sandcastle_spots() -> Array[Node]:
 	return _sandcastle_spots
 
@@ -351,6 +356,11 @@ func _build_sandbox_actors() -> void:
 	_waterslide.name = "ResortWaterslide"
 	_waterslide.set_script(load("res://scripts/resort_waterslide.gd"))
 	add_child(_waterslide)
+
+	_hang_glider = Node3D.new()
+	_hang_glider.name = "HangGlider"
+	_hang_glider.set_script(load("res://scripts/hang_glider.gd"))
+	add_child(_hang_glider)
 
 	var castle_script := load("res://scripts/sandcastle_spot.gd")
 	var castle_cfgs := [

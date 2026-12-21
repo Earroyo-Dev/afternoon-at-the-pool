@@ -346,6 +346,12 @@ const ES := {
 	"Splashdown off the Giant Waterslide!": "¡Gran chapuzón del Tobogán Gigante!",
 	"Waterslide thrill": "Emoción en el tobogán",
 	"Zoom down the Giant Spiral Resort Waterslide into the ocean.": "Lánzate a toda velocidad por el Tobogán Espiral Gigante hacia el océano.",
+	"Press E / X to launch the Tropical Hang Glider": "Pulsa E / X para despegar en el Parapente Tropical",
+	"A/D: steer    Space: rise    Ctrl: dive    E / X: release": "A/D: girar    Espacio: subir    Ctrl: bajar    E / X: soltar",
+	"Soaring over the resort on the Tropical Hang Glider! (+3 shells)": "¡Planeando sobre todo el resort en Parapente Tropical! (+3 conchas)",
+	"Soaring over the resort on the Tropical Hang Glider!": "¡Planeando sobre todo el resort en Parapente Tropical!",
+	"Sky glider": "Planeador del cielo",
+	"Launch the Tropical Hang Glider from Lighthouse Island over the resort.": "Despega en el Parapente Tropical desde la Isla del Faro sobre el resort.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",
