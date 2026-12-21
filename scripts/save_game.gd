@@ -23,6 +23,7 @@ var _resort_quests: Dictionary[String, String] = {}
 var _memories: Dictionary[String, bool] = {}
 var _caught_fish: Dictionary[String, bool] = {}
 var _marine_sightings: Dictionary[String, bool] = {}
+var _sandcastles: Dictionary[String, int] = {}
 var _collected_shells: Dictionary[String, bool] = {}
 var _shop_unlocked: Dictionary[String, bool] = {}
 var _best_scooter_time := 0.0
@@ -59,6 +60,7 @@ func load_save() -> void:
 	_memories.clear()
 	_caught_fish.clear()
 	_marine_sightings.clear()
+	_sandcastles.clear()
 	_collected_shells.clear()
 	_shop_unlocked.clear()
 	_best_scooter_time = 0.0
@@ -125,6 +127,12 @@ func load_save() -> void:
 			if seen is bool and bool(seen):
 				_marine_sightings[key] = true
 
+	if config.has_section("sandcastles"):
+		for key: String in config.get_section_keys("sandcastles"):
+			var st: Variant = config.get_value("sandcastles", key, 0)
+			if st is int and int(st) > 0:
+				_sandcastles[key] = clampi(int(st), 0, 3)
+
 	if config.has_section("shells"):
 		var raw_bal: Variant = config.get_value("shells", "balance", 0)
 		if raw_bal is int and int(raw_bal) >= 0:
@@ -161,7 +169,7 @@ func has_save() -> bool:
 	for state: String in _resort_quests.values():
 		if state != DEFAULT_STATE:
 			return true
-	if _best_scooter_time > 0.0 or _soccer_goals > 0 or _cave_chest_opened or not _caught_fish.is_empty() or not _marine_sightings.is_empty():
+	if _best_scooter_time > 0.0 or _soccer_goals > 0 or _cave_chest_opened or not _caught_fish.is_empty() or not _marine_sightings.is_empty() or not _sandcastles.is_empty():
 		return true
 	if _shell_balance > 0 or not _collected_shells.is_empty() or not _shop_unlocked.is_empty():
 		return true
@@ -259,6 +267,23 @@ func get_marine_sightings() -> PackedStringArray:
 		if _marine_sightings[key]:
 			list.append(key)
 	return list
+
+
+func get_sandcastle_stage(spot_id: StringName) -> int:
+	return int(_sandcastles.get(String(spot_id), 0))
+
+
+func set_sandcastle_stage(spot_id: StringName, stage: int) -> void:
+	var key := String(spot_id).strip_edges()
+	if key.is_empty():
+		return
+	var clamped := clampi(stage, 0, 3)
+	if clamped == 0:
+		_sandcastles.erase(key)
+	else:
+		_sandcastles[key] = clamped
+	_write_save()
+	changed.emit()
 
 
 func get_shells() -> int:
@@ -453,6 +478,7 @@ func clear_save() -> void:
 	_memories.clear()
 	_caught_fish.clear()
 	_marine_sightings.clear()
+	_sandcastles.clear()
 	_collected_shells.clear()
 	_shop_unlocked.clear()
 	_best_scooter_time = 0.0
@@ -505,6 +531,9 @@ func _write_save() -> void:
 	for key: String in _marine_sightings:
 		if _marine_sightings[key]:
 			config.set_value("marine", key, true)
+	for key: String in _sandcastles:
+		if _sandcastles[key] > 0:
+			config.set_value("sandcastles", key, _sandcastles[key])
 	if _shell_balance > 0 or not _collected_shells.is_empty():
 		config.set_value("shells", "balance", _shell_balance)
 		for key: String in _collected_shells:

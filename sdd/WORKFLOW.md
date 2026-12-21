@@ -43,7 +43,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-035` | Animated underwater sea turtle, manta rays, tropical fish schools, and Marine Sightings album | [`sdd/specs/underwater-reef-life.spec.md`](specs/underwater-reef-life.spec.md) | [Animated Reef Life & Marine Sightings](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/35) | `shipped` |
 | `FEAT-036` | Oceanfront VIP Player Cabana, 4 physical 3D trophies, cabana themes, and beach crab pet | [`sdd/specs/vip-cabana-and-beach-pet.spec.md`](specs/vip-cabana-and-beach-pet.spec.md) | [VIP Player Cabana, 3D Trophies & Beach Pet](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/36) | `shipped` |
 | `FEAT-037` | Toggleable GTA-style circular coastal minimap (`M`) and Tropical Rain & Rainbow weather | [`sdd/specs/minimap-and-tropical-weather.spec.md`](specs/minimap-and-tropical-weather.spec.md) | [Sandbox Minimap & Tropical Rain/Rainbow](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/37) | `shipped` |
-| `FEAT-038` | Evening beach bonfire with marshmallow roasting and 3 buildable shoreline sandcastles | [`sdd/specs/beach-bonfire-and-sandcastles.spec.md`](specs/beach-bonfire-and-sandcastles.spec.md) | [Beach Bonfire, Marshmallows & Sandcastles](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/38) | `approved` |
+| `FEAT-038` | Evening beach bonfire with marshmallow roasting and 3 buildable shoreline sandcastles | [`sdd/specs/beach-bonfire-and-sandcastles.spec.md`](specs/beach-bonfire-and-sandcastles.spec.md) | [Beach Bonfire, Marshmallows & Sandcastles](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/38) | `shipped` |
 
 ## When to use SDD
 

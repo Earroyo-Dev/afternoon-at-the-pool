@@ -123,6 +123,8 @@ var _sun_hat_prop: Node3D
 var _sunglasses_prop: Node3D
 var _holding_lemonade := false
 var _lemonade_prop: Node3D
+var _holding_marshmallow := false
+var _marshmallow_prop: Node3D
 
 var _jump_vel := Vector3.ZERO
 var _jump_splashed := false
@@ -169,6 +171,7 @@ func _ready() -> void:
 	_land_shape.height = 1.56
 	_set_land_collider(false)
 	_build_lemonade_prop()
+	_build_marshmallow_prop()
 	_build_paddle_prop()
 	_build_head_accessories()
 	GameSettings.changed.connect(_apply_swimmer_style)
@@ -216,10 +219,68 @@ func set_holding_lemonade(holding: bool) -> void:
 	_holding_lemonade = holding
 	if _lemonade_prop:
 		_lemonade_prop.visible = holding
+	if holding:
+		_holding_marshmallow = false
+		if _marshmallow_prop:
+			_marshmallow_prop.visible = false
+	elif not holding:
+		_holding_marshmallow = false
+		if _marshmallow_prop:
+			_marshmallow_prop.visible = false
 
 
 func is_holding_lemonade() -> bool:
 	return _holding_lemonade
+
+
+func _build_marshmallow_prop() -> void:
+	_marshmallow_prop = Node3D.new()
+	_marshmallow_prop.name = "MarshmallowSkewer"
+	_marshmallow_prop.position = Vector3(0.06, 0.04, -0.52)
+	_marshmallow_prop.rotation_degrees = Vector3(14.0, 0.0, 0.0)
+	_marshmallow_prop.visible = false
+	_right_shoulder.add_child(_marshmallow_prop)
+
+	var stick_mat := StandardMaterial3D.new()
+	stick_mat.albedo_color = Color(0.68, 0.50, 0.30)
+	stick_mat.roughness = 0.78
+	var stick_mesh := CylinderMesh.new()
+	stick_mesh.top_radius = 0.008
+	stick_mesh.bottom_radius = 0.010
+	stick_mesh.height = 0.52
+	stick_mesh.material = stick_mat
+	var stick := MeshInstance3D.new()
+	stick.mesh = stick_mesh
+	stick.rotation_degrees.x = 90.0
+	_marshmallow_prop.add_child(stick)
+
+	var toast_mat := StandardMaterial3D.new()
+	toast_mat.albedo_color = Color(0.98, 0.88, 0.66)
+	toast_mat.roughness = 0.55
+	var mallow_mesh := CylinderMesh.new()
+	mallow_mesh.top_radius = 0.044
+	mallow_mesh.bottom_radius = 0.044
+	mallow_mesh.height = 0.085
+	mallow_mesh.material = toast_mat
+	var mallow := MeshInstance3D.new()
+	mallow.mesh = mallow_mesh
+	mallow.position = Vector3(0.0, 0.0, -0.26)
+	mallow.rotation_degrees.x = 90.0
+	_marshmallow_prop.add_child(mallow)
+
+
+func set_holding_marshmallow(holding: bool) -> void:
+	_holding_marshmallow = holding
+	if _marshmallow_prop:
+		_marshmallow_prop.visible = holding
+	if holding:
+		_holding_lemonade = false
+		if _lemonade_prop:
+			_lemonade_prop.visible = false
+
+
+func is_holding_marshmallow() -> bool:
+	return _holding_marshmallow
 
 
 func _build_paddle_prop() -> void:
@@ -1015,7 +1076,7 @@ func _step_walking(delta: float) -> void:
 		_left_hip.rotation_degrees.x = lerpf(_left_hip.rotation_degrees.x, stride * 24.0, anim_blend)
 		_right_hip.rotation_degrees.x = lerpf(_right_hip.rotation_degrees.x, -stride * 24.0, anim_blend)
 		_left_shoulder.rotation_degrees = _left_shoulder.rotation_degrees.lerp(Vector3(-172.0 - stride * 22.0, -20.0, 0.0), anim_blend)
-		var right_arm_target := Vector3(-118.0, 14.0, 0.0) if _holding_lemonade else Vector3(-172.0 + stride * 22.0, 20.0, 0.0)
+		var right_arm_target := Vector3(-106.0, 10.0, 0.0) if _holding_marshmallow else (Vector3(-118.0, 14.0, 0.0) if _holding_lemonade else Vector3(-172.0 + stride * 22.0, 20.0, 0.0))
 		_right_shoulder.rotation_degrees = _right_shoulder.rotation_degrees.lerp(right_arm_target, anim_blend)
 
 

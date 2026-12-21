@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-038
 **Date**: 2026-12-17
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #38 — *Beach Bonfire, Marshmallows & Sandcastles*
 **Verified against**: commit 769dadb
 

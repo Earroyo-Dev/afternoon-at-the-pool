@@ -47,6 +47,8 @@ var _marine_life: Node3D
 var _vip_cabana: Node3D
 var _beach_pet: Node3D
 var _tropical_weather: Node3D
+var _beach_bonfire: Node3D
+var _sandcastle_spots: Array[Node] = []
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
 var _resort_quests: Array[Dictionary] = []
@@ -115,6 +117,8 @@ func set_evening_intensity(intensity: float) -> void:
 		_lighthouse_island.set_evening_intensity(_evening_intensity)
 	if _vip_cabana and _vip_cabana.has_method("set_evening_intensity"):
 		_vip_cabana.set_evening_intensity(_evening_intensity)
+	if _beach_bonfire and _beach_bonfire.has_method("set_evening_intensity"):
+		_beach_bonfire.set_evening_intensity(_evening_intensity)
 
 
 func get_benches() -> Array[Dictionary]:
@@ -202,6 +206,14 @@ func get_beach_pet() -> Node3D:
 
 func get_tropical_weather() -> Node3D:
 	return _tropical_weather
+
+
+func get_beach_bonfire() -> Node3D:
+	return _beach_bonfire
+
+
+func get_sandcastle_spots() -> Array[Node]:
+	return _sandcastle_spots
 
 
 func update_soccer_scoreboard(goals: int) -> void:
@@ -322,6 +334,28 @@ func _build_sandbox_actors() -> void:
 	_tropical_weather.name = "TropicalWeather"
 	_tropical_weather.set_script(load("res://scripts/tropical_weather.gd"))
 	add_child(_tropical_weather)
+
+	_beach_bonfire = Node3D.new()
+	_beach_bonfire.name = "BeachBonfire"
+	_beach_bonfire.set_script(load("res://scripts/beach_bonfire.gd"))
+	add_child(_beach_bonfire)
+	for b_bench: Dictionary in _beach_bonfire.get_bonfire_benches():
+		_benches.append(b_bench)
+
+	var castle_script := load("res://scripts/sandcastle_spot.gd")
+	var castle_cfgs := [
+		[&"west", Vector3(-6.5, BEACH_Y, 47.2), Color(0.96, 0.38, 0.32)],
+		[&"central", Vector3(5.8, BEACH_Y, 46.8), Color(0.98, 0.80, 0.22)],
+		[&"east", Vector3(19.5, BEACH_Y, 47.5), Color(0.58, 0.42, 0.92)],
+	]
+	for cfg in castle_cfgs:
+		var spot := Node3D.new()
+		spot.set_script(castle_script)
+		spot.set("spot_id", cfg[0])
+		spot.set("pail_color", cfg[2])
+		spot.position = cfg[1]
+		add_child(spot)
+		_sandcastle_spots.append(spot)
 
 	# Sparkling outdoor shower mist spray.
 	var drop_mat := StandardMaterial3D.new()
