@@ -678,6 +678,33 @@ func _run() -> void:
 	_swimmer.set_holding_marshmallow(false)
 	GameSettings.set_preference("time_of_day", "auto")
 	await _wait(0.30)
+	# 2b1j. Ride the Giant Spiral Resort Waterslide down into the Turquoise Ocean!
+	var slide: Node = resort.get_waterslide()
+	if slide == null:
+		push_error("Expected ResortWaterslide node to exist.")
+		_ambience.quit_game(1)
+		return
+	var slide_entry: Vector3 = slide.get_entry_anchor()
+	_swimmer.global_position = Vector3(slide_entry.x, 1.38, slide_entry.z)
+	await _wait(0.10)
+	await _tap_action("interact")
+	if not _swimmer.is_riding_waterslide():
+		push_error("Expected pressing interact at Waterslide ladder to launch spiral ride.")
+		_ambience.quit_game(1)
+		return
+	_rig.yaw = -PI * 0.22
+	_rig.pitch = -0.18
+	await _wait(1.85)
+	await _shot("05b18_waterslide")
+	var slide_wait := 0.0
+	while _swimmer.is_riding_waterslide() and slide_wait < 5.0:
+		await _wait(0.15)
+		slide_wait += 0.15
+	if _swimmer.is_riding_waterslide() or _swimmer.is_walking_on_deck() or not SaveGame.has_memory(&"waterslide_thrill"):
+		push_error("Expected Waterslide to splash into Turquoise Ocean and unlock waterslide_thrill.")
+		_ambience.quit_game(1)
+		return
+	print("AUTOTEST waterslide=ok end_pos=%s shells=%d" % [_swimmer.global_position, SaveGame.get_shells()])
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)

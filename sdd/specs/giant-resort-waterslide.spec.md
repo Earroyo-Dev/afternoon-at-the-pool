@@ -3,7 +3,7 @@
 **Feature ID**: FEAT-039
 **Date**: 2026-12-21
 **Author**: Emmanuel Arroyo
-**Status**: approved
+**Status**: shipped
 **GitHub**: Milestone #39 — *Giant Spiral Resort Waterslide*
 **Verified against**: commit 058bc66
 
