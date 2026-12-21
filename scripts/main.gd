@@ -48,6 +48,9 @@ const SANDCASTLE_CROWN_PROMPT := "Press E / X to crown the royal sandcastle (2 /
 const WATERSLIDE_PROMPT := "Press E / X to ride the Giant Spiral Waterslide"
 const GLIDER_LAUNCH_PROMPT := "Press E / X to launch the Tropical Hang Glider"
 const GLIDER_FLY_PROMPT := "A/D: steer    Space: rise    Ctrl: dive    E / X: release"
+const FIREWORKS_PROMPT := "Press E / X to launch Beach Fireworks Show"
+const DANCE_START_PROMPT := "Press E / X to dance on the Sunset Floor"
+const DANCE_STOP_PROMPT := "Press E / X or move to stop dancing"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -97,6 +100,8 @@ const MEMORIES := [
 	{"id": &"sandcastle_architect", "title": "Sandcastle architect", "description": "Sculpt a grand 3-stage royal sandcastle on Golden Beach."},
 	{"id": &"waterslide_thrill", "title": "Waterslide thrill", "description": "Zoom down the Giant Spiral Resort Waterslide into the ocean."},
 	{"id": &"sky_glider", "title": "Sky glider", "description": "Launch the Tropical Hang Glider from Lighthouse Island over the resort."},
+	{"id": &"fireworks_show", "title": "Fireworks finale", "description": "Launch a multicolored fireworks show over the Turquoise Ocean."},
+	{"id": &"sunset_dancer", "title": "Sunset dancer", "description": "Dance on the illuminated floor beside the Sunset Terrace Bar."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -119,6 +124,8 @@ var _tropical_weather: Node
 var _beach_bonfire: Node
 var _waterslide: Node
 var _hang_glider: Node
+var _fireworks: Node
+var _dance_floor: Node
 var _sandcastle_spots: Array[Node] = []
 var _minimap_hud: Control
 
@@ -223,6 +230,12 @@ func _ready() -> void:
 		_waterslide = _resort_world.get_waterslide()
 	if _resort_world and _resort_world.has_method("get_hang_glider"):
 		_hang_glider = _resort_world.get_hang_glider()
+	if _resort_world and _resort_world.has_method("get_fireworks"):
+		_fireworks = _resort_world.get_fireworks()
+		if _fireworks and _fireworks.has_signal("rocket_burst"):
+			_fireworks.rocket_burst.connect(_on_firework_burst)
+	if _resort_world and _resort_world.has_method("get_dance_floor"):
+		_dance_floor = _resort_world.get_dance_floor()
 	if _resort_world and _resort_world.has_method("get_sandcastle_spots"):
 		_sandcastle_spots = _resort_world.get_sandcastle_spots()
 	_minimap_hud = Control.new()
@@ -364,6 +377,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
+		if _swimmer.has_method("is_dancing") and bool(_swimmer.is_dancing()):
+			_swimmer.stop_dancing()
+			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
 		if _is_near_cave_chest():
 			_open_cave_chest()
 			get_viewport().set_input_as_handled()
@@ -462,6 +480,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _is_near_hang_glider():
 			_swimmer.launch_hang_glider(_hang_glider)
 			_refresh_active_hud()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_fireworks():
+			interact_fireworks()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_on_dance_floor():
+			interact_dance_floor()
 			get_viewport().set_input_as_handled()
 			return
 		var castle := _nearby_sandcastle()
@@ -1055,6 +1081,37 @@ func _on_hang_glider_launched() -> void:
 		show_toast(Locale.t("Soaring over the resort on the Tropical Hang Glider!"), 2.4)
 
 
+func _on_firework_burst() -> void:
+	_play_encounter_cue(_pickup_audio, &"firework_burst")
+
+
+func interact_fireworks() -> void:
+	if _fireworks == null or not _fireworks.has_method("trigger_show"):
+		return
+	_fireworks.trigger_show()
+	_unlock_memory(&"fireworks_show")
+	if _fireworks.has_method("mark_launched") and bool(_fireworks.mark_launched()):
+		SaveGame.add_shells(2)
+		show_toast(Locale.t("Beach Fireworks Show launched over the ocean! (+2 shells)"), 3.0)
+	else:
+		show_toast(Locale.t("Beach Fireworks Show launched over the ocean!"), 2.4)
+	_refresh_active_hud()
+
+
+func interact_dance_floor() -> void:
+	if _dance_floor == null or not _swimmer.has_method("start_dancing"):
+		return
+	if _swimmer.start_dancing(_dance_floor):
+		_unlock_memory(&"sunset_dancer")
+		_play_encounter_cue(_return_audio, &"dance_party")
+		if _dance_floor.has_method("mark_danced") and bool(_dance_floor.mark_danced()):
+			SaveGame.add_shells(2)
+			show_toast(Locale.t("Grooving on the Sunset Bar Dance Floor! (+2 shells)"), 2.8)
+		else:
+			show_toast(Locale.t("Grooving on the Sunset Bar Dance Floor!"), 2.2)
+		_refresh_active_hud()
+
+
 func _on_marine_sighted(_wonder_id: StringName, wonder_name: String) -> void:
 	SaveGame.add_shells(2)
 	_play_encounter_cue(_pickup_audio, &"marine_sight")
@@ -1346,6 +1403,18 @@ func _is_near_hang_glider() -> bool:
 	return bool(_hang_glider.is_player_near_launch(_swimmer))
 
 
+func _is_near_fireworks() -> bool:
+	if not _swimmer.is_walking_on_deck() or _fireworks == null or not _fireworks.has_method("is_player_near"):
+		return false
+	return bool(_fireworks.is_player_near(_swimmer))
+
+
+func _is_on_dance_floor() -> bool:
+	if not _swimmer.is_walking_on_deck() or _dance_floor == null or not _dance_floor.has_method("is_player_on_floor"):
+		return false
+	return bool(_dance_floor.is_player_on_floor(_swimmer))
+
+
 func _nearby_sandcastle() -> Node:
 	if not _swimmer.is_walking_on_deck():
 		return null
@@ -1389,6 +1458,8 @@ func _non_quest_prompt_key() -> String:
 		return JET_SKI_DISMOUNT_PROMPT
 	if _swimmer.has_method("is_hang_gliding") and bool(_swimmer.is_hang_gliding()):
 		return GLIDER_FLY_PROMPT
+	if _swimmer.has_method("is_dancing") and bool(_swimmer.is_dancing()):
+		return DANCE_STOP_PROMPT
 	if _is_near_cave_chest():
 		return CAVE_CHEST_PROMPT
 	if _can_use_diving_board():
@@ -1429,6 +1500,10 @@ func _non_quest_prompt_key() -> String:
 		return WATERSLIDE_PROMPT
 	if _is_near_hang_glider():
 		return GLIDER_LAUNCH_PROMPT
+	if _is_near_fireworks():
+		return FIREWORKS_PROMPT
+	if _is_on_dance_floor():
+		return DANCE_START_PROMPT
 	var castle := _nearby_sandcastle()
 	if castle != null:
 		var st := int(castle.get_stage())

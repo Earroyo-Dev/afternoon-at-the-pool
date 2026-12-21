@@ -46,7 +46,7 @@ Specs are the source of truth for how a feature is built. Before starting a new 
 | `FEAT-038` | Evening beach bonfire with marshmallow roasting and 3 buildable shoreline sandcastles | [`sdd/specs/beach-bonfire-and-sandcastles.spec.md`](specs/beach-bonfire-and-sandcastles.spec.md) | [Beach Bonfire, Marshmallows & Sandcastles](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/38) | `shipped` |
 | `FEAT-039` | Giant spiral resort waterslide with water spray and ocean splashdown | [`sdd/specs/giant-resort-waterslide.spec.md`](specs/giant-resort-waterslide.spec.md) | [Giant Spiral Resort Waterslide](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/39) | `shipped` |
 | `FEAT-040` | Launchable tropical hang glider atop Lighthouse Island for panoramic sky gliding | [`sdd/specs/lighthouse-hang-glider.spec.md`](specs/lighthouse-hang-glider.spec.md) | [Lighthouse Tropical Hang Glider](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/40) | `shipped` |
-| `FEAT-041` | Interactive beach fireworks show and illuminated Sunset Bar dance floor | [`sdd/specs/fireworks-and-dance-floor.spec.md`](specs/fireworks-and-dance-floor.spec.md) | [Beach Fireworks & Sunset Bar Dance Floor](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/41) | `approved` |
+| `FEAT-041` | Interactive beach fireworks show and illuminated Sunset Bar dance floor | [`sdd/specs/fireworks-and-dance-floor.spec.md`](specs/fireworks-and-dance-floor.spec.md) | [Beach Fireworks & Sunset Bar Dance Floor](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/41) | `shipped` |
 
 ## When to use SDD
 

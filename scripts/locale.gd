@@ -352,6 +352,17 @@ const ES := {
 	"Soaring over the resort on the Tropical Hang Glider!": "¡Planeando sobre todo el resort en Parapente Tropical!",
 	"Sky glider": "Planeador del cielo",
 	"Launch the Tropical Hang Glider from Lighthouse Island over the resort.": "Despega en el Parapente Tropical desde la Isla del Faro sobre el resort.",
+	"Press E / X to launch Beach Fireworks Show": "Pulsa E / X para lanzar el Show de Fuegos Artificiales",
+	"Press E / X to dance on the Sunset Floor": "Pulsa E / X para bailar en la Pista del Bar",
+	"Press E / X or move to stop dancing": "Pulsa E / X o muévete para dejar de bailar",
+	"Beach Fireworks Show launched over the ocean! (+2 shells)": "¡Show de Fuegos Artificiales lanzado sobre el mar! (+2 conchas)",
+	"Beach Fireworks Show launched over the ocean!": "¡Show de Fuegos Artificiales lanzado sobre el mar!",
+	"Grooving on the Sunset Bar Dance Floor! (+2 shells)": "¡Bailando en la Pista Luminosa del Sunset Bar! (+2 conchas)",
+	"Grooving on the Sunset Bar Dance Floor!": "¡Bailando en la Pista Luminosa del Sunset Bar!",
+	"Fireworks finale": "Gran final de fuegos",
+	"Launch a multicolored fireworks show over the Turquoise Ocean.": "Lanza un espectáculo de fuegos artificiales multicolores sobre el océano.",
+	"Sunset dancer": "Bailarín del atardecer",
+	"Dance on the illuminated floor beside the Sunset Terrace Bar.": "Baila en la pista luminosa junto al Sunset Terrace Bar.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",
