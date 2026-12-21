@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Afternoon at the Pool"
 config/description="Find the owner of something lost at the bottom of the pool."
-config/version="4.0.0"
+config/version="5.0.0"
 run/main_scene="res://scenes/title_screen.tscn"
 boot_splash/image="res://assets/branding/afternoon-at-the-pool.png"
 boot_splash/bg_color=Color(0.02, 0.64, 0.65, 1)
