@@ -45,6 +45,7 @@ const BONFIRE_PUT_AWAY_PROMPT := "Press E / X to put away marshmallow skewer"
 const SANDCASTLE_START_PROMPT := "Press E / X to start building a sandcastle"
 const SANDCASTLE_TOWER_PROMPT := "Press E / X to add sandcastle towers (1 / 3)"
 const SANDCASTLE_CROWN_PROMPT := "Press E / X to crown the royal sandcastle (2 / 3)"
+const WATERSLIDE_PROMPT := "Press E / X to ride the Giant Spiral Waterslide"
 const LADDERS := [
 	{"water": Vector3(-5.25, -0.1, 5.8), "deck": Vector3(-6.9, 1.38, 5.8), "yaw": PI * 0.5},
 	{"water": Vector3(5.25, -0.1, -6.5), "deck": Vector3(6.9, 1.38, -6.5), "yaw": -PI * 0.5},
@@ -92,6 +93,7 @@ const MEMORIES := [
 	{"id": &"rainbow_chaser", "title": "Rainbow chaser", "description": "Experience a warm tropical sun-shower and ocean rainbow."},
 	{"id": &"bonfire_night", "title": "Bonfire night", "description": "Roast a golden marshmallow by the crackling beach bonfire."},
 	{"id": &"sandcastle_architect", "title": "Sandcastle architect", "description": "Sculpt a grand 3-stage royal sandcastle on Golden Beach."},
+	{"id": &"waterslide_thrill", "title": "Waterslide thrill", "description": "Zoom down the Giant Spiral Resort Waterslide into the ocean."},
 	{"id": &"all_returned", "title": "Every treasure found", "description": "Return all five lost treasures around the pool."},
 ]
 
@@ -112,6 +114,7 @@ var _lighthouse_island: Node
 var _marine_life: Node
 var _tropical_weather: Node
 var _beach_bonfire: Node
+var _waterslide: Node
 var _sandcastle_spots: Array[Node] = []
 var _minimap_hud: Control
 
@@ -160,6 +163,7 @@ func _ready() -> void:
 	_swimmer.ocean_paddled.connect(_unlock_memory.bind(&"ocean_paddle"))
 	_swimmer.flamingo_ridden.connect(_unlock_memory.bind(&"flamingo_cruise"))
 	_swimmer.wave_ramp_jumped.connect(_on_wave_ramp_jumped)
+	_swimmer.waterslide_finished.connect(_on_waterslide_finished)
 	_shop_overlay.item_purchased.connect(_on_shop_item_purchased)
 	SaveGame.changed.connect(_refresh_shells_label)
 	$PoolEnvironment/PoolAmbience.preparing_to_quit.connect($Swimmer/SwimmerAudio.stop_cues)
@@ -210,6 +214,8 @@ func _ready() -> void:
 			_tropical_weather.set_camera(_camera_rig.camera)
 	if _resort_world and _resort_world.has_method("get_beach_bonfire"):
 		_beach_bonfire = _resort_world.get_beach_bonfire()
+	if _resort_world and _resort_world.has_method("get_waterslide"):
+		_waterslide = _resort_world.get_waterslide()
 	if _resort_world and _resort_world.has_method("get_sandcastle_spots"):
 		_sandcastle_spots = _resort_world.get_sandcastle_spots()
 	_minimap_hud = Control.new()
@@ -432,6 +438,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _is_near_bonfire():
 			interact_bonfire()
+			get_viewport().set_input_as_handled()
+			return
+		if _is_near_waterslide():
+			if _swimmer.start_waterslide_ride(_waterslide):
+				_play_encounter_cue(_pickup_audio, &"waterslide_start")
+				show_toast(Locale.t("Whoosh! Down the Giant Spiral Waterslide!"), 2.4)
+				_refresh_active_hud()
 			get_viewport().set_input_as_handled()
 			return
 		var castle := _nearby_sandcastle()
@@ -1005,6 +1018,16 @@ func _on_wave_ramp_jumped() -> void:
 	show_toast(Locale.t("Big air off the ocean wave ramp!"), 2.2)
 
 
+func _on_waterslide_finished() -> void:
+	_unlock_memory(&"waterslide_thrill")
+	if _waterslide and _waterslide.has_method("mark_ridden") and bool(_waterslide.mark_ridden()):
+		SaveGame.add_shells(2)
+		_play_encounter_cue(_return_audio, &"waterslide_splash")
+		show_toast(Locale.t("Splashdown off the Giant Waterslide! (+2 shells)"), 2.8)
+	else:
+		show_toast(Locale.t("Splashdown off the Giant Waterslide!"), 2.2)
+
+
 func _on_marine_sighted(_wonder_id: StringName, wonder_name: String) -> void:
 	SaveGame.add_shells(2)
 	_play_encounter_cue(_pickup_audio, &"marine_sight")
@@ -1284,6 +1307,12 @@ func _is_near_bonfire() -> bool:
 	return Vector2(_swimmer.global_position.x - a.x, _swimmer.global_position.z - a.z).length() <= 2.15
 
 
+func _is_near_waterslide() -> bool:
+	if not _swimmer.is_walking_on_deck() or _waterslide == null or not _waterslide.has_method("is_player_near_entry"):
+		return false
+	return bool(_waterslide.is_player_near_entry(_swimmer))
+
+
 func _nearby_sandcastle() -> Node:
 	if not _swimmer.is_walking_on_deck():
 		return null
@@ -1361,6 +1390,8 @@ func _non_quest_prompt_key() -> String:
 		return WEATHER_BELL_PROMPT
 	if _is_near_bonfire():
 		return BONFIRE_PUT_AWAY_PROMPT if (_swimmer.has_method("is_holding_marshmallow") and bool(_swimmer.is_holding_marshmallow())) else BONFIRE_ROAST_PROMPT
+	if _is_near_waterslide():
+		return WATERSLIDE_PROMPT
 	var castle := _nearby_sandcastle()
 	if castle != null:
 		var st := int(castle.get_stage())

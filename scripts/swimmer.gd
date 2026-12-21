@@ -13,6 +13,7 @@ signal ocean_paddled
 signal flamingo_ridden
 signal jet_ski_ridden
 signal wave_ramp_jumped
+signal waterslide_finished
 
 const SURFACE_SPEED := 3.0
 const SURFACE_SPRINT_SPEED := 4.5
@@ -74,6 +75,7 @@ enum Locomotion {
 	RIDING_JET_SKI,
 	JUMPING_IN,
 	DIVING_BOARD,
+	WATERSLIDE,
 }
 
 enum BoardPhase {
@@ -117,6 +119,10 @@ var _jet_ski_height := 0.0
 var _jet_ski_vy := 0.0
 var _ramp_cooldown := 0.0
 var _lighthouse_ref: Node
+var _slide_ref: Node3D
+var _slide_t := 0.0
+var _slide_airborne := false
+var _slide_vel := Vector3.ZERO
 var _paddle_phase := 0.0
 var _paddle_prop: Node3D
 var _sun_hat_prop: Node3D
@@ -451,7 +457,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.WATERSLIDE:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -482,6 +488,14 @@ func is_riding_flamingo() -> bool:
 
 func is_riding_jet_ski() -> bool:
 	return _locomotion == Locomotion.RIDING_JET_SKI
+
+
+func is_riding_waterslide() -> bool:
+	return _locomotion == Locomotion.WATERSLIDE
+
+
+func get_waterslide_progress() -> float:
+	return _slide_t
 
 
 func get_heading_yaw() -> float:
@@ -541,7 +555,7 @@ func trigger_board_flip() -> bool:
 
 
 func is_busy_in_transition() -> bool:
-	return _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.JUMPING_IN or _locomotion == Locomotion.DIVING_BOARD
+	return _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.JUMPING_IN or _locomotion == Locomotion.DIVING_BOARD or _locomotion == Locomotion.WATERSLIDE
 
 
 func is_sprinting() -> bool:
@@ -867,6 +881,23 @@ func launch_jet_ski_ramp() -> void:
 	wave_ramp_jumped.emit()
 
 
+func start_waterslide_ride(slide: Node3D) -> bool:
+	if (_locomotion != Locomotion.WALKING and _locomotion != Locomotion.SWIMMING) or slide == null or not slide.has_method("sample_world_pose"):
+		return false
+	set_holding_lemonade(false)
+	_set_land_collider(false)
+	_slide_ref = slide
+	_slide_t = 0.0
+	_slide_airborne = false
+	_slide_vel = Vector3.ZERO
+	_locomotion = Locomotion.WATERSLIDE
+	var pose: Dictionary = _slide_ref.sample_world_pose(0.0)
+	global_position = pose["position"]
+	_walk_yaw = float(pose["yaw"])
+	velocity = Vector3.ZERO
+	return true
+
+
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
@@ -923,6 +954,8 @@ func _physics_process(delta: float) -> void:
 			_step_jumping_in(delta)
 		Locomotion.DIVING_BOARD:
 			_step_diving_board(delta)
+		Locomotion.WATERSLIDE:
+			_step_waterslide(delta)
 
 
 func _step_swimming(delta: float) -> void:
@@ -1487,6 +1520,41 @@ func _set_board_flex(offset_y: float) -> void:
 		return
 	_diving_board_mesh.position.y = _board_rest_y + offset_y
 	_diving_board_mesh.rotation_degrees.x = offset_y * 38.0
+
+
+func _step_waterslide(delta: float) -> void:
+	if _slide_ref == null or not is_instance_valid(_slide_ref):
+		_locomotion = Locomotion.SWIMMING
+		return
+	var prev := global_position
+	if not _slide_airborne:
+		_slide_t = minf(_slide_t + delta * lerpf(0.24, 0.42, _slide_t), 1.0)
+		var pose: Dictionary = _slide_ref.sample_world_pose(_slide_t)
+		global_position = pose["position"]
+		_walk_yaw = float(pose["yaw"])
+		_model.rotation = Vector3(deg_to_rad(12.0), _walk_yaw, 0.0)
+		_left_hip.rotation_degrees.x = 8.0
+		_right_hip.rotation_degrees.x = 8.0
+		_left_shoulder.rotation_degrees = Vector3(-95.0, -34.0, 0.0)
+		_right_shoulder.rotation_degrees = Vector3(-95.0, 34.0, 0.0)
+		if _slide_t >= 1.0:
+			_slide_airborne = true
+			_slide_vel = _slide_ref.get_exit_launch_velocity()
+	else:
+		_slide_vel.y -= LAND_GRAVITY * 0.72 * delta
+		global_position += _slide_vel * delta
+		_model.rotation = Vector3(deg_to_rad(28.0), _walk_yaw, 0.0)
+		if global_position.y <= Water.LEVEL:
+			_slide_ref = null
+			_slide_airborne = false
+			_locomotion = Locomotion.SWIMMING
+			global_position.y = float_height()
+			velocity = Vector3(_slide_vel.x * 0.40, -1.35, _slide_vel.z * 0.40)
+			diving_board_splashed.emit()
+			waterslide_finished.emit()
+			return
+	if delta > 0.0:
+		velocity = (global_position - prev) / delta
 
 
 func _orient_model(horizontal: Vector3, delta: float) -> void:

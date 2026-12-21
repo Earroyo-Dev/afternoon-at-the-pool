@@ -340,6 +340,12 @@ const ES := {
 	"Roast a golden marshmallow by the crackling beach bonfire.": "Asa un malvavisco dorado junto a la fogata de la playa.",
 	"Sandcastle architect": "Arquitecto de arena",
 	"Sculpt a grand 3-stage royal sandcastle on Golden Beach.": "Esculpe un gran castillo real de arena de 3 etapas en la playa.",
+	"Press E / X to ride the Giant Spiral Waterslide": "Pulsa E / X para lanzarte por el Tobogán Espiral Gigante",
+	"Whoosh! Down the Giant Spiral Waterslide!": "¡Yuju! ¡Bajando por el Tobogán Espiral Gigante!",
+	"Splashdown off the Giant Waterslide! (+2 shells)": "¡Gran chapuzón del Tobogán Gigante! (+2 conchas)",
+	"Splashdown off the Giant Waterslide!": "¡Gran chapuzón del Tobogán Gigante!",
+	"Waterslide thrill": "Emoción en el tobogán",
+	"Zoom down the Giant Spiral Resort Waterslide into the ocean.": "Lánzate a toda velocidad por el Tobogán Espiral Gigante hacia el océano.",
 
 	# Swimmer dialogues
 	"My blue fish bracelet slipped off when I jumped in.": "Mi pulsera del pez azul se me resbaló cuando me lancé al agua.",

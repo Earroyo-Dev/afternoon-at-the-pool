@@ -48,6 +48,7 @@ var _vip_cabana: Node3D
 var _beach_pet: Node3D
 var _tropical_weather: Node3D
 var _beach_bonfire: Node3D
+var _waterslide: Node3D
 var _sandcastle_spots: Array[Node] = []
 var _soccer_score_label: Label3D
 var _soccer_score_count := 0
@@ -212,6 +213,10 @@ func get_beach_bonfire() -> Node3D:
 	return _beach_bonfire
 
 
+func get_waterslide() -> Node3D:
+	return _waterslide
+
+
 func get_sandcastle_spots() -> Array[Node]:
 	return _sandcastle_spots
 
@@ -341,6 +346,11 @@ func _build_sandbox_actors() -> void:
 	add_child(_beach_bonfire)
 	for b_bench: Dictionary in _beach_bonfire.get_bonfire_benches():
 		_benches.append(b_bench)
+
+	_waterslide = Node3D.new()
+	_waterslide.name = "ResortWaterslide"
+	_waterslide.set_script(load("res://scripts/resort_waterslide.gd"))
+	add_child(_waterslide)
 
 	var castle_script := load("res://scripts/sandcastle_spot.gd")
 	var castle_cfgs := [
