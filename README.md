@@ -2,18 +2,20 @@
 
 <img src="assets/branding/afternoon-at-the-pool.png" alt="An orange cord bracelet with a blue fish charm against turquoise pool water" width="128" height="128">
 
-**Afternoon at the Pool** is a cozy third-person open-world beach club, ocean & pool exploration game for Ubuntu, Linux, and Windows. Swim and dive for five lost pool treasures, climb or vault out from any edge to walk and jump freely across the tropical resort, leap off the Wooden Sunset Pier into the **swimmable Turquoise Ocean** & coral reef, cruise on a **Stand-Up Paddleboard** or **Giant Pink Flamingo Float**, help three living resort characters, race the **6-gate Scooter Time Trial**, catch **5 tropical fish species** off the pier, and spend shimmering **Sea Shells** on a Straw Sun Hat, Retro Sunglasses, and custom scooter paint jobs at the **Surf & Shell Kiosk**.
+**Afternoon at the Pool** is a cozy third-person open-world beach club, tropical island, coral reef & pool exploration game for Ubuntu, Linux, and Windows. Swim and dive for five lost pool treasures, walk and jump freely across the tropical resort, rocket across the **swimmable Turquoise Ocean** on a **Jet Ski** off floating wave ramps out to **Lighthouse Island** and its **Bioluminescent Sea Cave**, swim alongside an animated **Sea Turtle**, **Manta Rays**, and **Tropical Fish Schools**, decorate your oceanfront **VIP Cabana** with **4 physical 3D trophies**, adopt **Coralito the Hermit Crab Pet**, summon a **Tropical Sun-Shower & 7-Band Ocean Rainbow** tracked on a circular **GTA-style Coastal Minimap (`M`)**, sculpt **3-stage Royal Sandcastles**, and roast marshmallows by the **Evening Beach Bonfire**.
 
 ![Afternoon at the Pool live title screen](docs/screenshots/title-screen.png)
 
 ![Walking the diving board, flipping mid-air, and splashing into the golden-hour pool](docs/screenshots/gameplay-preview.gif)
 
-| Open Beach Club & Resort | Pool & Golden Hour |
+| Tropical Island, Reef & Resort (`v4.0.0`) | Open-World Activities & Pool |
 | --- | --- |
-| ![Cruising the turquoise ocean on the giant pink flamingo float wearing a straw sun hat](docs/screenshots/flamingo-float.png) | ![Paddling the stand-up paddleboard over coral reefs beside the Wooden Sunset Pier](docs/screenshots/ocean-paddleboard.png) |
-| ![Cruising down the palm boardwalk on the beach scooter toward the ocean pier](docs/screenshots/resort-scooter.png) | ![Ordering fresh lemonade at the Sunset Terrace Bar](docs/screenshots/resort-bar.png) |
-| ![Browsing the Surf & Shell Kiosk shop with collected sea shells](docs/screenshots/surf-shop.png) | ![Pool Journal Resort tab showing resort quests, scooter race time, soccer goals, and tropical fish](docs/screenshots/journal-resort.png) |
-| ![Looking out over the sparkling turquoise ocean from the Wooden Sunset Pier](docs/screenshots/resort-pier.png) | ![Night Swim mode with glowing underwater pool lamps, stars, and fairy lights](docs/screenshots/night-swim.png) |
+| ![Launching the Jet Ski off a floating ocean wave ramp toward Lighthouse Island](docs/screenshots/jetski-lighthouse.png) | ![Roasting a golden marshmallow at the Evening Beach Bonfire beside a 3-stage Royal Sandcastle and rotating Lighthouse beam](docs/screenshots/beach-bonfire.png) |
+| ![Tropical sun-shower rain, 7-band ocean rainbow, Coralito crab pet, VIP Cabana, and circular GTA-style minimap](docs/screenshots/rainbow-minimap.png) | ![Diving underwater beside the animated Friendly Sea Turtle and colorful coral reef fish schools](docs/screenshots/sea-turtle-reef.png) |
+| ![Oceanfront VIP Player Cabana with 3D trophies, Ocean Breeze decor, Coralito crab pet, and circular coastal minimap](docs/screenshots/vip-cabana-pet.png) | ![Cruising the turquoise ocean on the giant pink flamingo float wearing a straw sun hat](docs/screenshots/flamingo-float.png) |
+| ![Paddling the stand-up paddleboard over coral reefs beside the Wooden Sunset Pier](docs/screenshots/ocean-paddleboard.png) | ![Cruising down the palm boardwalk on the beach scooter toward the ocean pier](docs/screenshots/resort-scooter.png) |
+| ![Browsing the Surf & Shell Kiosk shop with collected sea shells](docs/screenshots/surf-shop.png) | ![Pool Journal Resort tab showing resort quests, scooter race time, soccer goals, tropical fish, and 4/4 marine reef life](docs/screenshots/journal-resort.png) |
+| ![Ordering fresh lemonade at the Sunset Terrace Bar](docs/screenshots/resort-bar.png) | ![Night Swim mode with glowing underwater pool lamps, stars, and fairy lights](docs/screenshots/night-swim.png) |
 | ![Sunlit pool with floating duck, beach ball, hoop, and clouds](docs/screenshots/pool-toys.png) | ![Relaxing face-up on a poolside lounger under the yellow umbrella](docs/screenshots/lounger-rest.png) |
 | ![Pool Journal Summer Memories tab](docs/screenshots/journal-memories.png) | ![The bracelet returned to its owner at golden hour under glowing fairy lights](docs/screenshots/bracelet-returned.png) |
 | ![Spotting the lost red goggles in the east lane](docs/screenshots/red-goggles.png) | ![Returning the red goggles to the swimmer by the east deck](docs/screenshots/goggles-returned.png) |
@@ -21,16 +23,16 @@
 | ![Spotting the silver starfish charm by the northeast ladder](docs/screenshots/starfish-charm.png) | ![Returning the starfish charm to the swimmer on the northeast deck](docs/screenshots/starfish-returned.png) |
 | ![Spotting the painted seashell beneath the orange float](docs/screenshots/painted-shell.png) | ![Returning the painted seashell to the swimmer under the southeast umbrella](docs/screenshots/shell-returned.png) |
 
-## Features (`v3.0.0` — Ocean & Resort Life Edition)
+## Features (`v4.0.0` — Tropical Island & Reef Life Edition)
 
-- **Swimmable Turquoise Ocean, Pier Dive & Stand-Up Paddleboard:** Wade down the sloped Golden Sand Beach or leap off **any** edge of the Wooden Sunset Pier straight into the ocean (`y = 0.0`) with animated wave shaders, dive to a sunlit **Coral Reef Seabed**, climb the chrome **Pier Ladder**, or glide across the waves on a **Stand-Up Paddleboard** (`E` / `X`).
-- **Living Resort Characters & Coastal Quests:** Meet **Mateo** behind the Sunset Terrace Bar, **Sofía** by the Palm Cabanas, and **Capitán Leo** on the Sunset Pier—each with bilingual EN/ES dialogue and a glinting resort or underwater reef quest tracked in the new **`Resort`** tab of the Pool Journal (`Tab` / `Y`).
-- **Mini-Games & Saved Personal Records:** Race the **6-gate Scooter Time Trial** around the resort for a saved personal-best lap time, rack up goals on the **3D Beach Soccer Scoreboard**, and cast a bamboo fishing rod off the Sunset Pier to reel in **5 collectible tropical fish species**.
-- **Sea Shell Currency, Surf & Shell Kiosk & Customization:** Gather 18 shimmering **Sea Shells** across beach, boardwalks, and ocean reef (plus bonus shells from quests & mini-games) to unlock and equip a **Straw Sun Hat**, **Retro Sunglasses**, **4 Scooter Paint Jobs** (*Mint Classic*, *Sunset Coral*, *Golden Pineapple*, *Midnight Neon*), and a rideable **Giant Pink Flamingo Float**!
-- **3D Coastal Surf, Soaring Seagulls & Live Day/Night Cycle:** Spatial 3D rolling ocean waves grow louder as you approach the shore alongside 6 soaring coastal seagulls, while Settings → **Time of day** adds **`Live Cycle`** (*Ciclo vivo*) alongside `Auto / Midday / Sunset / Night` for a continuous real-time summer day-and-night loop.
-- **Five Poolside Swimmers, Lost Treasures, 15 Summer Memories & Photo Mode:** Recover the **blue fish bracelet**, **red swimming goggles**, **brass locker key**, **silver starfish**, and **painted seashell**, unlock **15 Summer Memories**, pick from 6 swimsuit palettes, capture clean PNGs in **Photo mode**, and switch live between **English / Español**.
+- **Rideable Jet Ski, Wave Ramps & Offshore Lighthouse Island:** Rocket across the open sea (`13.5–17.2 m/s`) with a frothy rooster-tail spray wake, hop waves (`Space` / `A`), launch airborne off **2 floating ocean wave ramps**, and step ashore on **Lighthouse Island** featuring an `8.8 m` red-and-white Lighthouse with a rotating golden evening beacon, lookout bench, dock ladder, and **Bioluminescent Sea Cave** + Sunken Captain's Treasure Chest (`+12 shells`).
+- **Animated Underwater Reef Life & Marine Sightings (`4 / 4`):** Dive alongside an articulated **Friendly Sea Turtle**, **2 Coastal Manta Rays**, **4 darting Clownfish & Blue Tang Schools**, and glowing **Starlight Cave Starfish**—each logging in the `Resort` Journal tab (`+2 shells` per discovery).
+- **Oceanfront VIP Player Cabana, 4 Physical 3D Trophies & Crab Pet:** Visit your personal **VIP Cabana** overlooking Golden Beach where **4 physical 3D trophies** (*Golden Pool Chalice*, *Aqua Scooter Trophy*, *Golden Soccer Ball*, *Crystal Lighthouse Miniature*) materialize automatically as you achieve feats, customize **3 VIP Cabana decor themes** (*Sunset Gold*, *Ocean Breeze*, *Neon Party*), and adopt **Coralito the Hermit Crab Pet** who trots beside you on land and perches right on your Scooter, Paddleboard, Flamingo Float, or Jet Ski!
+- **GTA-Style Circular Coastal Minimap (`M`) & Tropical Rain + Rainbow:** Toggle a live circular coastal radar in the bottom-right HUD (`M`) showing geography, player heading cone, vehicles, landmarks, and race/quest blips, and ring the brass **Tropical Weather Bell** (or toggle Settings → **Weather**) for a warm sun-shower and grand **7-band 3D Ocean Rainbow**.
+- **Evening Beach Bonfire, Marshmallows & Buildable Sandcastles:** Gather around a crackling shoreline bonfire with 3 driftwood log benches, an acoustic beach guitar, and rising golden embers to **roast a marshmallow skewer** (`E` / `X`), and sculpt **3 multi-stage Royal Sandcastles** saved automatically in `SaveGame`.
+- **Swimmable Turquoise Ocean, Living NPCs, Mini-Games, Shop & 22 Memories:** Help **Mateo**, **Sofía**, and **Capitán Leo**, race the **6-gate Scooter Time Trial**, score on the **3D Beach Soccer Scoreboard**, catch **5 tropical fish species** off Sunset Pier, shop at the **Surf & Shell Kiosk**, enjoy spatial 3D ocean surf + 6 soaring seagulls + **`Live Cycle`** day/night mode, recover all 5 pool treasures, and unlock **22 Summer Memories** in **English / Español**.
 
-All 33 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Milestones [#1](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/1)–[#33](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/33).
+All 38 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Milestones [#1](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/1)–[#38](https://github.com/Earroyo-Dev/afternoon-at-the-pool/milestone/38).
 
 ## Controls
 
@@ -41,7 +43,8 @@ All 33 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Miles
 | Look around | Mouse | Right stick |
 | Dive | Ctrl or C | B or right trigger |
 | Rise / vault out / jump / hop / mid-air flip | Space | A |
-| Interact (items, ladders, scooter, bar, shower, radio, benches, lounger, diving board) | E | X |
+| Interact (items, ladders, vehicles, shop, bonfire, sandcastles, weather bell, fishing, bar) | E | X |
+| Toggle coastal minimap | M | — |
 | Pool Journal & Memories | Tab | Y |
 | Pause or resume | Esc | Start |
 
@@ -49,19 +52,19 @@ All 33 features are tracked in [`sdd/WORKFLOW.md`](sdd/WORKFLOW.md) across Miles
 
 ### From a `.deb` package
 
-Download `afternoon-at-the-pool_3.0.0_amd64.deb` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases) and install it with:
+Download `afternoon-at-the-pool_4.0.0_amd64.deb` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases) and install it with:
 
 ```bash
-sudo apt install ./afternoon-at-the-pool_3.0.0_amd64.deb
+sudo apt install ./afternoon-at-the-pool_4.0.0_amd64.deb
 ```
 
 ### From a `.tar.gz` archive (no `sudo` required)
 
-Download `afternoon-at-the-pool-v3.0.0-ubuntu-x86_64.tar.gz` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases), extract it, and run `./tools/install-desktop.sh` (no Godot installation or `sudo` required). Then open **Afternoon at the Pool** from the Ubuntu applications menu (`Super` key).
+Download `afternoon-at-the-pool-v4.0.0-ubuntu-x86_64.tar.gz` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases), extract it, and run `./tools/install-desktop.sh` (no Godot installation or `sudo` required). Then open **Afternoon at the Pool** from the Ubuntu applications menu (`Super` key).
 
 ### Portable Linux & Windows (itch.io ready)
 
-Download `afternoon-at-the-pool-v3.0.0-itch-linux-x86_64.zip` or `afternoon-at-the-pool-v3.0.0-windows-x86_64.zip` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases). Ready-to-use store copy for itch.io lives in [`docs/itch-release-notes.md`](docs/itch-release-notes.md).
+Download `afternoon-at-the-pool-v4.0.0-itch-linux-x86_64.zip` or `afternoon-at-the-pool-v4.0.0-windows-x86_64.zip` from [Releases](https://github.com/Earroyo-Dev/afternoon-at-the-pool/releases). Ready-to-use store copy for itch.io lives in [`docs/itch-release-notes.md`](docs/itch-release-notes.md).
 
 ### Running or installing from source
 

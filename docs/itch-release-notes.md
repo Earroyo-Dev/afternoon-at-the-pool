@@ -1,4 +1,4 @@
-# itch.io Store Page & Launch Kit — Afternoon at the Pool `v3.0.0`
+# itch.io Store Page & Launch Kit — Afternoon at the Pool `v4.0.0`
 
 Use this file to publish **Afternoon at the Pool** on itch.io with zero extra formatting work.
 
@@ -45,17 +45,17 @@ As you float across the water, something glints on the tiled floor below. Dive d
 
 ## Upload Assets Checklist
 
-Attach these files from the `v3.0.0` GitHub Release:
-1. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v3.0.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
-2. **Ubuntu package:** `afternoon-at-the-pool_3.0.0_amd64.deb` (native `.deb` installer).
-3. **Windows build:** `afternoon-at-the-pool-v3.0.0-windows-x86_64.zip` (mark as **Windows**, executable `afternoon-at-the-pool.exe`).
-4. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/flamingo-float.png`.
+Attach these files from the `v4.0.0` GitHub Release:
+1. **Primary Linux build (portable zip):** `afternoon-at-the-pool-v4.0.0-itch-linux-x86_64.zip` (mark as **Linux**, executable `afternoon-at-the-pool.x86_64`).
+2. **Ubuntu package:** `afternoon-at-the-pool_4.0.0_amd64.deb` (native `.deb` installer).
+3. **Windows build:** `afternoon-at-the-pool-v4.0.0-windows-x86_64.zip` (mark as **Windows**, executable `afternoon-at-the-pool.exe`).
+4. **Cover image / Icon:** `assets/branding/afternoon-at-the-pool.png` or `docs/screenshots/jetski-lighthouse.png`.
 5. **Screenshots & GIF (from `docs/screenshots/`):**
    - `gameplay-preview.gif` (featured animated banner)
+   - `jetski-lighthouse.png`
+   - `beach-bonfire.png`
+   - `rainbow-minimap.png`
+   - `sea-turtle-reef.png`
+   - `vip-cabana-pet.png`
    - `flamingo-float.png`
-   - `ocean-paddleboard.png`
-   - `resort-scooter.png`
-   - `surf-shop.png`
-   - `resort-bar.png`
-   - `night-swim.png`
    - `journal-resort.png`
