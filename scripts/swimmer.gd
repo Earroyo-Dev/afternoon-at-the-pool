@@ -81,6 +81,7 @@ enum Locomotion {
 	DIVING_BOARD,
 	WATERSLIDE,
 	HANG_GLIDING,
+	DANCING,
 }
 
 enum BoardPhase {
@@ -132,6 +133,9 @@ var _glider_ref: Node3D
 var _glider_vy := 0.0
 var _glider_roll := 0.0
 var _glider_flight_time := 0.0
+var _dance_phase := 0.0
+var _dance_base_pos := Vector3.ZERO
+var _dance_floor_ref: Node
 var _paddle_phase := 0.0
 var _paddle_prop: Node3D
 var _sun_hat_prop: Node3D
@@ -466,7 +470,7 @@ func is_at_surface() -> bool:
 
 
 func is_underwater() -> bool:
-	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.WATERSLIDE or _locomotion == Locomotion.HANG_GLIDING:
+	if _locomotion == Locomotion.WALKING or _locomotion == Locomotion.LOUNGER_REST or _locomotion == Locomotion.BENCH_SIT or _locomotion == Locomotion.RIDING_SCOOTER or _locomotion == Locomotion.RIDING_PADDLEBOARD or _locomotion == Locomotion.RIDING_FLAMINGO or _locomotion == Locomotion.RIDING_JET_SKI or _locomotion == Locomotion.LADDER_CLIMB or _locomotion == Locomotion.WATERSLIDE or _locomotion == Locomotion.HANG_GLIDING or _locomotion == Locomotion.DANCING:
 		return false
 	return global_position.y < Water.LEVEL - 0.5
 
@@ -505,6 +509,10 @@ func is_riding_waterslide() -> bool:
 
 func is_hang_gliding() -> bool:
 	return _locomotion == Locomotion.HANG_GLIDING
+
+
+func is_dancing() -> bool:
+	return _locomotion == Locomotion.DANCING
 
 
 func get_waterslide_progress() -> float:
@@ -953,6 +961,31 @@ func release_hang_glider() -> void:
 		_coyote_time = 0.12
 
 
+func start_dancing(floor_node: Node) -> bool:
+	if _locomotion != Locomotion.WALKING or floor_node == null:
+		return false
+	_dance_floor_ref = floor_node
+	if _dance_floor_ref.has_method("set_party_active"):
+		_dance_floor_ref.set_party_active(true)
+	_locomotion = Locomotion.DANCING
+	_dance_phase = 0.0
+	_dance_base_pos = global_position
+	velocity = Vector3.ZERO
+	return true
+
+
+func stop_dancing() -> void:
+	if _locomotion != Locomotion.DANCING:
+		return
+	if _dance_floor_ref and is_instance_valid(_dance_floor_ref) and _dance_floor_ref.has_method("set_party_active"):
+		_dance_floor_ref.set_party_active(false)
+	_dance_floor_ref = null
+	global_position = _dance_base_pos
+	_locomotion = Locomotion.WALKING
+	_set_land_collider(true)
+	velocity = Vector3.ZERO
+
+
 func jump_into_pool(dir_xz: Vector2) -> void:
 	if _locomotion != Locomotion.WALKING:
 		return
@@ -1013,6 +1046,8 @@ func _physics_process(delta: float) -> void:
 			_step_waterslide(delta)
 		Locomotion.HANG_GLIDING:
 			_step_hang_gliding(delta)
+		Locomotion.DANCING:
+			_step_dancing(delta)
 
 
 func _step_swimming(delta: float) -> void:
@@ -1656,6 +1691,23 @@ func _step_hang_gliding(delta: float) -> void:
 			release_hang_glider()
 		elif not over_ocean and not over_pool and global_position.y <= 1.50:
 			release_hang_glider()
+
+
+func _step_dancing(delta: float) -> void:
+	_dance_phase = fmod(_dance_phase + delta * 6.4, TAU)
+	var groove := sin(_dance_phase)
+	var bounce := absf(sin(_dance_phase)) * 0.16
+	global_position = _dance_base_pos + Vector3(0.0, bounce, 0.0)
+	_model.rotation = Vector3(deg_to_rad(88.0), _walk_yaw + groove * 0.24, deg_to_rad(groove * 9.0))
+	_left_hip.rotation_degrees.x = groove * 22.0
+	_right_hip.rotation_degrees.x = -groove * 22.0
+	_left_shoulder.rotation_degrees = Vector3(-118.0 + groove * 44.0, -28.0, 0.0)
+	_right_shoulder.rotation_degrees = Vector3(-118.0 - groove * 44.0, 28.0, 0.0)
+	if not controls_enabled or _dance_phase < 0.8:
+		return
+	var input := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	if input.length_squared() > 0.08 or Input.is_action_just_pressed("rise"):
+		stop_dancing()
 
 
 func _orient_model(horizontal: Vector3, delta: float) -> void:

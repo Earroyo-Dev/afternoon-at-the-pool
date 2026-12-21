@@ -739,6 +739,48 @@ func _run() -> void:
 		_ambience.quit_game(1)
 		return
 	print("AUTOTEST hang_glider=ok shells=%d" % SaveGame.get_shells())
+	# 2b1l. Launch Beach Fireworks Show over the night ocean and dance on the illuminated Sunset Bar Dance Floor!
+	var fw: Node = resort.get_fireworks()
+	var df: Node = resort.get_dance_floor()
+	if fw == null or df == null:
+		push_error("Expected BeachFireworks and DanceFloor nodes to exist.")
+		_ambience.quit_game(1)
+		return
+	GameSettings.set_preference("time_of_day", "night")
+	_swimmer._locomotion = _swimmer.Locomotion.WALKING
+	_swimmer._set_land_collider(true)
+	_swimmer.global_position = Vector3(4.2, 1.38, 47.7)
+	_swimmer._walk_yaw = PI
+	_rig.yaw = PI
+	_rig.pitch = 0.24
+	await _wait(0.85)
+	await _tap_action("interact")
+	await _wait(1.35)
+	if not fw.is_show_active() or not SaveGame.has_memory(&"fireworks_show"):
+		push_error("Expected Beach Fireworks show to fire multicolored bursts and unlock fireworks_show.")
+		GameSettings.set_preference("time_of_day", "auto")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b20_beach_fireworks")
+	var df_pos: Vector3 = df.get_floor_center()
+	_swimmer.global_position = Vector3(df_pos.x, 1.42, df_pos.z)
+	_swimmer._walk_yaw = -PI * 0.25
+	_rig.yaw = -PI * 0.75
+	_rig.pitch = -0.18
+	await _wait(0.15)
+	await _tap_action("interact")
+	await _wait(0.45)
+	if not _swimmer.is_dancing() or not SaveGame.has_memory(&"sunset_dancer"):
+		push_error("Expected Sunset Bar Dance Floor interaction to enter DANCING and unlock sunset_dancer.")
+		GameSettings.set_preference("time_of_day", "auto")
+		_ambience.quit_game(1)
+		return
+	await _shot("05b21_dance_floor")
+	await _tap_action("interact")
+	await _wait(0.08)
+	GameSettings.set_preference("time_of_day", "auto")
+	await _wait(0.45)
+	print("AUTOTEST fireworks_and_dance=ok shells=%d" % SaveGame.get_shells())
 	_swimmer._locomotion = _swimmer.Locomotion.WALKING
 	_swimmer._set_land_collider(true)
 	_swimmer.global_position = Vector3(-6.9, 1.38, 5.8)
